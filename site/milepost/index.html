@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Milepost: graduate milestone tracking for programs</title>
+<meta name="claude:search" content="Milepost, a clickable website for graduate program coordinators to track master's and PhD students: a cohort grid showing every student's milestones (committee, coursework, candidacy, proposal, thesis, defence) as done, due soon or overdue; due dates that pause during parental or medical leave; committee meetings whose outcome sets the next meeting; annual progress reports with supervisor sign-off; reminder emails ready to copy; and reports on time to candidacy and supervisor load. Includes pricing and a comparison with spreadsheets, Access databases and campus-wide degree audit tools. Forest green, paper and amber design with serif headings.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#f8f6f0,#101714);--card:light-dark(#fff,#18211d);--ink:light-dark(#13281f,#e7efe9);--mute:light-dark(#5d6b64,#a2b2aa);--line:light-dark(#e2ddd0,#2a3731);--soft:light-dark(#efece2,#1f2a25);--green:#0f3d2e;--amb:light-dark(#b45c00,#ffb45c);--ok:light-dark(#1b7a44,#6ad79c);--warn:light-dark(#a35d00,#ffc26b);--bad:light-dark(#b42318,#ff8f80);--okbg:light-dark(#dff3e6,#173826);--warnbg:light-dark(#fdf0d6,#3b2d12);--badbg:light-dark(#fde3df,#401c18);--upbg:light-dark(#f3f1ea,#1c2622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:800;margin:0;line-height:1.08;letter-spacing:-.015em}
+h1{font-size:clamp(36px,6vw,62px)}h2{font-size:clamp(26px,3.5vw,38px)}h3{font-size:21px}
+p{margin:0}a{color:var(--amb)}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;min-height:62px;flex-wrap:wrap;padding:6px 0}
+.logo{font-family:Fraunces,serif;font-weight:800;font-size:24px;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.logo svg{width:22px;height:26px}
+nav.main{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav.main a{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+nav.main a[aria-current=page]{background:var(--soft)}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.who select{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 8px;min-height:36px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--ink);color:var(--paper);font-weight:800;text-decoration:none;cursor:pointer}
+.btn.amb{background:var(--amb);color:#fff}.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,.cell:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+section.band{padding:clamp(36px,6vw,80px) 0}
+.hero{background:var(--green);color:#eef4ef}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+@media(max-width:900px){.hero .grid{grid-template-columns:minmax(0,1fr)}}
+.hero p.lead{font-size:20px;color:#bcd0c5;margin:18px 0 26px;max-width:32em}
+.hero .btn{background:#eef4ef;color:var(--green)}.hero .btn.ghost{background:transparent;color:#eef4ef;box-shadow:inset 0 0 0 1.5px #3f6b59}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--amb)}
+.hero .eyebrow{color:#ffc27a}
+.mini{background:#15513d;border-radius:18px;padding:18px;overflow-x:auto}
+.mini table{border-collapse:separate;border-spacing:4px;width:100%;font-size:13px}
+.mini th{color:#a9c4b6;font-weight:600;text-align:left;padding:2px 4px;white-space:nowrap}
+.mini td{border-radius:6px;padding:6px 6px;text-align:center;font-weight:700;white-space:nowrap}
+.m-ok{background:#2c7a55;color:#e5f7ec}.m-warn{background:#d59a2c;color:#2b1d00}.m-bad{background:#e4685a;color:#2b0700}.m-up{background:#1d5f48;color:#9fbfb0}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:860px){.cols3{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.muted{color:var(--mute)}.small{font-size:14px}.tiny{font-size:13px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-size:13px;color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}
+td.y{color:var(--ok);font-weight:800}td.n{color:var(--mute)}
+.price{font-family:Fraunces,serif;font-size:46px;font-weight:800}.price small{font-family:Inter;font-size:15px;color:var(--mute);font-weight:400}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:1000px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan.hl{border:2px solid var(--amb)}
+ul.ticks{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;font-size:15px}
+ul.ticks li{padding-left:24px;position:relative}ul.ticks li:before{content:"✓";position:absolute;left:0;color:var(--amb);font-weight:800}
+.toggle{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px;margin:10px 0 20px}
+.toggle button{border:0;background:transparent;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer;min-height:40px}
+.toggle button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+details{border-bottom:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:700}details p{margin-top:8px;color:var(--mute)}
+.app{padding:28px 0 60px}
+.apphead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpis .card b{display:block;font-family:Fraunces,serif;font-size:34px;line-height:1}
+.kpis .card span{font-size:14px;color:var(--mute)}
+.kpis .card.bad b{color:var(--bad)}.kpis .card.warn b{color:var(--warn)}
+.pill{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap;background:var(--soft)}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.filters label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.filters select,.filters input{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;min-height:40px}
+.grid-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table.cohort{border-collapse:separate;border-spacing:0;font-size:14px;min-width:820px}
+table.cohort th,table.cohort td{border-bottom:1px solid var(--line);padding:6px}
+table.cohort thead th{position:sticky;top:0;background:var(--card);font-size:12px;white-space:nowrap}
+table.cohort th.stu{position:sticky;left:0;background:var(--card);z-index:1;min-width:190px}
+table.cohort th.stu a{color:var(--ink);font-weight:700;text-decoration:none}
+table.cohort th.stu span{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.cell{display:block;border-radius:8px;padding:7px 8px;font-size:12.5px;font-weight:700;text-align:center;white-space:nowrap;text-decoration:none}
+.c-done{background:var(--okbg);color:var(--ok)}.c-soon{background:var(--warnbg);color:var(--warn)}.c-over{background:var(--badbg);color:var(--bad)}.c-up{background:var(--upbg);color:var(--mute);font-weight:600}.c-pause{background:var(--soft);color:var(--mute);font-style:italic}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:10px 0}
+.legend span{display:inline-flex;gap:6px;align-items:center}.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.tl li:first-child{border-top:0}
+.dot{width:16px;height:16px;border-radius:50%;margin-top:3px;border:3px solid var(--line)}
+.dot.done{background:var(--ok);border-color:var(--ok)}.dot.over{border-color:var(--bad)}.dot.soon{border-color:var(--warn)}
+.tl b{display:block}.tl .s{font-size:13px;color:var(--mute)}
+.bar2{height:12px;border-radius:6px;background:var(--soft);overflow:hidden;position:relative;margin-top:8px}
+.bar2 i{display:block;height:100%;background:var(--green)}
+:root[data-theme=dark] .bar2 i{background:var(--ok)}
+@media(prefers-color-scheme:dark){.bar2 i{background:var(--ok)}}
+.bar2 .lv{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px)}
+label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+input.i,select.i,textarea.i{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;min-height:44px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);cursor:pointer;font-weight:600}
+.opt input{accent-color:var(--amb);width:18px;height:18px}
+.opt:has(input:checked){border-color:var(--amb);box-shadow:0 0 0 1px var(--amb)}
+.bars .r{display:grid;grid-template-columns:150px minmax(0,1fr) 70px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bars .t{height:14px;background:var(--soft);border-radius:0 4px 4px 0}.bars .t i{display:block;height:100%;background:var(--amb);border-radius:0 4px 4px 0}
+.mail{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;background:var(--soft);border-radius:10px;padding:14px;white-space:pre-wrap;max-height:50vh;overflow:auto}
+dialog{border:0;border-radius:18px;padding:0;max-width:640px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(8,20,15,.55)}
+.dlg{padding:22px;display:grid;gap:12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:calc(100% - 32px)}
+#toast.on{opacity:1}
+.empty{padding:20px;text-align:center;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.row-act{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+ <a class="logo" href="#home"><svg viewBox="0 0 22 26" aria-hidden="true"><rect x="9" y="6" width="4" height="20" rx="1" fill="currentColor"/><path d="M2 2h15l4 4-4 4H2z" fill="#d68a2a"/></svg>Milepost</a>
+ <nav class="main" aria-label="Main">
+  <a href="#home" data-nav="home">Product</a>
+  <a href="#cohort" data-nav="cohort">Students</a>
+  <a href="#reminders" data-nav="reminders">Reminders</a>
+  <a href="#reports" data-nav="reports">Reports</a>
+  <a href="#pricing" data-nav="pricing">Pricing</a>
+ </nav>
+ <label class="who">Preview as <select id="who" aria-label="Preview as"></select></label>
+</div></header>
+<main id="view"></main>
+<footer><div class="wrap">Milepost demo for a made-up Department of Neuroscience. Everything you do is saved only in this browser. <button class="btn ghost sm" id="reset">Reset demo</button></div></footer>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5,today=new Date();today.setHours(12,0,0,0);
+const D=s=>new Date(s+'T12:00');
+const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const T=iso(today);
+const addM=(s,m)=>{const d=D(s);const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+m);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)};
+const addD=(s,n)=>iso(D(s).getTime()+n*DAY);
+const diff=(a,b)=>Math.round((D(b)-D(a))/DAY);
+const monthsAgo=n=>addM(T,-n);
+const fmt=s=>s?D(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+const fmtS=s=>s?D(s).toLocaleDateString('en-US',{month:'short',year:'numeric'}):'';
+const PROG={
+ phd:{name:'PhD Neuroscience',limit:72,ms:[['committee','Supervisory committee formed',6],['course','Coursework finished',18],['meet','Committee meeting',12,'repeat'],['cand','Candidacy exam',30],['prop','Thesis proposal approved',36],['thesis','Thesis submitted',60],['defence','Defence',64]]},
+ msc:{name:'MSc Neuroscience (thesis)',limit:48,ms:[['committee','Supervisory committee formed',4],['course','Coursework finished',12],['meet','Committee meeting',12,'repeat'],['thesis','Thesis submitted',22],['defence','Defence',24]]}
+};
+const PEOPLE={
+ dana:{name:'Dana Whitfield',role:'coord',title:'Graduate program coordinator'},
+ chen:{name:'Dr. Wei Chen',role:'chair',title:'Graduate chair'},
+ roy:{name:'Dr. Maya Roy',role:'sup',title:'Supervisor'},
+ adebayo:{name:'Dr. Tunde Adebayo',role:'sup',title:'Supervisor'},
+ lind:{name:'Dr. Erik Lind',role:'sup',title:'Supervisor'},
+ s1:{name:'Priya Natarajan',role:'student',title:'PhD student'}
+};
+function seed(){
+ const st=(id,name,prog,start,sup,done,extra={})=>({id,name,prog,start,sup,done,leaves:[],meetings:[],reports:[],hist:[[start,'Started the program']],...extra});
+ const L=[
+  st('s1','Priya Natarajan','phd',monthsAgo(34),'roy',{committee:monthsAgo(29),course:monthsAgo(16)},{meetings:[{date:monthsAgo(25),out:'sat'},{date:monthsAgo(13),out:'sat'}]}),
+  st('s2','Liam O\'Connor','phd',monthsAgo(50),'adebayo',{committee:monthsAgo(45),course:monthsAgo(34),cand:monthsAgo(22),prop:monthsAgo(15)},{meetings:[{date:monthsAgo(26),out:'sat'},{date:monthsAgo(14),out:'cond',note:'Needs a clear data analysis plan'}]}),
+  st('s3','Sofia Marquez','phd',monthsAgo(20),'roy',{committee:monthsAgo(15)},{meetings:[{date:monthsAgo(9),out:'sat'}]}),
+  st('s4','Jun Park','phd',monthsAgo(62),'lind',{committee:monthsAgo(57),course:monthsAgo(46),cand:monthsAgo(33),prop:monthsAgo(27)},{meetings:[{date:monthsAgo(17),out:'sat'},{date:monthsAgo(4),out:'sat'}]}),
+  st('s5','Amira Haddad','phd',monthsAgo(40),'adebayo',{committee:monthsAgo(35),course:monthsAgo(25),cand:monthsAgo(9)},{meetings:[{date:monthsAgo(11),out:'sat'}],leaves:[{from:monthsAgo(20),to:monthsAgo(8),type:'Parental leave'}]}),
+  st('s6','Noah Fischer','phd',monthsAgo(8),'lind',{}),
+  st('s7','Grace Okafor','phd',monthsAgo(27),'lind',{committee:monthsAgo(23),course:monthsAgo(10)},{meetings:[{date:monthsAgo(11),out:'sat'}]}),
+  st('s8','Ethan Brooks','phd',monthsAgo(15),'roy',{committee:monthsAgo(11)}),
+  st('s9','Hana Sato','msc',monthsAgo(21),'adebayo',{committee:monthsAgo(18),course:monthsAgo(9)},{meetings:[{date:monthsAgo(8),out:'sat'}]}),
+  st('s10','Lucas Martin','msc',monthsAgo(9),'roy',{}),
+  st('s11','Zara Ali','msc',monthsAgo(14),'lind',{committee:monthsAgo(11),course:monthsAgo(3)},{meetings:[{date:monthsAgo(2),out:'cond',note:'Recruitment is behind'}]}),
+  st('s12','Ben Kowalski','msc',monthsAgo(3),'adebayo',{}),
+  st('s13','Maya Thompson','msc',monthsAgo(27),'roy',{committee:monthsAgo(24),course:monthsAgo(15),thesis:monthsAgo(2)},{meetings:[{date:monthsAgo(13),out:'sat'}]})
+ ];
+ L[0].reports=[{year:'2025',sent:monthsAgo(13),text:'Two experiments done; first abstract accepted.',signed:monthsAgo(13)}];
+ return {who:'dana',plan:'mo',students:L};
+}
+const KEY='milepost-v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const me=()=>PEOPLE[S.who];
+const stu=id=>S.students.find(s=>s.id===id);
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
+// ---------- milestone math ----------
+const leaveDaysBefore=(s,date)=>s.leaves.reduce((a,l)=>{const f=l.from,t=l.to||T;if(f>=date)return a;return a+Math.max(0,diff(f,t<date?t:date))},0);
+const onLeave=s=>s.leaves.find(l=>l.from<=T&&(!l.to||l.to>T));
+function due(s,months){let d=addM(s.start,months);let extra=0,guard=0;
+ // push the date by any leave that starts before it, repeating until stable
+ for(;guard<5;guard++){const e=leaveDaysBefore(s,d);if(e===extra)break;d=addD(addM(s.start,months),e);extra=e}return d}
+function nextMeeting(s){
+ const last=s.meetings.slice().sort((a,b)=>a.date.localeCompare(b.date)).pop();
+ if(!last)return {due:due(s,12),last:null};
+ const gap=last.out==='sat'?12:last.out==='cond'?4:3;
+ let d=addM(last.date,gap);const lv=s.leaves.filter(l=>l.from>=last.date&&l.from<d).reduce((a,l)=>a+diff(l.from,l.to||T),0);
+ return {due:addD(d,lv),last};
+}
+function msState(s,key){
+ const p=PROG[s.prog],m=p.ms.find(x=>x[0]===key);
+ if(key==='meet'){
+  if(s.done.defence)return {st:'done',label:'—',date:null};
+  const n=nextMeeting(s);return stateFor(s,n.due,null,n.last);
+ }
+ if(s.done[key])return {st:'done',label:'Done '+fmtS(s.done[key]),date:s.done[key]};
+ return stateFor(s,due(s,m[2]));
+}
+function stateFor(s,d,_,last){
+ if(onLeave(s))return {st:'pause',label:'Paused, on leave',date:d,last};
+ const n=diff(T,d);
+ if(n<0)return {st:'over',label:`Overdue ${-n} d`,date:d,n,last};
+ if(n<=60)return {st:'soon',label:`Due ${D(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`,date:d,n,last};
+ return {st:'up',label:`Due ${fmtS(d)}`,date:d,n,last};
+}
+const monthsIn=s=>Math.max(0,Math.round((diff(s.start,T)-leaveDaysBefore(s,T))/30.44));
+const probation=s=>{const n=nextMeeting(s);return n.last&&n.last.out==='unsat'};
+// ---------- views ----------
+const V={};
+const NAMES={committee:'Committee',course:'Coursework',meet:'Meeting',cand:'Candidacy',prop:'Proposal',thesis:'Thesis',defence:'Defence'};
+V.home=()=>{
+ const ex=S.students.filter(s=>s.prog==='phd').slice(0,5);
+ const ks=['committee','course','meet','cand','prop'];
+ const cls={done:'m-ok',soon:'m-warn',over:'m-bad',up:'m-up',pause:'m-up'};
+ return `<section class="hero band"><div class="wrap grid">
+ <div><p class="eyebrow">For graduate program coordinators</p>
+ <h1>Every student's next milestone, on one screen.</h1>
+ <p class="lead">Milepost tracks committees, candidacy, proposals and defences for your master's and PhD students. Due dates pause during leave, meeting outcomes set the next meeting, and reminders are written for you.</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#cohort">See the student grid</a><a class="btn ghost" href="#pricing">Pricing</a></div></div>
+ <div class="mini" role="img" aria-label="A sample of the student grid"><table><thead><tr><th>Student</th>${ks.map(k=>`<th>${NAMES[k]}</th>`).join('')}</tr></thead><tbody>${ex.map(s=>`<tr><th>${esc(s.name.split(' ')[0])}</th>${ks.map(k=>{const m=msState(s,k);return `<td class="${cls[m.st]}">${m.st==='done'?'✓':m.st==='over'?'Late':m.st==='soon'?'Soon':m.st==='pause'?'Leave':'·'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+ </div></section>
+<section class="band"><div class="wrap">
+ <p class="eyebrow">Why programs switch</p><h2 style="margin:8px 0 22px">Built for the person who keeps the spreadsheet.</h2>
+ <div class="cols3">
+  <div class="card"><h3>Leave pauses the clock</h3><p class="muted" style="margin-top:8px">Add a parental or medical leave and every due date moves with it. No one gets a wrong overdue warning.</p></div>
+  <div class="card"><h3>Meetings set the next meeting</h3><p class="muted" style="margin-top:8px">Satisfactory means 12 months, conditional means 4, unsatisfactory means 3 and a flag for the chair. You never count months again.</p></div>
+  <div class="card"><h3>Reminders written for you</h3><p class="muted" style="margin-top:8px">Each week Milepost lists who is due or late, with an email ready to send to the student and supervisor.</p></div>
+ </div>
+ <h2 style="margin:48px 0 16px">How it compares</h2>
+ <div class="card scroll"><table><thead><tr><th></th><th>Milepost</th><th>Spreadsheet</th><th>Home-built database</th><th>Campus degree audit tool</th></tr></thead><tbody>
+ ${[['Who can buy it','One program','Anyone','Needs IT staff','The whole university'],['Price','From $0, public','Free','Staff time','Quote only'],['Cohort grid of milestones','y','Manual','y','Partly'],['Leave pauses due dates','y','n','Sometimes','n'],['Meeting outcome sets next meeting','y','n','Sometimes','n'],['Reminder emails ready','y','n','Sometimes','n'],['Running this week','y','y','n','n']].map(r=>`<tr><th scope="row">${r[0]}</th>${r.slice(1).map(c=>`<td class="${c==='y'?'y':c==='n'?'n':''}">${c==='y'?'✓':c==='n'?'✗':esc(c)}</td>`).join('')}</tr>`).join('')}
+ </tbody></table><p class="tiny muted">Home-built examples include an Access database at McGill (2025) and in-house trackers at Northwestern, Ohio University and Purdue Entomology. Campus tools such as Stellic are bought university-wide.</p></div>
+</div></section>
+${pricingBlock()}
+<section class="band" style="padding-top:0"><div class="wrap"><h2 style="margin-bottom:12px">Questions</h2>
+ ${[['Can I set our own milestones?','Yes. Each program has its own list, deadlines in months from the start date, and an overall time limit.'],['Does it replace the registrar\'s system?','No. It keeps the milestones your registrar doesn\'t track, and you can import a student list as a CSV.'],['Do students and supervisors need accounts?','Students see their own timeline and send their yearly report. Supervisors sign reports. Both are free.'],['What about privacy?','Data is stored in Canada or the US, your choice, and only your program\'s staff see the full grid.']].map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}
+</div></section>`;
+};
+function pricingBlock(){
+ const y=S.plan==='yr',pr=m=>y?`$${(m*10).toLocaleString()}<small>/year</small>`:`$${m}<small>/month</small>`;
+ return `<section class="band" id="pricing-sec" style="background:var(--soft)"><div class="wrap"><p class="eyebrow">Pricing</p><h2 style="margin:8px 0 4px">Priced per program, in public.</h2>
+ <p class="muted">Students, supervisors and committee members are always free.</p>
+ <div class="toggle" role="group" aria-label="Billing period"><button data-plan="mo" aria-pressed="${!y}">Monthly</button><button data-plan="yr" aria-pressed="${y}">Yearly, 2 months free</button></div>
+ <div class="plans">
+  <div class="card plan"><h3>Starter</h3><div class="price">$0</div><ul class="ticks"><li>1 program, 15 students</li><li>Student grid</li><li>Leave and meetings</li></ul><a class="btn ghost" href="#cohort">Start free</a></div>
+  <div class="card plan hl"><h3>Program</h3><div class="price">${pr(59)}</div><ul class="ticks"><li>1 program, 100 students</li><li>Weekly reminders</li><li>Yearly progress reports</li><li>Reports and CSV</li></ul><button class="btn amb" data-buy="Program">Choose Program</button></div>
+  <div class="card plan"><h3>Department</h3><div class="price">${pr(199)}</div><ul class="ticks"><li>Up to 6 programs</li><li>Graduate chair view</li><li>Supervisor load reports</li></ul><button class="btn ghost" data-buy="Department">Choose Department</button></div>
+  <div class="card plan"><h3>Faculty</h3><div class="price">${pr(699)}</div><ul class="ticks"><li>Unlimited programs</li><li>Single sign-on</li><li>Student list import from the registrar</li></ul><button class="btn ghost" data-buy="Faculty">Choose Faculty</button></div>
+ </div></div></section>`;
+}
+V.pricing=()=>pricingBlock();
+let F={prog:'phd',sup:'all',only:'all',q:''};
+function visible(){
+ const u=me();let L=S.students.filter(s=>s.prog===F.prog);
+ if(u.role==='sup')L=L.filter(s=>s.sup===S.who);
+ if(F.sup!=='all')L=L.filter(s=>s.sup===F.sup);
+ if(F.q)L=L.filter(s=>s.name.toLowerCase().includes(F.q.toLowerCase()));
+ if(F.only!=='all')L=L.filter(s=>PROG[s.prog].ms.some(m=>{const x=msState(s,m[0]);return F.only==='over'?x.st==='over':x.st==='over'||x.st==='soon'}));
+ return L.sort((a,b)=>a.start.localeCompare(b.start));
+}
+V.cohort=()=>{
+ const u=me();if(u.role==='student')return V.s(S.who);
+ const all=S.students.filter(s=>u.role!=='sup'||s.sup===S.who);
+ let over=0,soon=0,leave=0,prob=0;all.forEach(s=>{PROG[s.prog].ms.forEach(m=>{const x=msState(s,m[0]);if(x.st==='over')over++;if(x.st==='soon')soon++});if(onLeave(s))leave++;if(probation(s))prob++});
+ const p=PROG[F.prog],L=visible();
+ const sups=['roy','adebayo','lind'];
+ return `<div class="wrap app"><div class="apphead"><div><p class="eyebrow">${esc(u.title)}${u.role==='sup'?', your students only':''}</p><h1 style="font-size:clamp(30px,4vw,44px)">Students</h1></div>${u.role!=='sup'?`<div class="row-act"><button class="btn ghost" data-act="add">Add a student</button><a class="btn" href="#reminders">This week's reminders</a></div>`:''}</div>
+ <div class="kpis"><div class="card ${over?'bad':''}"><b>${over}</b><span>milestones overdue</span></div><div class="card ${soon?'warn':''}"><b>${soon}</b><span>due in the next 60 days</span></div><div class="card"><b>${leave}</b><span>students on leave</span></div><div class="card"><b>${all.length}</b><span>students${prob?`, ${prob} on a 3-month follow-up`:''}</span></div></div>
+ <div class="filters"><div class="toggle" role="group" aria-label="Program" style="margin:0">${Object.entries(PROG).map(([k,v])=>`<button data-prog="${k}" aria-pressed="${F.prog===k}">${k==='phd'?'PhD':'MSc'} (${all.filter(s=>s.prog===k).length})</button>`).join('')}</div>
+  ${u.role!=='sup'?`<label>Supervisor<select id="f-sup"><option value="all">Everyone</option>${sups.map(k=>`<option value="${k}" ${F.sup===k?'selected':''}>${PEOPLE[k].name}</option>`).join('')}</select></label>`:''}
+  <label>Show<select id="f-only"><option value="all" ${F.only==='all'?'selected':''}>All students</option><option value="due" ${F.only==='due'?'selected':''}>Due soon or late</option><option value="over" ${F.only==='over'?'selected':''}>Late only</option></select></label>
+  <label>Search<input id="f-q" type="search" value="${esc(F.q)}" placeholder="Name"></label></div>
+ <div class="legend"><span><i class="c-done"></i>Done</span><span><i class="c-soon"></i>Due within 60 days</span><span><i class="c-over"></i>Overdue</span><span><i class="c-up"></i>Later</span><span><i class="c-pause"></i>On leave</span></div>
+ <div class="grid-wrap"><table class="cohort"><thead><tr><th class="stu">Student</th><th>Month</th>${p.ms.map(m=>`<th>${esc(m[1])}</th>`).join('')}</tr></thead><tbody>
+ ${L.length?L.map(s=>`<tr><th class="stu"><a href="#s-${s.id}">${esc(s.name)}</a><span>${esc(PEOPLE[s.sup].name)}${probation(s)?' · follow-up':''}</span></th><td class="small">${monthsIn(s)} of ${p.limit}</td>${p.ms.map(m=>{const x=msState(s,m[0]);return `<td><a class="cell c-${x.st}" href="#s-${s.id}" title="${esc(m[1])}: ${esc(x.label)}${x.date&&x.st!=='done'?' ('+fmt(x.date)+')':''}">${esc(x.label)}</a></td>`}).join('')}</tr>`).join(''):`<tr><td colspan="${p.ms.length+2}" class="empty">No students match.</td></tr>`}
+ </tbody></table></div></div>`;
+};
+V.s=id=>{
+ const s=stu(id);if(!s)return `<div class="wrap app"><h1>Not found</h1><p><a href="#cohort">Back to students</a></p></div>`;
+ const u=me();
+ if(u.role==='sup'&&s.sup!==S.who)return `<div class="wrap app"><h1 style="font-size:36px">Not your student</h1><p class="muted">${esc(s.name)} is supervised by ${esc(PEOPLE[s.sup].name)}.</p></div>`;
+ if(u.role==='student'&&s.id!==S.who)return `<div class="wrap app"><h1 style="font-size:36px">Only your own record</h1></div>`;
+ const p=PROG[s.prog],staff=['coord','chair'].includes(u.role),lv=onLeave(s);
+ const mi=monthsIn(s),pct=Math.min(100,mi/p.limit*100);
+ const leavePct=s.leaves.reduce((a,l)=>a+Math.max(0,diff(l.from,l.to&&l.to<T?l.to:T)),0)/30.44/p.limit*100;
+ const nm=nextMeeting(s);
+ const yr=String(today.getFullYear());const rep=s.reports.find(r=>r.year===yr);
+ return `<div class="wrap app"><p class="small">${u.role==='student'?'':'<a href="#cohort">← Students</a>'}</p>
+ <div class="apphead"><div><p class="eyebrow">${esc(p.name)} · supervised by ${esc(PEOPLE[s.sup].name)}</p><h1 style="font-size:clamp(30px,4vw,44px)">${esc(s.name)}</h1>
+ <p class="muted" style="margin-top:6px">Started ${fmt(s.start)} · month ${mi} of ${p.limit}${lv?` · <span class="pill">${esc(lv.type)} since ${fmt(lv.from)}</span>`:''}${probation(s)?' · <span class="pill bad">Unsatisfactory meeting, follow-up in 3 months</span>':''}</p></div>
+ ${staff?`<div class="row-act"><button class="btn ghost" data-act="leave" data-id="${s.id}">${lv?'End leave':'Add leave'}</button><button class="btn" data-act="meeting" data-id="${s.id}">Record committee meeting</button></div>`:''}</div>
+ <div class="card" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>Time in the program</span><span>${mi} of ${p.limit} months${s.leaves.length?', leave not counted':''}</span></div><div class="bar2" role="img" aria-label="${mi} of ${p.limit} months used"><i style="width:${pct}%"></i>${leavePct>0?`<span class="lv" style="left:${pct}%;width:${Math.min(100-pct,leavePct)}%"></span>`:''}</div></div>
+ <div class="two"><div class="card"><h3>Milestones</h3><ul class="tl" style="margin-top:8px">${p.ms.map(m=>{const x=msState(s,m[0]);const cls=x.st==='done'?'done':x.st==='over'?'over':x.st==='soon'?'soon':'';
+  return `<li><span class="dot ${cls}"></span><span><b>${esc(m[1])}</b><span class="s">${m[0]==='meet'?(nm.last?`Last: ${fmt(nm.last.date)}, ${nm.last.out==='sat'?'satisfactory':nm.last.out==='cond'?'conditional':'unsatisfactory'}${nm.last.note?' ('+esc(nm.last.note)+')':''}. `:'No meeting yet. ')+(s.done.defence?'':'Next due '+fmt(nm.due)):x.st==='done'?'Done '+fmt(s.done[m[0]]):`Due ${fmt(x.date)}, month ${m[2]} of the program${s.leaves.length?' plus leave':''}`}</span></span>
+  <span>${x.st==='done'?'<span class="pill ok">Done</span>':x.st==='over'?`<span class="pill bad">${esc(x.label)}</span>`:x.st==='soon'?`<span class="pill warn">${esc(x.label)}</span>`:x.st==='pause'?'<span class="pill">Paused</span>':''}${staff&&x.st!=='done'&&m[0]!=='meet'?` <button class="btn sm ghost" data-act="done" data-id="${s.id}" data-ms="${m[0]}">Mark done</button>`:''}</span></li>`}).join('')}</ul></div>
+ <div><div class="card"><h3>Yearly progress report, ${yr}</h3>
+  ${rep?`<p class="small muted" style="margin-top:8px">Sent ${fmt(rep.sent)}</p><p style="margin-top:6px">${esc(rep.text)}</p><p style="margin-top:10px">${rep.signed?`<span class="pill ok">Signed by ${esc(PEOPLE[s.sup].name)} ${fmt(rep.signed)}</span>`:'<span class="pill warn">Waiting for supervisor signature</span>'}</p>${!rep.signed&&S.who===s.sup?`<button class="btn amb" style="margin-top:12px" data-act="sign" data-id="${s.id}">Sign the report</button>`:''}`
+  :u.role==='student'?`<form id="rep" data-id="${s.id}"><label class="f" for="r1">What you did this year</label><textarea class="i" id="r1" name="t1" rows="3" required maxlength="800"></textarea><label class="f" for="r2">Plans for next year</label><textarea class="i" id="r2" name="t2" rows="2" maxlength="600"></textarea><button class="btn amb" style="margin-top:12px">Send to ${esc(PEOPLE[s.sup].name)}</button></form>`
+  :`<p class="muted" style="margin-top:8px">Not sent yet. ${esc(s.name.split(' ')[0])} gets a reminder each week until it is.</p>`}
+  ${s.reports.filter(r=>r.year!==yr).map(r=>`<p class="small muted" style="margin-top:10px">${r.year}: sent ${fmt(r.sent)}${r.signed?', signed':''}</p>`).join('')}</div>
+ <div class="card" style="margin-top:18px"><h3>History</h3><ul style="padding-left:18px;margin:10px 0 0;font-size:14px;display:grid;gap:6px">${[...s.hist,...s.meetings.map(m=>[m.date,`Committee meeting: ${m.out==='sat'?'satisfactory':m.out==='cond'?'conditional':'unsatisfactory'}`]),...s.leaves.map(l=>[l.from,`${l.type}${l.to?' until '+fmt(l.to):' started'}`])].sort((a,b)=>b[0].localeCompare(a[0])).map(h=>`<li>${fmt(h[0])}: ${esc(h[1])}</li>`).join('')}</ul></div></div></div></div>`;
+};
+function dueList(){
+ const out=[];S.students.forEach(s=>{PROG[s.prog].ms.forEach(m=>{const x=msState(s,m[0]);if(x.st==='over'||(x.st==='soon'&&x.n<=30))out.push({s,m,x})});
+  const yr=String(today.getFullYear());const r=s.reports.find(r=>r.year===yr);if(!s.done.defence&&!r&&!onLeave(s))out.push({s,m:['report','Yearly progress report'],x:{st:'soon',label:'Not sent',date:null,n:0}})});
+ return out.sort((a,b)=>(a.x.n??0)-(b.x.n??0));
+}
+const mailFor=items=>{const s=items[0].s;const f=s.name.split(' ')[0];
+ return `To: ${s.name}\nCc: ${PEOPLE[s.sup].name}\nSubject: ${items.length>1?items.length+' graduate milestones':items[0].m[1]} coming up\n\nHi ${f},\n\nThis is a reminder about your program milestones:\n${items.map(i=>`- ${i.m[1]}: ${i.x.st==='over'?'was due '+fmt(i.x.date):i.x.date?'due '+fmt(i.x.date):'not sent yet'}`).join('\n')}\n\nIf anything has changed, like a leave or a new date from your committee, reply and I will update your record.\n\nThanks,\n${PEOPLE.dana.name}\nGraduate program coordinator`};
+V.reminders=()=>{
+ const u=me();if(!['coord','chair'].includes(u.role))return `<div class="wrap app"><h1 style="font-size:36px">Reminders are for the program office</h1><p class="muted">Switch to Dana Whitfield at the top to see them.</p></div>`;
+ const items=dueList();const by={};items.forEach(i=>{(by[i.s.id]=by[i.s.id]||[]).push(i)});
+ return `<div class="wrap app"><div class="apphead"><div><p class="eyebrow">This week</p><h1 style="font-size:clamp(30px,4vw,44px)">Reminders to send</h1><p class="muted">${Object.keys(by).length} students have something late or due in the next 30 days.</p></div><button class="btn" data-act="copyall" ${items.length?'':'disabled'}>Copy all emails</button></div>
+ ${Object.values(by).length?Object.values(by).map(g=>`<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><h3><a href="#s-${g[0].s.id}" style="color:inherit">${esc(g[0].s.name)}</a></h3><p class="small muted">${g.map(i=>`${esc(i.m[1])} <span class="pill ${i.x.st==='over'?'bad':'warn'}">${esc(i.x.label)}</span>`).join(' · ')}</p></div><button class="btn sm ghost" data-act="preview" data-id="${g[0].s.id}">See the email</button></div></div>`).join(''):'<div class="card empty">Nothing is due. Nice.</div>'}</div>`;
+};
+V.reports=()=>{
+ const cand=S.students.filter(s=>s.prog==='phd'&&s.done.cand).map(s=>({s,m:Math.round((diff(s.start,s.done.cand)-leaveDaysBefore(s,s.done.cand))/30.44)}));
+ const mx=Math.max(30,...cand.map(c=>c.m));
+ const sups=['roy','adebayo','lind'].map(k=>{const L=S.students.filter(s=>s.sup===k&&!s.done.defence);const late=L.filter(s=>PROG[s.prog].ms.some(m=>msState(s,m[0]).st==='over')).length;return {k,n:L.length,late}});
+ const sm=Math.max(...sups.map(x=>x.n));
+ const meets=S.students.flatMap(s=>s.meetings);const mc={sat:0,cond:0,unsat:0};meets.forEach(m=>mc[m.out]++);
+ return `<div class="wrap app"><div class="apphead"><div><p class="eyebrow">Reports</p><h1 style="font-size:clamp(30px,4vw,44px)">How the program is doing</h1></div><div class="row-act"><button class="btn ghost" data-act="csv">Copy as CSV</button><button class="btn" data-act="savecsv">Save as a spreadsheet file</button></div></div>
+ <div class="cols3"><div class="card"><h3>Months to candidacy</h3><p class="small muted">PhD students, leave not counted. Target: month 30.</p><div class="bars" style="margin-top:10px">${cand.map(c=>`<div class="r"><span>${esc(c.s.name)}</span><span class="t"><i style="width:${c.m/mx*100}%;${c.m>30?'background:var(--bad)':''}"></i></span><b>${c.m} mo</b></div>`).join('')||'<p class="muted">None yet.</p>'}</div></div>
+ <div class="card"><h3>Supervisor load</h3><p class="small muted">Current students, and how many have a late milestone</p><div class="bars" style="margin-top:10px">${sups.map(x=>`<div class="r"><span>${esc(PEOPLE[x.k].name)}</span><span class="t"><i style="width:${x.n/sm*100}%;background:var(--ink)"></i></span><b>${x.n}${x.late?` · <span style="color:var(--bad)">${x.late} late</span>`:''}</b></div>`).join('')}</div></div>
+ <div class="card"><h3>Committee meeting outcomes</h3><div class="bars" style="margin-top:10px">${[['sat','Satisfactory'],['cond','Conditional'],['unsat','Unsatisfactory']].map(([k,l])=>`<div class="r"><span>${l}</span><span class="t"><i style="width:${meets.length?mc[k]/meets.length*100:0}%;background:${k==='sat'?'var(--ok)':k==='cond'?'var(--warn)':'var(--bad)'}"></i></span><b>${mc[k]}</b></div>`).join('')}</div></div></div></div>`;
+};
+// ---------- render ----------
+function render(){
+ const h=(location.hash||'#home').slice(1);const [r,...rest]=h.split('-');const arg=rest.join('-');let html;
+ if(r==='s'&&arg)html=V.s(arg);else if(V[h]&&h!=='s')html=V[h]();else html=V.home();
+ $('#view').innerHTML=html;
+ const navKey=V[h]&&h!=='s'?h:r==='s'?'cohort':'home';
+ $$('[data-nav]').forEach(a=>a.dataset.nav===navKey?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(h==='pricing'){const s=$('#pricing-sec');s&&s.scrollIntoView()}
+}
+$('#who').innerHTML=Object.entries(PEOPLE).map(([k,p])=>`<option value="${k}">${esc(p.name)}, ${p.title.toLowerCase()}</option>`).join('');
+$('#who').value=S.who;
+$('#who').addEventListener('change',e=>{S.who=e.target.value;save();const u=me();if(u.role==='student')location.hash='#s-'+S.who;else if(['','#home','#pricing'].includes(location.hash))location.hash='#cohort';else render();toast('Now previewing as '+u.name)});
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+$('#reset').addEventListener('click',()=>{S=seed();save();F={prog:'phd',sup:'all',only:'all',q:''};$('#who').value=S.who;render();toast('Demo reset')});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='f-sup'){F.sup=t.value;render()}if(t.id==='f-only'){F.only=t.value;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='f-q'){F.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#f-q');if(q){q.focus();q.setSelectionRange(pos,pos)}}});
+function openDlg(html){$('#dlgBody').innerHTML=html;const d=$('#dlg');d.showModal?d.showModal():d.setAttribute('open','')}
+function closeDlg(){const d=$('#dlg');d.close?d.close():d.removeAttribute('open')}
+const copy=t=>{try{navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast('Copy blocked by the browser'))}catch(e){toast('Copy blocked by the browser')}};
+async function saveFile(name,data,type){
+ try{if(window.claude&&claude.use){const d=await claude.use('downloads');if(d&&d.save){await d.save({filename:name,data});toast('Saved '+name);return}}}catch(e){}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Saved '+name)}catch(e){toast('Saving is not available here. Use Copy instead.')}
+}
+const csv=()=>{const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};const keys=['committee','course','meet','cand','prop','thesis','defence'];
+ return [['Student','Program','Supervisor','Start','Month',...keys.map(k=>NAMES[k])]].concat(S.students.map(s=>[s.name,PROG[s.prog].name,PEOPLE[s.sup].name,s.start,monthsIn(s),...keys.map(k=>PROG[s.prog].ms.some(m=>m[0]===k)?msState(s,k).label:'')])).map(r=>r.map(q).join(',')).join('\n')};
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id==='rep'){const s=stu(f.dataset.id);const t1=f.querySelector('[name=t1]').value.trim(),t2=f.querySelector('[name=t2]').value.trim();if(!t1){toast('Write what you did this year first');return}
+  s.reports.push({year:String(today.getFullYear()),sent:T,text:t1+(t2?' Next: '+t2:''),signed:null});s.hist.push([T,'Sent the yearly progress report']);save();render();toast('Sent to '+PEOPLE[s.sup].name);return}
+ if(f.id==='meetf'){const s=stu(f.dataset.id);const date=f.querySelector('[name=date]').value,out=(f.querySelector('[name=out]:checked')||{}).value,note=f.querySelector('[name=note]').value.trim();
+  if(!date||!out){toast('Pick the date and the outcome');return}if(date>T){toast('The meeting date can\'t be in the future');return}
+  s.meetings.push({date,out,note});save();closeDlg();render();const n=nextMeeting(s);toast(`Saved. Next meeting due ${fmt(n.due)}`);return}
+ if(f.id==='leavef'){const s=stu(f.dataset.id);const from=f.querySelector('[name=from]').value,to=f.querySelector('[name=to]').value,type=f.querySelector('[name=type]').value;
+  if(!from){toast('Pick the start date');return}if(to&&to<from){toast('The end date is before the start date');return}
+  s.leaves.push({from,to:to||null,type});save();closeDlg();render();toast(`${type} added. Due dates moved.`);return}
+ if(f.id==='addf'){const name=f.querySelector('[name=name]').value.trim();if(!name){toast('Add a name');return}const id='n'+Date.now().toString(36);
+  S.students.push({id,name,prog:f.querySelector('[name=prog]').value,start:f.querySelector('[name=start]').value||T,sup:f.querySelector('[name=sup]').value,done:{},leaves:[],meetings:[],reports:[],hist:[[f.querySelector('[name=start]').value||T,'Started the program']]});save();closeDlg();location.hash='#s-'+id;toast(name+' added with all due dates set');return}
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.plan){S.plan=b.dataset.plan;save();render();if(location.hash==='#pricing')$('#pricing-sec').scrollIntoView();return}
+ if(b.dataset.prog){F.prog=b.dataset.prog;render();return}
+ if(b.dataset.buy){toast(`${b.dataset.buy} plan: checkout opens here in the live product`);return}
+ const a=b.dataset.act,s=b.dataset.id?stu(b.dataset.id):null;if(!a)return;
+ if(a==='close-dlg'){closeDlg();return}
+ if(a==='done'){s.done[b.dataset.ms]=T;s.hist.push([T,PROG[s.prog].ms.find(m=>m[0]===b.dataset.ms)[1]+' done']);save();render();toast('Marked done');return}
+ if(a==='sign'){const r=s.reports.find(r=>!r.signed);r.signed=T;s.hist.push([T,'Supervisor signed the yearly report']);save();render();toast('Signed');return}
+ if(a==='meeting'){openDlg(`<h2>Committee meeting</h2><p class="muted">${esc(s.name)}</p><form id="meetf" data-id="${s.id}"><label class="f" for="m-d">Date</label><input class="i" id="m-d" type="date" name="date" value="${T}" max="${T}" required>
+  <label class="f">Outcome</label><div class="opts">${[['sat','Satisfactory','Next in 12 months'],['cond','Conditional','Next in 4 months'],['unsat','Unsatisfactory','Next in 3 months, chair told']].map(o=>`<label class="opt"><input type="radio" name="out" value="${o[0]}"><span>${o[1]}<br><span class="tiny muted">${o[2]}</span></span></label>`).join('')}</div>
+  <label class="f" for="m-n">What the committee asked for</label><textarea class="i" id="m-n" name="note" rows="2" maxlength="400"></textarea>
+  <div class="row-act" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn ghost" data-act="close-dlg">Cancel</button><button class="btn amb">Save meeting</button></div></form>`);return}
+ if(a==='leave'){const lv=onLeave(s);if(lv){lv.to=T;s.hist.push([T,'Returned from '+lv.type.toLowerCase()]);save();render();toast('Welcome back. Due dates updated.');return}
+  openDlg(`<h2>Add leave</h2><p class="muted">${esc(s.name)}. Due dates move by the length of the leave.</p><form id="leavef" data-id="${s.id}"><label class="f" for="l-t">Type</label><select class="i" id="l-t" name="type"><option>Parental leave</option><option>Medical leave</option><option>Personal leave</option></select>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label class="f" for="l-f">From</label><input class="i" id="l-f" type="date" name="from" value="${T}" required></div><div><label class="f" for="l-to">Until (leave empty if not known)</label><input class="i" id="l-to" type="date" name="to"></div></div>
+  <div class="row-act" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn ghost" data-act="close-dlg">Cancel</button><button class="btn amb">Add leave</button></div></form>`);return}
+ if(a==='add'){openDlg(`<h2>Add a student</h2><form id="addf"><label class="f" for="a-n">Name</label><input class="i" id="a-n" name="name" required maxlength="80">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label class="f" for="a-p">Program</label><select class="i" id="a-p" name="prog">${Object.entries(PROG).map(([k,v])=>`<option value="${k}" ${F.prog===k?'selected':''}>${v.name}</option>`).join('')}</select></div><div><label class="f" for="a-s">Start date</label><input class="i" id="a-s" type="date" name="start" value="${T}"></div></div>
+  <label class="f" for="a-u">Supervisor</label><select class="i" id="a-u" name="sup">${['roy','adebayo','lind'].map(k=>`<option value="${k}">${PEOPLE[k].name}</option>`).join('')}</select>
+  <div class="row-act" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn ghost" data-act="close-dlg">Cancel</button><button class="btn amb">Add student</button></div></form>`);return}
+ if(a==='preview'){const items=dueList().filter(i=>i.s.id===s.id);openDlg(`<h2>Reminder email</h2><div class="mail" id="mtxt">${esc(mailFor(items))}</div><div class="row-act" style="justify-content:flex-end"><button class="btn ghost" data-act="close-dlg">Close</button><button class="btn" data-act="copy-dlg">Copy</button></div>`);return}
+ if(a==='copy-dlg'){copy($('#mtxt').textContent);return}
+ if(a==='copyall'){const by={};dueList().forEach(i=>{(by[i.s.id]=by[i.s.id]||[]).push(i)});copy(Object.values(by).map(mailFor).join('\n\n----------\n\n'));return}
+ if(a==='csv'){copy(csv());return}
+ if(a==='savecsv'){saveFile('milestones.csv',csv(),'text/csv');return}
+});
+render();
+}
+</script>
+</body>
+</html>
