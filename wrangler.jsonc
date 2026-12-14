@@ -1,8 +1,8 @@
 {
-  // Pitch In Worker. database_id is filled in once the D1 database is created (needs owner's yes).
+  // Pitch In Worker. Live at https://pitchin.quillbill.workers.dev (D1 database "pitchin").
   "name": "pitchin",
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
-  "d1_databases": [{ "binding": "DB", "database_name": "pitchin", "database_id": "00000000-0000-0000-0000-000000000000" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "pitchin", "database_id": "2d26bac4-9de0-470d-9e5d-6cd911c64ea2" }],
   "observability": { "enabled": true }
 }
