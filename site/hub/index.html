@@ -152,7 +152,8 @@ const SKIP=[
  {name:'Student volunteer hours',weak:4,ai:6.5,why:'MobileServe has 190 reviews at 4.3, a free plan, $875 a year'},
  {name:'Conference abstracts',weak:3,ai:5,why:'Oxford Abstracts has a free plan; Fourwaves, Ex Ordo, Whova too'},
  {name:'Animal-use protocols',weak:3,ai:7,why:'Key Solutions, Topaz, Cayuse, Huron and tick@lab already sell it'},
- {name:'Thesis defence scheduling',weak:6,ai:4,why:'Doodle and Rallly cover the scheduling; added as a defence planner inside Milepost instead'}
+ {name:'Thesis defence scheduling',weak:6,ai:4,why:'Doodle and Rallly cover the scheduling; added as a defence planner inside Milepost instead'},
+ {name:'Lab safety training',weak:3,ai:6,why:'SciShield (formerly BioRAFT) is already used at most research universities'}
 ];
 const meter=n=>`<span class="meter" aria-label="${n} of 10">${Array.from({length:10},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
 document.getElementById('cards').innerHTML=IDEAS.map(d=>`<article class="card ${d.status}">

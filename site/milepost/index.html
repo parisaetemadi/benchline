@@ -126,6 +126,7 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);font-si
   <a href="#cohort" data-nav="cohort">Students</a>
   <a href="#reminders" data-nav="reminders">Reminders</a>
   <a href="#reports" data-nav="reports">Reports</a>
+  <a href="#rotations" data-nav="rotations">Rotations</a>
   <a href="#settings" data-nav="settings">Milestones</a>
   <a href="#pricing" data-nav="pricing">Pricing</a>
  </nav>
@@ -183,7 +184,12 @@ function seed(){
 }
 const KEY='milepost-v1';
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
-let PROG;const loadProg=()=>{if(!S.progs)S.progs=JSON.parse(JSON.stringify(PROG0));PROG=S.progs};loadProg();
+const rotSeed=()=>({blocks:['Rotation 1 · Sep 8 to Nov 14','Rotation 2 · Nov 17 to Feb 13','Rotation 3 · Feb 16 to May 1'],
+ labs:[{id:'roy',pi:'Dr. Maya Roy',area:'Memory and sleep',cap:[1,1,1],seats:1},{id:'adebayo',pi:'Dr. Tunde Adebayo',area:'Pain circuits',cap:[2,1,1],seats:1},{id:'lind',pi:'Dr. Erik Lind',area:'Motor learning',cap:[1,1,1],seats:0},{id:'ruiz',pi:'Dr. Ana Ruiz',area:'Neuroimmunology',cap:[1,2,1],seats:2},{id:'hale',pi:'Dr. Ben Hale',area:'Computational vision',cap:[1,1,2],seats:1}],
+ studs:[{id:'r1',name:'Olivia Grant',rank:['roy','ruiz','hale','adebayo']},{id:'r2',name:'Samuel Osei',rank:['adebayo','roy','lind','ruiz']},{id:'r3',name:'Yuki Tanaka',rank:['hale','lind','ruiz']},{id:'r4',name:'Carlos Mendes',rank:['roy','adebayo','hale','ruiz']},{id:'r5',name:'Leila Haddad',rank:['ruiz','hale','roy']}],
+ asg:{},ev:{},final:{},match:null});
+if(!S.rot)S.rot=rotSeed();
+let PROG;const loadProg=()=>{if(!S.rot)S.rot=rotSeed();if(!S.progs)S.progs=JSON.parse(JSON.stringify(PROG0));PROG=S.progs};loadProg();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const me=()=>PEOPLE[S.who];
 const stu=id=>S.students.find(s=>s.id===id);
@@ -366,6 +372,40 @@ V.def=id=>{
 };
 const OUT={pass:'Passed',minor:'Passed with minor revisions',major:'Major revisions',fail:'Did not pass'};
 const announce=s=>{const d=s.def,t=d.slot.t;return `${PROG[s.prog].name} ${s.prog==='phd'?'Doctoral':'Master\'s'} Defence\n\n${s.name}\n${fmt(d.slot.date)}, ${t>12?t-12:t}:00 ${t>=12?'PM':'AM'}\n\nSupervisor: ${PEOPLE[s.sup].name}\nCommittee: Dr. Ana Ruiz, Dr. Ben Hale\nExternal examiner: ${d.ext.name||'to be confirmed'}${d.ext.uni?', '+d.ext.uni:''}\n\nThe public part of the defence is open to everyone.`};
+// ---------- rotations ----------
+const labOf=id=>S.rot.labs.find(l=>l.id===id);
+function assignRot(){const R=S.rot;R.asg={};R.match=null;R.final={};
+ const used={};R.studs.forEach(x=>used[x.id]=[]);
+ R.blocks.forEach((_,b)=>{const left={};R.labs.forEach(l=>left[l.id]=l.cap[b]);
+  const order=R.studs.map((x,i)=>R.studs[(i+b*2)%R.studs.length]); // a different student picks first each block
+  order.forEach(x=>{const pick=x.rank.find(l=>left[l]>0&&!used[x.id].includes(l));
+   const alt=pick||R.labs.map(l=>l.id).find(l=>left[l]>0&&!used[x.id].includes(l));
+   if(alt){left[alt]--;used[x.id].push(alt);R.asg[x.id+'|'+b]={lab:alt,why:pick?`choice ${x.rank.indexOf(pick)+1}`:'not ranked; only open lab'}}});
+ });}
+function runMatch(){const R=S.rot;const rankOf=x=>(R.final[x.id]&&R.final[x.id].length?R.final[x.id]:R.blocks.map((_,b)=>(R.asg[x.id+'|'+b]||{}).lab).filter(Boolean));
+ const piScore=(l,x)=>{let best=-1;R.blocks.forEach((_,b)=>{const a=R.asg[x.id+'|'+b];if(a&&a.lab===l.id){const e=R.ev[x.id+'|'+b];best=Math.max(best,e==='yes'?2:e==='maybe'?1:e==='no'?-1:0)}});return best};
+ const free=R.studs.map(x=>x.id),next={},held={};R.labs.forEach(l=>held[l.id]=[]);R.studs.forEach(x=>next[x.id]=0);
+ let guard=0;while(free.length&&guard++<200){const sid=free.shift(),x=R.studs.find(y=>y.id===sid),list=rankOf(x);if(next[sid]>=list.length)continue;const l=labOf(list[next[sid]++]);
+  if(l.seats<1||piScore(l,x)<0){free.push(sid);continue}
+  held[l.id].push(sid);held[l.id].sort((a,b)=>piScore(l,R.studs.find(y=>y.id===b))-piScore(l,R.studs.find(y=>y.id===a)));
+  if(held[l.id].length>l.seats)free.push(held[l.id].pop())}
+ R.match={};Object.entries(held).forEach(([l,ids])=>ids.forEach(id=>R.match[id]=l));}
+V.rotations=()=>{const u=me(),R=S.rot;
+ if(u.role==='student')return `<div class="wrap app"><h1 style="font-size:36px">Rotations are run by the program office</h1></div>`;
+ const pi=u.role==='sup'?S.who:null;const done=Object.keys(R.asg).length;
+ const evCount=Object.keys(R.ev).length,need=Object.keys(R.asg).length;
+ return `<div class="wrap app"><div class="apphead"><div><p class="eyebrow">First-year PhD students · 2026 to 2027</p><h1 style="font-size:clamp(30px,4vw,44px)">Lab rotations</h1><p class="muted" style="margin-top:6px">Each student rotates through three labs, then joins one. Students rank labs, professors give feedback after each rotation, and the final match respects both sides.</p></div>
+ ${!pi?`<div class="row-act"><button class="btn ghost" data-act="rotreset">Start over</button><button class="btn" data-act="rotassign">${done?'Assign again':'Assign rotations'}</button></div>`:''}</div>
+ <div class="kpis"><div class="card"><b>${R.studs.length}</b><span>students rotating</span></div><div class="card"><b>${R.labs.length}</b><span>labs taking rotations</span></div><div class="card ${need&&evCount<need?'warn':''}"><b>${evCount}/${need||0}</b><span>professor feedback forms in</span></div><div class="card"><b>${R.labs.reduce((a,l)=>a+l.seats,0)}</b><span>funded spots to join a lab</span></div></div>
+ <div class="two"><div class="card"><h3>${done?'Rotation schedule':'Student choices'}</h3>
+ ${done?`<div class="scroll"><table style="min-width:620px"><thead><tr><th>Student</th>${R.blocks.map(b=>`<th>${esc(b.split(' · ')[0])}<br><span class="tiny muted">${esc(b.split(' · ')[1])}</span></th>`).join('')}</tr></thead><tbody>
+  ${R.studs.map(x=>`<tr><th scope="row">${esc(x.name)}</th>${R.blocks.map((_,b)=>{const a=R.asg[x.id+'|'+b];if(!a)return '<td><span class="pill warn">No lab free</span></td>';const l=labOf(a.lab),k=x.id+'|'+b,mine=!pi||pi===l.id;
+   return `<td><b>${esc(l.pi.replace('Dr. ',''))}</b><div class="tiny muted">${esc(a.why)}</div>${mine?`<select class="i" style="min-height:34px;padding:4px 8px;margin-top:6px;font-size:13px" data-ev="${k}" aria-label="Feedback for ${esc(x.name)} in ${esc(l.pi)}'s lab"><option value="">Feedback…</option><option value="yes" ${R.ev[k]==='yes'?'selected':''}>Would take them</option><option value="maybe" ${R.ev[k]==='maybe'?'selected':''}>Maybe</option><option value="no" ${R.ev[k]==='no'?'selected':''}>Not a fit</option></select>`:R.ev[k]?'<span class="tiny muted">Feedback in</span>':''}</td>`}).join('')}</tr>`).join('')}
+  </tbody></table></div>`:`<ul class="tl">${R.studs.map(x=>`<li><span class="dot"></span><span><b>${esc(x.name)}</b><span class="s">${x.rank.map((l,i)=>`${i+1}. ${esc(labOf(l).pi)}`).join(' · ')}</span></span><span></span></li>`).join('')}</ul>`}
+ </div><div><div class="card"><h3>Labs</h3>${R.labs.map(l=>`<div style="padding:10px 0;border-top:1px solid var(--line)"><b>${esc(l.pi)}</b> <span class="tiny muted">${esc(l.area)}</span><div class="tiny muted">Rotation spots: ${l.cap.join(' / ')}${!pi?` · funded to take <select data-seats="${l.id}" aria-label="Funded spots for ${esc(l.pi)}" style="border:1px solid var(--line);background:var(--card);border-radius:6px">${[0,1,2,3].map(n=>`<option ${l.seats===n?'selected':''}>${n}</option>`).join('')}</select> new students`:` · ${l.seats} funded spots`}</div></div>`).join('')}</div>
+ ${done&&!pi?`<div class="card" style="margin-top:18px"><h3>Join a lab</h3><p class="small muted">Students are matched to the lab they liked best that also wants them and has funding. A "not a fit" from a professor rules that lab out.</p><button class="btn amb" style="margin-top:12px" data-act="rotmatch" ${evCount<need?'disabled':''}>${evCount<need?`Waiting for ${need-evCount} feedback forms`:'Run the final match'}</button>
+  ${R.match?`<ul class="tl" style="margin-top:12px">${R.studs.map(x=>{const l=R.match[x.id];return `<li><span class="dot ${l?'done':'over'}"></span><span><b>${esc(x.name)}</b><span class="s">${l?'Joins '+esc(labOf(l).pi)+"'s lab":'No match yet. Talk with them about a 4th rotation.'}</span></span><span></span></li>`}).join('')}</ul>`:''}</div>`:''}
+ </div></div></div>`;};
 V.settings=()=>{
  const u=me();if(!['coord','chair'].includes(u.role))return `<div class="wrap app"><h1 style="font-size:36px">Milestone rules are set by the program office</h1><p class="muted">Switch to Dana Whitfield at the top to change them.</p></div>`;
  const p=PROG[F.prog];
@@ -400,8 +440,8 @@ $('#who').innerHTML=Object.entries(PEOPLE).map(([k,p])=>`<option value="${k}">${
 $('#who').value=S.who;
 $('#who').addEventListener('change',e=>{S.who=e.target.value;save();const u=me();if(u.role==='student')location.hash='#s-'+S.who;else if(['','#home','#pricing'].includes(location.hash))location.hash='#cohort';else render();toast('Now previewing as '+u.name)});
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
-$('#reset').addEventListener('click',()=>{S=seed();loadProg();save();F={prog:'phd',sup:'all',only:'all',q:''};$('#who').value=S.who;render();toast('Demo reset')});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='f-sup'){F.sup=t.value;render()}if(t.id==='f-only'){F.only=t.value;render()}});
+$('#reset').addEventListener('click',()=>{S=seed();S.rot=rotSeed();loadProg();save();F={prog:'phd',sup:'all',only:'all',q:''};$('#who').value=S.who;render();toast('Demo reset')});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.ev){if(t.value)S.rot.ev[t.dataset.ev]=t.value;else delete S.rot.ev[t.dataset.ev];S.rot.match=null;save();render();toast('Feedback saved');return}if(t.dataset.seats){labOf(t.dataset.seats).seats=+t.value;S.rot.match=null;save();render();return}if(t.id==='f-sup'){F.sup=t.value;render()}if(t.id==='f-only'){F.only=t.value;render()}});
 document.addEventListener('input',e=>{if(e.target.name==='list'){const r=parseImport(e.target.value);$('#impprev').textContent=`${r.ok.length} ready to add${r.err.length?'. '+r.err.join('. '):''}`}if(e.target.id==='f-q'){F.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#f-q');if(q){q.focus();q.setSelectionRange(pos,pos)}}});
 function openDlg(html){$('#dlgBody').innerHTML=html;const d=$('#dlg');d.showModal?d.showModal():d.setAttribute('open','')}
 function closeDlg(){const d=$('#dlg');d.close?d.close():d.removeAttribute('open')}
@@ -453,6 +493,9 @@ document.addEventListener('click',e=>{
   openDlg(`<h2>Add leave</h2><p class="muted">${esc(s.name)}. Due dates move by the length of the leave.</p><form id="leavef" data-id="${s.id}"><label class="f" for="l-t">Type</label><select class="i" id="l-t" name="type"><option>Parental leave</option><option>Medical leave</option><option>Personal leave</option></select>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label class="f" for="l-f">From</label><input class="i" id="l-f" type="date" name="from" value="${T}" required></div><div><label class="f" for="l-to">Until (leave empty if not known)</label><input class="i" id="l-to" type="date" name="to"></div></div>
   <div class="row-act" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn ghost" data-act="close-dlg">Cancel</button><button class="btn amb">Add leave</button></div></form>`);return}
+ if(a==='rotassign'){assignRot();save();render();const miss=S.rot.studs.length*S.rot.blocks.length-Object.keys(S.rot.asg).length;toast(miss?`Assigned, but ${miss} spots had no lab free`:'Rotations assigned for all three blocks');return}
+ if(a==='rotreset'){S.rot=rotSeed();save();render();toast('Rotations cleared');return}
+ if(a==='rotmatch'){runMatch();save();render();const n=Object.keys(S.rot.match).length;toast(`${n} of ${S.rot.studs.length} students matched to a lab`);return}
  if(a==='book'){s.def.slot={date:b.dataset.d,t:+b.dataset.t};s.hist.push([T,'Defence booked for '+fmt(b.dataset.d)]);save();render();toast('Booked. The countdown now follows this date.');return}
  if(a==='defstep'){s.def.steps=s.def.steps||{};s.def.steps[b.dataset.n]=T;save();render();toast('Marked done');return}
  if(a==='copyann'){copy($('#atxt').textContent);return}
