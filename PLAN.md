@@ -43,3 +43,4 @@ Sources: Capterra pricing pages (SignUpGenius, SignUp.com, My Music Staff, When 
 
 ## Clickable previews
 - `site/hub`: main page listing every idea. `site/pitchin`, `site/studymatch`: single-file clickable websites (data saved in the browser).
+- `site/benchbook`: booking and billing for shared lab instruments. Beats iLab (Capterra 3.3/5, ease of use 2.7, quote only) and Calira (quote only, no free plan) on self-serve price and ease. Pricing: Lab $0 (5 instruments), Core $49/mo, Institute $299/mo, no per-user fees.

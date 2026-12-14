@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BenchBook</title>
+<meta name="claude:search" content="BenchBook is a clickable website for booking and billing shared lab instruments in a research core facility. You can see a live board of every instrument, book time with tap-to-pick slots, see how training sign-off blocks untrained users, check in and end early, report a broken instrument, sign off training, handle service, and turn usage into monthly charges per lab and grant. Dark control-room hero with a live instrument timeline, IBM Plex type, cobalt and status-light colors.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f4ef,#0e1115);--card:light-dark(#ffffff,#161a20);--soft:light-dark(#ecebe4,#1c2129);--ink:light-dark(#13171c,#e9ebee);--mute:light-dark(#5d6370,#9aa2ae);--line:light-dark(#dcdad2,#2a303a);
+--blue:light-dark(#2b47e6,#8297ff);--blueInk:light-dark(#ffffff,#0e1115);--blueSoft:light-dark(#e6eafe,#1d2547);
+--go:light-dark(#11804f,#4cd391);--warn:light-dark(#a86f00,#f2b84b);--bad:light-dark(#c9372a,#ff7a6b);
+--dark:#0f1318;--darkCard:#181d24;--darkLine:#2b323c;--darkMute:#98a1ad}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;font-weight:700}
+h1{font-size:clamp(36px,5.6vw,60px)}
+h2{font-size:clamp(27px,3.6vw,40px)}
+h3{font-size:18px;font-weight:600;letter-spacing:-.01em}
+p{margin:0}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.band{padding:clamp(28px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.note{color:var(--mute);font-size:14px}
+.kicker{font:600 12px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+header{position:sticky;top:0;z-index:30;background:var(--dark);color:#e9ebee;border-bottom:1px solid var(--darkLine)}
+header .wrap{display:flex;align-items:center;gap:10px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:inherit;text-decoration:none;margin-right:auto}
+.logo svg{width:28px;height:28px}
+nav{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+nav a{color:#c9ced6;text-decoration:none;font-weight:500;font-size:15px;padding:8px 10px;border-radius:8px;position:relative}
+nav a:hover{color:#fff;background:#1f252e}
+nav a[aria-current=page]{color:#fff;background:#232a35}
+nav a .dot{position:absolute;top:5px;right:4px;width:7px;height:7px;border-radius:50%;background:#f2b84b}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--darkMute)}
+.who select{background:#1f252e;border:1px solid var(--darkLine);color:#fff;border-radius:8px;min-height:38px;padding:0 8px}
+@media(max-width:860px){header .wrap{gap:6px}nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}nav a{white-space:nowrap}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--blue);color:var(--blueInk);font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.line{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink)}
+.btn.onDark{background:#fff;color:#0f1318}
+.btn.onDarkLine{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #3a4350}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:8px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.led{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;background:var(--go);box-shadow:0 0 0 3px color-mix(in srgb,var(--go) 22%,transparent)}
+.led.use{background:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 25%,transparent)}
+.led.down{background:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 25%,transparent)}
+.led.wait{background:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 25%,transparent)}
+.led.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--blue) 10%,transparent)}}
+@media(prefers-reduced-motion:reduce){.led.pulse{animation:none}}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.pill.go{background:color-mix(in srgb,var(--go) 14%,transparent);color:var(--go)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.pill.blue{background:var(--blueSoft);color:var(--blue)}
+.card{background:var(--card);border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:20px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+
+/* hero */
+.hero{background:var(--dark);color:#e9ebee}
+.hero .grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:960px){.hero .grid{grid-template-columns:minmax(0,1fr)}}
+.hero h1 em{font-style:normal;color:#8297ff}
+.lead{font-size:19px;color:#c3c9d2;margin:18px 0 26px;max-width:32em}
+.hero .row{display:flex;gap:10px;flex-wrap:wrap}
+.proof{display:flex;gap:26px;flex-wrap:wrap;margin-top:28px;color:var(--darkMute);font-size:14px}
+.proof b{display:block;color:#fff;font:600 24px "IBM Plex Mono",monospace}
+
+/* board (gantt) */
+.board{background:var(--card);border-radius:14px;box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.hero .board{--card:var(--darkCard);--line:var(--darkLine);--mute:var(--darkMute);--ink:#e9ebee;--soft:#222831;--blue:#8297ff;--blueInk:#0e1115;--go:#4cd391;--bad:#ff7a6b;--warn:#f2b84b;color:#e9ebee;box-shadow:0 0 0 1px var(--darkLine),0 30px 60px -30px #000}
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bhead .t{font-weight:600}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:8px;border-radius:2px;display:inline-block}
+.brow{display:grid;grid-template-columns:minmax(132px,180px) minmax(0,1fr);border-bottom:1px solid var(--line);min-height:52px}
+.brow:last-child{border-bottom:0}
+.brow .name{display:flex;align-items:center;gap:10px;padding:8px 12px;text-decoration:none;color:var(--ink);border-right:1px solid var(--line)}
+.brow .name:hover{background:var(--soft)}
+.brow .name b{display:block;font-weight:600;font-size:14px;line-height:1.2}
+.brow .name small{display:block;color:var(--mute);font:500 11px "IBM Plex Mono",monospace}
+.track{position:relative;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/15 - 1px),color-mix(in srgb,var(--line) 70%,transparent) calc(100%/15 - 1px) calc(100%/15))}
+.bar{position:absolute;top:9px;bottom:9px;border-radius:6px;background:var(--blue);color:var(--blueInk);font-size:11.5px;font-weight:600;padding:0 6px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-decoration:none;min-width:4px}
+.bar.mine{background:var(--ink);color:var(--bg)}
+.hero .bar.mine{background:#e9ebee;color:#0f1318}
+.bar.live{background:var(--go);color:#062316}
+.bar.pend{background:transparent;color:var(--warn);box-shadow:inset 0 0 0 1.5px var(--warn);background-image:repeating-linear-gradient(135deg,color-mix(in srgb,var(--warn) 14%,transparent) 0 6px,transparent 6px 12px)}
+.bar.past{opacity:.42}
+.bar.svc{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--bad) 30%,transparent) 0 6px,color-mix(in srgb,var(--bad) 12%,transparent) 6px 12px);color:var(--bad);box-shadow:inset 0 0 0 1.5px var(--bad)}
+.nowline{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);z-index:2}
+.nowline::before{content:"";position:absolute;top:-1px;left:-4px;width:10px;height:10px;border-radius:50%;background:var(--bad)}
+.ticks{display:grid;grid-template-columns:minmax(132px,180px) minmax(0,1fr);border-bottom:1px solid var(--line);font:500 11px "IBM Plex Mono",monospace;color:var(--mute)}
+.ticks .tt{position:relative;height:24px}
+.ticks .tt span{position:absolute;top:5px;transform:translateX(-50%)}
+.ticks .tt span:first-child{transform:none}
+@media(max-width:560px){.brow,.ticks{grid-template-columns:96px minmax(0,1fr)}.brow .name small{display:none}.brow .name{padding:6px 8px;gap:6px}.brow .name b{font-size:12.5px}.ticks .tt span:nth-child(even){display:none}}
+
+/* sections */
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+@media(max-width:860px){.trio{grid-template-columns:minmax(0,1fr)}}
+.trio .card h3{margin:14px 0 6px}
+.icobox{width:44px;height:44px;border-radius:10px;background:var(--blueSoft);color:var(--blue);display:grid;place-items:center}
+.icobox svg{width:24px;height:24px}
+.tour{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+@media(max-width:960px){.tour{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.tour{grid-template-columns:minmax(0,1fr)}}
+.tour button{all:unset;cursor:pointer;background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--line);padding:16px;display:flex;flex-direction:column;gap:6px}
+.tour button:hover{box-shadow:0 0 0 2px var(--blue)}
+.tour button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tour i{font:600 12px "IBM Plex Mono",monospace;color:var(--blue);font-style:normal}
+.tour b{font-weight:600}
+.tour span{color:var(--mute);font-size:14px}
+.cmp{overflow-x:auto;margin-top:22px;border-radius:14px;box-shadow:0 0 0 1px var(--line);background:var(--card)}
+.cmp table{width:100%;border-collapse:collapse;min-width:720px}
+.cmp th,.cmp td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+.cmp tr:last-child td{border-bottom:0}
+.cmp th{font-size:13px;color:var(--mute);font-weight:600}
+.cmp th.us,.cmp td.us{background:var(--blueSoft);color:var(--ink);font-weight:600}
+.cmp td.no{color:var(--mute)}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+@media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan{display:flex;flex-direction:column;gap:14px}
+.plan.hl{box-shadow:0 0 0 2px var(--blue)}
+.price{font:600 40px "IBM Plex Mono",monospace;letter-spacing:-.03em}
+.price small{font:500 15px "IBM Plex Sans",sans-serif;color:var(--mute);letter-spacing:0}
+.plan ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;flex:1}
+.plan li{display:flex;gap:8px;font-size:15px}
+.plan li svg{flex:none;width:18px;height:18px;color:var(--go);margin-top:2px}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:7px;padding:8px 14px;font-weight:600;cursor:pointer;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:600;font-size:17px}
+details p{margin-top:8px;color:var(--mute)}
+
+/* app pages */
+.page{max-width:1200px;margin:0 auto}
+.crumb{display:flex;gap:8px;font-size:14px;color:var(--mute);margin-bottom:12px;flex-wrap:wrap}
+.crumb a{color:var(--mute)}
+.ptitle{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.ptitle h1{font-size:clamp(30px,4.4vw,44px)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--line);padding:14px 16px}
+.stat b{display:block;font:600 26px "IBM Plex Mono",monospace;letter-spacing:-.02em}
+.stat span{font-size:13px;color:var(--mute)}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px}
+.day{border:0;background:var(--card);box-shadow:0 0 0 1px var(--line);border-radius:10px;padding:8px 12px;min-width:76px;cursor:pointer;text-align:left;flex:none}
+.day b{display:block;font-weight:600;font-size:14px}
+.day span{display:block;font:500 12px "IBM Plex Mono",monospace;color:var(--mute)}
+.day .meter{height:4px;border-radius:2px;background:var(--soft);margin-top:6px;overflow:hidden}
+.day .meter i{display:block;height:100%;background:var(--blue)}
+.day[aria-pressed=true]{box-shadow:0 0 0 2px var(--blue);background:var(--blueSoft)}
+.inst{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.inst{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:14px;position:sticky;top:84px}
+@media(max-width:900px){.side{position:static}}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:14px}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;font-weight:500}
+.rates{width:100%;border-collapse:collapse;font-size:14px}
+.rates td,.rates th{padding:6px 0;border-bottom:1px solid var(--line);text-align:left}
+.rates th{color:var(--mute);font-weight:500;font-size:12px}
+.rates td:last-child,.rates th:last-child{text-align:right}
+.rates tr.me td{font-weight:700}
+.rules{display:flex;flex-wrap:wrap;gap:6px}
+.cal{display:grid;grid-template-columns:64px minmax(0,1fr);background:var(--card);border-radius:14px;box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.cal .lab{grid-column:1;font:500 12px "IBM Plex Mono",monospace;color:var(--mute);padding:4px 8px;border-top:1px solid var(--line);text-align:right}
+.cal .slot{grid-column:2;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;padding:0 12px;cursor:pointer;color:var(--mute);font-size:13px;min-height:34px}
+.cal .slot.half{border-top:1px dashed color-mix(in srgb,var(--line) 70%,transparent)}
+.cal .slot:hover:not([disabled]){background:var(--blueSoft);color:var(--blue)}
+.cal .slot[disabled]{cursor:default;background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--line) 45%,transparent) 6px 7px)}
+.cal .slot.sel{background:var(--blue);color:var(--blueInk);font-weight:600}
+.cal .blk{grid-column:2;margin:3px 8px 3px 8px;border-radius:8px;background:var(--blue);color:var(--blueInk);padding:6px 10px;font-size:13px;font-weight:600;z-index:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;line-height:1.3}
+.cal .blk small{font-weight:500;opacity:.85}
+.cal .blk.mine{background:var(--ink);color:var(--bg)}
+.cal .blk.live{background:var(--go);color:#062316}
+.cal .blk.pend{background:color-mix(in srgb,var(--warn) 12%,var(--card));color:var(--warn);box-shadow:inset 0 0 0 1.5px var(--warn)}
+.cal .blk.past{opacity:.5}
+.cal .blk.svc{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--bad) 22%,var(--card)) 0 6px,var(--card) 6px 12px);color:var(--bad);box-shadow:inset 0 0 0 1.5px var(--bad)}
+.cal .now{grid-column:1/-1;height:2px;background:var(--bad);z-index:3;align-self:start;position:relative}
+.bookbox{position:sticky;bottom:12px;z-index:5;margin-top:14px;background:var(--card);border-radius:14px;box-shadow:0 0 0 2px var(--blue),0 20px 40px -24px rgba(0,0,0,.5);padding:16px}
+.bookbox .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.bookbox .cost{font:600 24px "IBM Plex Mono",monospace}
+.field{display:grid;gap:6px;font-size:14px;font-weight:500}
+.field input,.field select,.field textarea{border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:42px;padding:8px 10px;font-size:15px;font-weight:400}
+.field textarea{min-height:80px}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
+.banner{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:14px 16px;margin-bottom:14px;background:var(--blueSoft)}
+.banner.bad{background:color-mix(in srgb,var(--bad) 11%,var(--card))}
+.banner.warn{background:color-mix(in srgb,var(--warn) 13%,var(--card))}
+.banner.go{background:color-mix(in srgb,var(--go) 12%,var(--card))}
+.banner svg{width:22px;height:22px;flex:none;margin-top:1px}
+.banner .grow{flex:1}
+.err{color:var(--bad);font-size:14px;font-weight:600;margin-top:8px}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--line);padding:14px 16px}
+@media(max-width:620px){.item{grid-template-columns:auto minmax(0,1fr)}.item .acts{grid-column:1/-1}}
+.item .t{font-weight:600}
+.item .m{color:var(--mute);font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.tbl th{font-size:12px;color:var(--mute);font-weight:600;position:sticky;top:0;background:var(--card)}
+.tbl td.num,.tbl th.num{text-align:right;font-family:"IBM Plex Mono",monospace}
+.scroll{overflow-x:auto;border-radius:12px;box-shadow:0 0 0 1px var(--line);background:var(--card)}
+.mx td,.mx th{text-align:center}
+.mx td:first-child,.mx th:first-child{text-align:left}
+.cell{border:0;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer;background:var(--soft);color:var(--mute);min-width:96px}
+.cell.ok{background:color-mix(in srgb,var(--go) 14%,transparent);color:var(--go)}
+.cell.req{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.cell[disabled]{cursor:default}
+.hbar{display:grid;grid-template-columns:150px minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:14px;padding:5px 0}
+.hbar .b{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
+.hbar .b i{display:block;height:100%;background:var(--blue);border-radius:6px}
+.grp{margin-bottom:14px}
+.grp summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:16px;list-style:none;font-size:16px}
+.grp summary::-webkit-details-marker{display:none}
+.grp{background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--line);padding:0;border:0}
+.grp[open] summary{border-bottom:1px solid var(--line)}
+.grp .amt{font:600 20px "IBM Plex Mono",monospace}
+.label{width:260px;background:#fff;color:#111;border-radius:10px;padding:16px;box-shadow:0 0 0 1px #ddd;display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center}
+.label b{font-size:15px;display:block;line-height:1.2}
+.label small{font:500 11px "IBM Plex Mono",monospace;color:#444}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(520px,calc(100% - 24px));background:var(--card);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(10,12,16,.55)}
+dialog form{padding:22px;display:grid;gap:14px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0f1318;color:#fff;padding:12px 18px;border-radius:12px;font-weight:500;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px);box-shadow:0 10px 30px -10px #000}
+.toast.on{opacity:1}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+footer button{background:none;border:0;color:var(--blue);cursor:pointer;padding:0;font-size:14px;text-decoration:underline}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="#home" aria-label="BenchBook home"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="#2b47e6"/><path d="M8 22h16M10 22V12h4v10M18 22V8h4v14" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24.5" cy="9" r="2.2" fill="#4cd391"/></svg>BenchBook</a>
+<nav id="nav" aria-label="Main"></nav>
+<label class="who"><span class="sr">Preview as</span><span aria-hidden="true">As</span><select id="who"></select></label>
+</div></header>
+<main id="app"><p class="band">Loading BenchBook…</p></main>
+<footer class="band"><div class="wrap"><span>BenchBook · Fair booking and billing for shared lab instruments</span><span>Working preview with a sample facility. Changes are saved in this browser only. <button data-act="reset">Reset sample data</button></span></div></footer>
+<dialog id="dlg"><form method="dialog" id="dform"></form></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OPEN=420,CLOSE=1320,SPAN=CLOSE-OPEN; // 7:00 to 22:00
+const ICONS={
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
+ qr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>',
+ bill:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+ warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></svg>',
+ info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>',
+ wrench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 005 5L21 13l-8 8-3-3 8-8-1.3-1.3a4 4 0 01-5-5z" transform="translate(-2 -2)"/></svg>'
+};
+/* ---------- sample facility ---------- */
+const GROUPS={
+ core:{n:'Imaging Core',pi:'Core staff',tier:0,acc:['Core internal']},
+ nguyen:{n:'Nguyen Lab',pi:'Dr. Mai Nguyen',tier:0,acc:['Grant 4471-NG','Grant 5102-NG']},
+ haddad:{n:'Haddad Lab',pi:'Dr. Omar Haddad',tier:0,acc:['Grant 2290-HD']},
+ coulee:{n:'Coulee College Biology',pi:'Dr. Ines Park',tier:1,acc:['Coulee PO 77-31']},
+ prairie:{n:'Prairie Biotech Inc.',pi:'Purchasing',tier:2,acc:['PO-1182']}
+};
+const TIERS=['Internal','Other schools','Industry'];
+const USERS={
+ dana:{n:'Dana Okafor',g:'core',mgr:true,role:'Facility manager'},
+ sam:{n:'Sam Patel',g:'nguyen',role:'PhD student'},
+ jordan:{n:'Jordan Reyes',g:'nguyen',role:'Postdoc'},
+ lee:{n:'Lee Wong',g:'haddad',role:'Master\'s student'},
+ rin:{n:'Rin Takahashi',g:'haddad',role:'Research associate'},
+ kai:{n:'Kai Mendes',g:'coulee',role:'Visiting researcher'},
+ ava:{n:'Ava Brooks',g:'prairie',role:'Scientist'}
+};
+const BASE_INST=[
+ {id:'conf',n:'Confocal microscope',tag:'CF-1',room:'B214',r:[45,68,120],train:true,max:4,dur:[60,90,120,180]},
+ {id:'flow',n:'Flow cytometer',tag:'FC-2',room:'B220',r:[60,90,160],train:true,max:3,dur:[60,90,120]},
+ {id:'live',n:'Live-cell imager',tag:'LC-1',room:'B214',r:[35,52,95],train:true,max:12,dur:[240,360,480]},
+ {id:'plate',n:'Plate reader',tag:'PR-3',room:'B118',r:[10,15,30],train:false,max:2,dur:[30,60]},
+ {id:'qpcr',n:'qPCR machine',tag:'QP-2',room:'B118',r:[15,22,40],train:false,max:3,dur:[90,120,180]},
+ {id:'ultra',n:'Ultracentrifuge',tag:'UC-1',room:'B105',r:[20,30,55],train:true,max:8,approve:true,dur:[180,240,360]}
+];
+const BASE_TRAIN={sam:['conf','flow','live'],jordan:['conf','ultra','live'],lee:['flow'],rin:['live','conf','flow','ultra'],kai:['conf'],ava:['flow','conf']};
+/* ---------- dates ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addDays=(d,n)=>{const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()+n);return x};
+const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
+const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+const TODAY=()=>dkey(new Date());
+const tm=m=>{const h=Math.floor(m/60),mm=m%60;return `${h%12||12}:${pad(mm)} ${h<12||h===24?'am':'pm'}`};
+const tshort=m=>{const h=Math.floor(m/60),mm=m%60;return `${h%12||12}${mm?':'+pad(mm):''}${h<12?'a':'p'}`};
+const dlabel=k=>{const t=TODAY();if(k===t)return'Today';if(k===dkey(addDays(new Date(),1)))return'Tomorrow';if(k===dkey(addDays(new Date(),-1)))return'Yesterday';return fromKey(k).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
+const dlong=k=>fromKey(k).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+const isWeekend=k=>[0,6].includes(fromKey(k).getDay());
+const hrs=m=>{const h=m/60;return (Number.isInteger(h)?h:h.toFixed(1))+' h'};
+const money=v=>'$'+v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const money0=v=>'$'+Math.round(v).toLocaleString();
+/* ---------- state ---------- */
+const KEY='benchbook.v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let uidN=0;const uid=()=>Date.now().toString(36)+(uidN++).toString(36)+Math.random().toString(36).slice(2,5);
+function rng(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function fresh(){
+ const t=new Date();
+ return {v:1,me:'dana',inst:JSON.parse(JSON.stringify(BASE_INST)),
+  train:Object.fromEntries(Object.entries(BASE_TRAIN).map(([u,l])=>[u,Object.fromEntries(l.map(i=>[i,{on:dkey(addDays(t,-40-l.indexOf(i)*9)),by:'dana'}]))])),
+  req:[{u:'lee',i:'conf',at:Date.now()-26*3600e3},{u:'kai',i:'flow',at:Date.now()-3*3600e3}],
+  issues:[{id:'is1',i:'live',by:'lee',at:Date.now()-2*3600e3,text:'Stage drifts during long runs and the CO2 reading shows an error.',open:true}],
+  maint:[{i:'plate',task:'Lamp check and calibration plate',every:90,due:dkey(addDays(t,3))},{i:'conf',task:'Laser power check',every:30,due:dkey(addDays(t,12))},{i:'flow',task:'Fluidics clean and bead QC',every:7,due:dkey(addDays(t,1))},{i:'ultra',task:'Rotor log review',every:180,due:dkey(addDays(t,41))},{i:'qpcr',task:'Block temperature check',every:180,due:dkey(addDays(t,-2))}],
+  log:[{at:Date.now()-6*864e5,i:'conf',text:'Replaced 40x objective immersion oil, cleaned stage.',by:'dana'},{at:Date.now()-13*864e5,i:'flow',text:'Fluidics clean and bead QC passed.',by:'dana'},{at:Date.now()-20*864e5,i:'qpcr',text:'Firmware update installed by vendor.',by:'dana'}],
+  b:[],days:{},sent:{},downs:{live:true},theme:null};
+}
+function seedDay(k){
+ if(S.days[k])return;S.days[k]=1;
+ const r=rng('bb'+k),wk=isWeekend(k);
+ const pick=a=>a[Math.floor(r()*a.length)];
+ for(const I of S.inst){
+  if(!BASE_INST.find(x=>x.id===I.id))continue;
+  if(wk&&r()>.3)continue;
+  const pool=Object.keys(USERS).filter(u=>u!=='dana'&&(!I.train||S.train[u]?.[I.id]));
+  let cur=OPEN+60+Math.floor(r()*4)*30,n=wk?1:1+Math.floor(r()*4);
+  for(let j=0;j<n;j++){
+   const d=pick(I.dur);if(cur+d>CLOSE-60)break;
+   S.b.push({id:uid(),i:I.id,u:pick(pool),k,a:cur,b:cur+d,st:'ok',acc:null,seed:1});
+   cur+=d+pick([0,30,60,60,120]);
+  }
+ }
+}
+function ensure(){
+ if(!S||S.v!==1)S=fresh();
+ const t=new Date(),first=new Date(t.getFullYear(),t.getMonth()-1,1,12);
+ for(let d=new Date(first);dkey(d)<=dkey(addDays(t,6));d=addDays(d,1))seedDay(dkey(d));
+ if(!S.days['live:'+TODAY()]){S.days['live:'+TODAY()]=1;
+  // make the confocal busy right now with Sam, so the board is alive
+  const n=nowMin();if(n>=OPEN&&n<CLOSE-30){
+   const a=Math.max(OPEN,Math.floor(n/30)*30-60),b=Math.min(CLOSE,a+150),k=TODAY();
+   S.b=S.b.filter(x=>!(x.i==='conf'&&x.k===k&&x.a<b&&x.b>a));
+   S.b.push({id:uid(),i:'conf',u:'sam',k,a,b,st:'ok',acc:null,inAt:Date.now()-20*60e3});
+  }
+  // a pending ultracentrifuge request for the manager to approve
+  const k2=dkey(addDays(t,1));S.b=S.b.filter(x=>!(x.i==='ultra'&&x.k===k2&&x.a<840&&x.b>600));S.b.push({id:uid(),i:'ultra',u:'ava',k:k2,a:600,b:840,st:'pend',acc:null});
+  // Sam's own upcoming qPCR run
+  const k3=dkey(addDays(t,2));S.b=S.b.filter(x=>!(x.i==='qpcr'&&x.k===k3&&x.a<660&&x.b>540));S.b.push({id:uid(),i:'qpcr',u:'sam',k:k3,a:540,b:660,st:'ok',acc:'Grant 5102-NG'});
+ }
+ save();
+}
+ensure();
+/* ---------- helpers ---------- */
+const me=()=>USERS[S.me],isMgr=()=>!!me().mgr;
+const inst=id=>S.inst.find(x=>x.id===id);
+const accOf=x=>x.acc||GROUPS[USERS[x.u]?.g]?.acc[0]||'';
+const trained=(u,i)=>!inst(i)?.train||USERS[u]?.mgr||!!S.train[u]?.[i];
+const isDown=i=>!!S.downs[i];
+const live=(x)=>x.k===TODAY()&&x.a<=nowMin()&&nowMin()<x.b&&x.st==='ok';
+const past=x=>x.k<TODAY()||(x.k===TODAY()&&x.b<=nowMin());
+const active=x=>x.st==='ok'||x.st==='pend';
+const dayB=(k,i)=>S.b.filter(x=>x.k===k&&(!i||x.i===i)&&(active(x)||x.st==='svc')).sort((a,b)=>a.a-b.a);
+const prime=(k,m)=>!isWeekend(k)&&m>=480&&m<1080;
+function cost(x,useEnd){
+ const I=inst(x.i),u=USERS[x.u];if(!I||!u)return{amt:0,mins:0,off:0};
+ const rate=I.r[GROUPS[u.g].tier],end=useEnd??x.b;let amt=0,off=0;
+ for(let m=x.a;m<end;m+=30){const p=prime(x.k,m);amt+=rate/2*(p?1:.5);if(!p)off+=30}
+ if(x.st==='late')amt*=.5;
+ return{amt,mins:end-x.a,off,rate};
+}
+const status=i=>{if(isDown(i))return['down','Out of service'];const l=S.b.find(x=>x.i===i&&live(x));if(l)return['use pulse',`In use by ${USERS[l.u].n.split(' ')[0]} until ${tm(l.b)}`];const nx=dayB(TODAY(),i).find(x=>x.a>nowMin()&&x.st==='ok');return['',nx?`Free until ${tm(nx.a)}`:'Free for the rest of today']};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
+const count=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+
+/* ---------- board ---------- */
+function board(k,opts={}){
+ const list=opts.only?S.inst.filter(I=>opts.only.includes(I.id)):S.inst;
+ const n=nowMin(),showNow=k===TODAY()&&n>=OPEN&&n<=CLOSE;
+ const pct=m=>((m-OPEN)/SPAN*100).toFixed(3)+'%';
+ const ticks=[7,9,11,13,15,17,19,21].map(h=>`<span style="left:${pct(h*60)}">${h%12||12}${h<12?'am':'pm'}</span>`).join('');
+ const rows=list.map(I=>{
+  const [cls,txt]=status(I.id);
+  const bars=dayB(k,I.id).map(x=>{
+   const c=x.st==='svc'?'svc':x.st==='pend'?'pend':live(x)?'live':x.u===S.me?'mine':'';
+   const who=x.st==='svc'?'Service':USERS[x.u].n.split(' ')[0];
+   const lab=`${who}, ${tm(x.a)} to ${tm(x.b)}${x.st==='pend'?', waiting for approval':''}`;
+   return `<a class="bar ${c} ${past(x)&&x.st!=='svc'?'past':''}" href="#i-${I.id}/${k}" style="left:${pct(x.a)};width:calc(${pct(x.b)} - ${pct(x.a)} - 2px)" title="${esc(lab)}" aria-label="${esc(lab)}">${esc(who)}</a>`}).join('');
+  const downBar=isDown(I.id)&&k>=TODAY()?`<div class="bar svc" style="left:${k===TODAY()&&showNow?pct(n):'0%'};right:0;top:auto;bottom:3px;height:5px;padding:0"></div>`:'';
+  return `<div class="brow"><a class="name" href="#i-${I.id}/${k}"><span class="led ${k===TODAY()?cls:''}" title="${esc(txt)}"></span><span><b>${esc(I.n)}</b><small>${esc(I.tag)} · ${esc(I.room)}</small></span></a><div class="track">${bars}${downBar}${showNow?`<div class="nowline" style="left:${pct(n)}"></div>`:''}</div></div>`}).join('');
+ return `<div class="board" role="region" aria-label="Instrument timeline for ${esc(dlabel(k))}">
+ <div class="bhead"><span class="t">${opts.title||esc(dlong(k))}</span><span class="legend"><span><i style="background:var(--go)"></i>In use</span><span><i style="background:var(--blue)"></i>Booked</span>${opts.hero?'':`<span><i style="background:var(--ink)"></i>Yours</span>`}<span><i style="box-shadow:inset 0 0 0 1.5px var(--warn)"></i>Needs approval</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--bad)"></i>Service</span></span></div>
+ <div class="ticks"><span></span><div class="tt">${ticks}</div></div>${rows}</div>`;
+}
+/* ---------- nav ---------- */
+function nav(page){
+ const reqN=isMgr()?S.req.length:0,appN=isMgr()?S.b.filter(x=>x.st==='pend'&&!past(x)).length:0,issN=isMgr()?S.issues.filter(x=>x.open).length:0;
+ const L=[['board','Board',appN],['mine','My bookings',0],['training','Training',reqN],['service','Service',issN],['billing',isMgr()?'Billing':'Charges',0]];
+ $('#nav').innerHTML=L.map(([h,l,d])=>`<a href="#${h}" ${page===h?'aria-current="page"':''}>${l}${d?`<span class="dot" aria-label="${d} waiting"></span>`:''}</a>`).join('')+`<a href="#home" ${page==='home'?'aria-current="page"':''}>About</a>`;
+ $('#who').innerHTML=Object.entries(USERS).map(([id,u])=>`<option value="${id}" ${id===S.me?'selected':''}>${esc(u.n)}, ${esc(u.mgr?'manager':GROUPS[u.g].n)}</option>`).join('');
+}
+/* ---------- pages ---------- */
+let yearly=false;
+const tick=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+function home(){
+ const k=nowMin()>=CLOSE-30?dkey(addDays(new Date(),1)):TODAY();
+ const today=dayB(TODAY()).filter(x=>x.st!=='svc');
+ const p=(m,y)=>yearly?`$${y}<small> a year</small>`:`$${m}<small> a month</small>`;
+ return `<section class="hero band"><div class="wrap grid">
+ <div><p class="kicker" style="color:#8297ff">For research core facilities and shared labs</p>
+ <h1 style="margin-top:12px">Every shared instrument, <em>booked fairly</em> and billed right.</h1>
+ <p class="lead">BenchBook replaces the calendar, the training spreadsheet and the month-end billing scramble. Only trained people can book, the instrument tells you if it's broken, and every hour lands on the right grant.</p>
+ <div class="row"><a class="btn onDark" href="#board">Open the live board</a><a class="btn onDarkLine" href="#pricing">See pricing</a></div>
+ <div class="proof"><div><b>${S.inst.length}</b>instruments in this sample core</div><div><b>${hrs(today.reduce((s,x)=>s+x.b-x.a,0))}</b>booked ${k===TODAY()?'today':'today so far'}</div><div><b>10 min</b>to set up your first instrument</div></div></div>
+ ${board(k,{hero:true,only:['conf','flow','live','plate','ultra'],title:`<span class="led use pulse" style="margin-right:8px"></span>Bow River Imaging Core · ${esc(dlabel(k))}`})}
+ </div></section>
+ <section class="band"><div class="wrap">
+ <p class="kicker">Why cores switch</p><h2 style="margin-top:10px;max-width:22em">Three jobs a shared calendar can't do.</h2>
+ <div class="trio">
+  <div class="card"><div class="icobox">${ICONS.lock}</div><h3>Only trained people can book</h3><p class="note" style="font-size:15px">Sign someone off once and the confocal opens up for them. Anyone else gets a button to ask for training, not an angry email from you.</p></div>
+  <div class="card"><div class="icobox">${ICONS.qr}</div><h3>The instrument speaks up</h3><p class="note" style="font-size:15px">A label on each instrument opens its page. Scan to check in, end early so the next person can start, or report a fault. A fault takes it off the board right away.</p></div>
+  <div class="card"><div class="icobox">${ICONS.bill}</div><h3>Usage turns into charges</h3><p class="note" style="font-size:15px">Hours go to the right lab and grant, at internal, other-school or industry rates, with off-peak pricing and late-cancel fees. Month end is one export.</p></div>
+ </div>
+ <h3 style="margin-top:40px">Click through it yourself</h3><p class="note" style="font-size:15px;margin-top:4px">Each step switches who you're previewing as, so you see what they see.</p>
+ <div class="tour">
+  <button data-tour="sam:i-flow"><i>01 · Researcher</i><b>Book the flow cytometer</b><span>As Sam: tap a start time, tap an end time, see the cost before you book.</span></button>
+  <button data-tour="lee:i-conf"><i>02 · Not trained yet</i><b>Try the confocal as Lee</b><span>Lee hasn't been signed off, so booking stays locked with a request button.</span></button>
+  <button data-tour="dana:training"><i>03 · Manager</i><b>Sign off training</b><span>As Dana: approve Lee's request and the confocal unlocks for Lee.</span></button>
+  <button data-tour="dana:billing"><i>04 · Month end</i><b>See this month's charges</b><span>Every lab and grant, ready to export to finance.</span></button>
+ </div></div></section>
+ <section class="band" id="compare" style="background:var(--soft)"><div class="wrap">
+ <p class="kicker">Compared</p><h2 style="margin-top:10px">Built for small cores, priced in the open.</h2>
+ <p class="note" style="font-size:16px;margin-top:8px;max-width:46em">Big systems are sold to whole universities by quote. Calendars are free but know nothing about training or billing. BenchBook sits in between: a lab manager can start today, on a card, without a procurement cycle.</p>
+ <div class="cmp"><table><thead><tr><th></th><th class="us">BenchBook</th><th>iLab (Agilent)</th><th>Calira (was Clustermarket)</th><th>Shared calendar (Google, Teamup)</th></tr></thead><tbody>
+ ${[['Price','From $0, Core $49 a month','Quote only','Quote only, no free plan','Free to $10ish a user'],['Start without procurement','Yes, same day','No','Free trial, then quote','Yes'],['Training sign-off blocks booking','Yes','Yes','Yes','No'],['Recharge billing by lab and grant','Yes, three rate tiers','Yes','Paid tier','No'],['Off-peak and late-cancel pricing','Built in','Varies by setup','Not listed','No'],['Report a fault from the instrument','Yes, takes it off the board','No','IoT add-on','No'],['Easy on a phone','Yes','No app; reviewers call it clunky','App','Yes']].map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map((c,i)=>`<td class="${i===0?'us':(/^No\b/.test(c)?'no':'')}">${c}</td>`).join('')}</tr>`).join('')}
+ </tbody></table></div>
+ <p class="note" style="margin-top:12px">iLab: Capterra, 3.3 of 5 overall and 2.7 of 5 for ease of use. Calira: Capterra pricing page, custom quotes and no free version. Checked December 2026.</p>
+ </div></section>
+ <section class="band" id="pricing"><div class="wrap">
+ <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><p class="kicker">Pricing</p><h2 style="margin-top:10px">One price for the whole facility.</h2><p class="note" style="font-size:16px;margin-top:8px">No per-user fees, so adding students costs nothing.</p></div>
+ <div class="seg" role="group" aria-label="Billing period"><button data-act="period" data-y="0" aria-pressed="${!yearly}">Monthly</button><button data-act="period" data-y="1" aria-pressed="${yearly}">Yearly, 2 months free</button></div></div>
+ <div class="plans">
+  <div class="card plan"><h3>Lab</h3><div class="price">$0<small> forever</small></div><p class="note">One lab sharing its own equipment.</p><ul>${['Up to 5 instruments','Unlimited users','Training sign-off','Live board and phone booking'].map(x=>`<li>${tick}${x}</li>`).join('')}</ul><button class="btn line" data-act="plan">Start free</button></div>
+  <div class="card plan hl"><span class="pill blue" style="align-self:flex-start">Most cores pick this</span><h3>Core</h3><div class="price">${p(49,490)}</div><p class="note">A core facility that charges for time.</p><ul>${['Up to 25 instruments','Recharge billing, three rate tiers','Off-peak and late-cancel rules','Instrument labels and fault reports','Service schedule and log','Approvals for sensitive instruments'].map(x=>`<li>${tick}${x}</li>`).join('')}</ul><button class="btn" data-act="plan">Try Core free for 30 days</button></div>
+  <div class="card plan"><h3>Institute</h3><div class="price">${p(299,2990)}</div><p class="note">Several cores under one roof.</p><ul>${['Unlimited cores and instruments','University sign-in (SSO)','Finance system export','Outside customers and quotes','Priority support'].map(x=>`<li>${tick}${x}</li>`).join('')}</ul><button class="btn line" data-act="plan">Talk to us</button></div>
+ </div></div></section>
+ <section class="band" style="padding-top:0"><div class="wrap" style="max-width:820px">
+ <h2 style="margin-bottom:10px">Questions</h2>
+ ${[['Do researchers need to pay or install anything?','No. They sign in with their email and book from any browser. The facility pays one flat price.'],['Can we keep our current rates and rules?','Yes. Each instrument has its own hourly rates for internal, other-school and industry users, a daytime booking limit, off-peak discount and late-cancel fee.'],['What happens when an instrument breaks?','Anyone can report it from the instrument page. It shows as out of service on the board straight away, and the manager sees whose upcoming bookings are affected.'],['How does billing reach our finance office?','Charges are grouped by lab and grant each month. Export them as a spreadsheet, or on Institute, straight into your finance system.'],['Is our data private?','Each facility only sees its own instruments, users and charges. We never sell data or show ads.']].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}
+ </div></section>`;
+}
+function boardPage(k){
+ k=k||TODAY();
+ const days=[...Array(7)].map((_,i)=>dkey(addDays(new Date(),i)));
+ const bk=dayB(k).filter(x=>x.st!=='svc');
+ const pend=S.b.filter(x=>x.st==='pend'&&!past(x)).sort((a,b)=>(a.k+a.a).localeCompare(b.k+b.a));
+ const inUse=S.inst.filter(I=>S.b.some(x=>x.i===I.id&&live(x))).length;
+ const open=S.issues.filter(x=>x.open);
+ return `<section class="band"><div class="page">
+ <div class="ptitle"><div><p class="kicker">Bow River Imaging Core</p><h1 style="margin-top:6px">Live board</h1></div>${isMgr()?'<a class="btn ghost sm" href="#add">Add an instrument</a>':''}</div>
+ <div class="stats"><div class="stat"><b>${inUse}</b><span>in use right now</span></div><div class="stat"><b>${hrs(bk.reduce((s,x)=>s+x.b-x.a,0))}</b><span>booked ${esc(dlabel(k).toLowerCase())}</span></div><div class="stat"><b>${Object.keys(S.downs).filter(isDown).length}</b><span>out of service</span></div><div class="stat"><b>${pend.length}</b><span>waiting for approval</span></div></div>
+ ${open.length&&isMgr()?`<div class="banner bad">${ICONS.warn}<div class="grow"><b>${esc(inst(open[0].i)?.n)} was reported faulty</b> by ${esc(USERS[open[0].by].n)}: “${esc(open[0].text)}”</div><a class="btn sm bad" href="#service">Handle it</a></div>`:''}
+ <div class="days" role="group" aria-label="Pick a day">${days.map(d=>{const m=dayB(d).filter(x=>x.st!=='svc').reduce((s,x)=>s+x.b-x.a,0)/(SPAN*S.inst.length);return `<button class="day" data-day="${d}" aria-pressed="${d===k}"><b>${esc(dlabel(d))}</b><span>${fromKey(d).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span><div class="meter"><i style="width:${Math.min(100,m*100*1.6).toFixed(0)}%"></i></div></button>`}).join('')}</div>
+ ${board(k)}
+ <p class="note" style="margin-top:10px">Tap an instrument or a booking to open its calendar.</p>
+ ${isMgr()?`<h2 style="margin:36px 0 14px;font-size:24px">Waiting for your approval</h2>
+ <div class="list">${pend.map(x=>{const c=cost(x);return `<div class="item"><span class="led wait"></span><div><div class="t">${esc(USERS[x.u].n)} · ${esc(inst(x.i).n)}</div><div class="m">${esc(dlabel(x.k))}, ${tm(x.a)} to ${tm(x.b)} · ${esc(GROUPS[USERS[x.u].g].n)} · about ${money0(c.amt)}</div></div><div class="acts"><button class="btn sm ghost" data-act="decline" data-b="${x.id}">Decline</button><button class="btn sm" data-act="approve" data-b="${x.id}">Approve</button></div></div>`}).join('')||'<div class="card empty">Nothing waiting. New requests for instruments that need approval show up here.</div>'}</div>`:''}
+ </div></section>`;
+}
+let sel=null,selErr='',repOpen=false;
+function instPage(id,k){
+ const I=inst(id);if(!I)return notFound();
+ k=k||TODAY();
+ const u=me(),uid0=S.me,ok=trained(uid0,id),down=isDown(id),tier=GROUPS[u.g].tier;
+ const days=[...Array(7)].map((_,i)=>dkey(addDays(new Date(),i)));
+ const bs=dayB(k,id);
+ const n=nowMin(),isToday=k===TODAY();
+ const req=S.req.find(r=>r.u===uid0&&r.i===id);
+ const [cls,txt]=status(id);
+ let banner='';
+ if(down)banner=`<div class="banner bad">${ICONS.warn}<div class="grow"><b>Out of service.</b> ${esc(S.issues.find(x=>x.i===id&&x.open)?.text||'The facility is working on it.')} Booking is paused until the manager clears it.</div>${isMgr()?`<a class="btn sm bad" href="#service">Handle it</a>`:''}</div>`;
+ else if(!ok)banner=`<div class="banner warn">${ICONS.lock}<div class="grow"><b>You need training first.</b> ${esc(I.n)} is only open to people the facility has signed off. ${req?'Your request is in. The manager will set up a session.':'Ask once and the manager gets it on their training list.'}</div>${req?'<span class="pill warn">Requested</span>':`<button class="btn sm" data-act="reqtrain" data-i="${id}">Ask for training</button>`}</div>`;
+ else if(I.approve&&!isMgr())banner=`<div class="banner">${ICONS.info}<div class="grow"><b>The manager approves bookings here.</b> Your time is held as soon as you ask.</div></div>`;
+ const canBook=ok&&!down;
+ // build calendar
+ let rows='',r=1;
+ for(let m=OPEN;m<CLOSE;m+=30,r++){
+  const occ=bs.find(x=>x.a<=m&&m<x.b);
+  const pastSlot=k<TODAY()||(isToday&&m+30<=n);
+  const inSel=sel&&sel.k===k&&sel.i===id&&m>=sel.a&&m<(sel.b??sel.a+30);
+  if(m%60===0)rows+=`<div class="lab" style="grid-row:${r}/span 2">${tm(m).replace(':00','')}</div>`;
+  const dis=!!occ||pastSlot||!canBook;
+  rows+=`<button class="slot ${m%60?'half':''} ${inSel?'sel':''}" style="grid-row:${r}" data-slot="${m}" ${dis?'disabled':''} aria-label="${dis?'Unavailable':'Pick'} ${tm(m)}">${inSel&&m===sel.a?(sel.b==null?'Start '+tm(m)+', now tap the end':tm(sel.a)+' to '+tm(sel.b)):''}</button>`;
+ }
+ const blocks=bs.map(x=>{const st=(x.a-OPEN)/30+1,span=(x.b-x.a)/30;const c=x.st==='svc'?'svc':x.st==='pend'?'pend':live(x)?'live':x.u===S.me?'mine':'';const who=x.st==='svc'?'Service':USERS[x.u].n;
+  return `<div class="blk ${c} ${past(x)&&x.st!=='svc'?'past':''}" style="grid-row:${st}/span ${span}"><span>${esc(who)}${x.u===S.me&&x.st!=='svc'?' (you)':''}</span><small>${tm(x.a)} to ${tm(x.b)}${x.st==='pend'?' · waiting for approval':live(x)?(x.inAt?' · checked in':' · now'):''}${span>2&&x.st!=='svc'?' · '+esc(GROUPS[USERS[x.u].g].n):''}</small></div>`}).join('');
+ const nowRow=isToday&&n>=OPEN&&n<CLOSE?`<div class="now" style="grid-row:${Math.floor((n-OPEN)/30)+1};margin-top:${((n%30)/30*34).toFixed(0)}px" aria-hidden="true"></div>`:'';
+ // booking box
+ let box='';
+ if(sel&&sel.i===id&&sel.k===k){
+  const b=sel.b??sel.a+30;const draft={i:id,u:uid0,k,a:sel.a,b,st:'ok'};const c=cost(draft);
+  const accs=GROUPS[u.g].acc;
+  box=`<div class="bookbox" id="bookbox"><div class="top"><div><b>${esc(dlabel(k))}, ${tm(sel.a)} to ${tm(b)}</b> <span class="note">· ${hrs(b-sel.a)}</span></div><div class="cost">${money(c.amt)}</div></div>
+  <p class="note" style="margin-top:4px">${sel.b==null?'Tap another time to set the end, or book 30 minutes. ':''}${money0(c.rate)}/h ${TIERS[tier].toLowerCase()} rate${c.off?`, ${hrs(c.off)} at half price off-peak`:''}.</p>
+  <div class="frow"><label class="field">Charge to<select id="bacc">${accs.map(a=>`<option>${esc(a)}</option>`).join('')}</select></label><label class="field">Note for the facility (optional)<input id="bnote" maxlength="140" placeholder="e.g. bringing my own slides"></label></div>
+  ${selErr?`<div class="err" role="alert">${esc(selErr)}</div>`:''}
+  <div class="acts" style="justify-content:flex-start;margin-top:14px"><button class="btn" data-act="book">${I.approve&&!isMgr()?'Ask to book':'Book it'}</button><button class="btn ghost" data-act="clearsel">Clear</button></div></div>`;
+ }
+ const rateRows=TIERS.map((t,i)=>`<tr class="${i===tier?'me':''}"><td>${t}${i===tier?' (you)':''}</td><td>${money0(I.r[i])}/h</td></tr>`).join('');
+ const myUp=S.b.filter(x=>x.i===id&&x.u===S.me&&active(x)&&!past(x)).length;
+ const recent=S.b.filter(x=>x.i===id&&x.st==='ok'&&past(x)).sort((a,b)=>(b.k+pad(b.a)).localeCompare(a.k+pad(a.a))).slice(0,4);
+ return `<section class="band"><div class="page">
+ <div class="crumb"><a href="#board">Board</a><span>›</span><span>${esc(I.room)}</span></div>
+ <div class="ptitle"><div><h1>${esc(I.n)}</h1><p style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><span class="led ${cls}"></span><span>${esc(txt)}</span><span class="pill mono">${esc(I.tag)}</span></p></div>
+ <div class="acts"><button class="btn ghost sm" data-act="label" data-i="${id}">${ICONS.qr.replace('<svg','<svg width="18" height="18"')} Instrument label</button>${down?'':`<button class="btn ghost sm" data-act="report" data-i="${id}">Report a problem</button>`}</div></div>
+ ${banner}
+ <div class="inst"><div class="side">
+  <div class="card"><h3 style="margin-bottom:10px">Rates</h3><table class="rates"><thead><tr><th>Who</th><th>Per hour</th></tr></thead><tbody>${rateRows}</tbody></table><p class="note" style="margin-top:10px">Half price before 8 am, after 6 pm and on weekends. Cancel less than 24 hours ahead and half the time is charged.</p></div>
+  <div class="card"><h3 style="margin-bottom:10px">Rules</h3><div class="rules">${I.train?'<span class="pill">Training needed</span>':'<span class="pill go">Open to everyone</span>'}<span class="pill">Up to ${I.max} h in the daytime</span>${I.approve?'<span class="pill warn">Manager approves</span>':''}</div>
+  <dl class="kv" style="margin-top:14px"><dt>Room</dt><dd>${esc(I.room)}</dd><dt>Your access</dt><dd>${ok?(USERS[uid0].mgr?'Manager':'Signed off'+(S.train[uid0]?.[id]?' '+fromKey(S.train[uid0][id].on).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'')):'Not trained yet'}</dd><dt>Your upcoming</dt><dd>${count(myUp,'booking')}</dd></dl></div>
+  ${recent.length?`<div class="card"><h3 style="margin-bottom:8px">Recent use</h3>${recent.map(x=>`<div class="note" style="padding:4px 0">${esc(dlabel(x.k))} · ${esc(USERS[x.u].n.split(' ')[0])} · ${hrs(x.b-x.a)}</div>`).join('')}</div>`:''}
+ </div>
+ <div><div class="days" role="group" aria-label="Pick a day">${days.map(d=>{const m=dayB(d,id).reduce((s,x)=>s+x.b-x.a,0)/SPAN;return `<button class="day" data-iday="${d}" data-i="${id}" aria-pressed="${d===k}"><b>${esc(dlabel(d))}</b><span>${fromKey(d).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span><div class="meter"><i style="width:${Math.min(100,m*100).toFixed(0)}%"></i></div></button>`}).join('')}</div>
+ ${canBook&&!sel?`<p class="note" style="margin:4px 0 10px">Tap a free start time, then tap the end time.</p>`:''}
+ <div class="cal" style="grid-template-rows:repeat(${SPAN/30},minmax(34px,auto))" data-i="${id}" data-k="${k}">${rows}${blocks}${nowRow}</div>
+ ${box}
+ </div></div></div></section>`;
+}
+function mine(){
+ const all=S.b.filter(x=>x.u===S.me&&x.st!=='svc');
+ const up=all.filter(x=>active(x)&&!past(x)).sort((a,b)=>(a.k+pad(a.a)).localeCompare(b.k+pad(b.a)));
+ const done=all.filter(x=>(x.st==='ok'||x.st==='late')&&past(x)||x.st==='late').sort((a,b)=>(b.k+pad(b.a)).localeCompare(a.k+pad(a.a))).slice(0,8);
+ const n=nowMin();
+ const row=x=>{const I=inst(x.i),lv=live(x),soon=x.k===TODAY()&&x.a-15<=n&&n<x.b&&x.st==='ok';const c=cost(x);
+  const acts=x.st==='pend'?`<span class="pill warn">Waiting for approval</span><button class="btn sm ghost" data-act="cancel" data-b="${x.id}">Withdraw</button>`
+   :`${soon&&!x.inAt?`<button class="btn sm" data-act="checkin" data-b="${x.id}">Check in</button>`:''}${lv&&x.inAt?`<button class="btn sm" data-act="endnow" data-b="${x.id}">Finish now</button>`:''}<button class="btn sm ghost" data-act="ics" data-b="${x.id}">Add to calendar</button>${lv?'':`<button class="btn sm ghost" data-act="cancel" data-b="${x.id}">Cancel</button>`}`;
+  return `<div class="item"><span class="led ${lv?'use pulse':x.st==='pend'?'wait':''}"></span><div><div class="t"><a href="#i-${x.i}/${x.k}" style="color:inherit">${esc(I.n)}</a>${lv?' <span class="pill blue">Now</span>':''}${x.inAt?' <span class="pill go">Checked in</span>':''}</div><div class="m">${esc(dlabel(x.k))}, ${tm(x.a)} to ${tm(x.b)} · ${esc(accOf(x))} · ${money(c.amt)}</div></div><div class="acts">${acts}</div></div>`};
+ return `<section class="band"><div class="page" style="max-width:920px">
+ <div class="ptitle"><div><p class="kicker">${esc(me().n)} · ${esc(GROUPS[me().g].n)}</p><h1 style="margin-top:6px">My bookings</h1></div><a class="btn sm" href="#board">Book something</a></div>
+ <div class="list">${up.map(row).join('')||`<div class="card empty">No upcoming bookings. Open the <a href="#board">board</a> and pick an instrument.</div>`}</div>
+ <h2 style="margin:34px 0 12px;font-size:22px">Recent</h2>
+ <div class="list">${done.map(x=>{const I=inst(x.i),c=cost(x);return `<div class="item"><span class="led" style="background:var(--line);box-shadow:none"></span><div><div class="t">${esc(I.n)}${x.st==='late'?' <span class="pill warn">Late cancel</span>':''}</div><div class="m">${esc(dlabel(x.k))}, ${tm(x.a)} to ${tm(x.b)} · ${esc(accOf(x))}</div></div><div class="acts mono">${money(c.amt)}</div></div>`}).join('')||'<div class="card empty">Nothing yet.</div>'}</div>
+ </div></section>`;
+}
+function training(){
+ const tr=S.inst.filter(I=>I.train);
+ const users=Object.entries(USERS).filter(([id,u])=>!u.mgr&&(isMgr()||id===S.me));
+ const cell=(u,I)=>{const t=S.train[u]?.[I.id],r=S.req.find(x=>x.u===u&&x.i===I.id);
+  if(t)return `<button class="cell ok" ${isMgr()?`data-act="untrain" data-u="${u}" data-i="${I.id}" title="Signed off ${esc(t.on)}. Click to remove."`:'disabled'}>Signed off</button>`;
+  if(r)return `<button class="cell req" ${isMgr()?`data-act="signoff" data-u="${u}" data-i="${I.id}"`:'disabled'}>${isMgr()?'Sign off':'Requested'}</button>`;
+  return isMgr()?`<button class="cell" data-act="signoff" data-u="${u}" data-i="${I.id}">Not yet</button>`:`<button class="cell" data-act="reqtrain" data-i="${I.id}">Ask</button>`};
+ return `<section class="band"><div class="page">
+ <div class="ptitle"><div><p class="kicker">${isMgr()?'Manager view':'Your access'}</p><h1 style="margin-top:6px">Training</h1></div></div>
+ ${isMgr()?`<div class="list" style="margin-bottom:22px">${S.req.map(r=>`<div class="item"><span class="led wait"></span><div><div class="t">${esc(USERS[r.u].n)} wants training on the ${esc(inst(r.i)?.n.toLowerCase())}</div><div class="m">${esc(GROUPS[USERS[r.u].g].n)} · asked ${Math.max(1,Math.round((Date.now()-r.at)/3600e3))} h ago</div></div><div class="acts"><button class="btn sm ghost" data-act="dropreq" data-u="${r.u}" data-i="${r.i}">Not now</button><button class="btn sm" data-act="signoff" data-u="${r.u}" data-i="${r.i}">Signed off after training</button></div></div>`).join('')||'<div class="card empty">No training requests waiting.</div>'}</div>`:`<p class="note" style="font-size:16px;margin-bottom:18px">Instruments marked “Signed off” are open for you to book. Ask for the others and the manager will set up a session.</p>`}
+ <div class="scroll"><table class="tbl mx"><thead><tr><th>Person</th>${tr.map(I=>`<th>${esc(I.n)}</th>`).join('')}</tr></thead><tbody>
+ ${users.map(([id,u])=>`<tr><td><b>${esc(u.n)}</b><div class="note">${esc(GROUPS[u.g].n)}</div></td>${tr.map(I=>`<td>${cell(id,I)}</td>`).join('')}</tr>`).join('')}
+ </tbody></table></div>
+ ${isMgr()?'<p class="note" style="margin-top:10px">Click any cell to sign someone off, or click “Signed off” to remove access.</p>':''}
+ </div></section>`;
+}
+function service(){
+ const open=S.issues.filter(x=>x.open);
+ const t=TODAY();
+ const ms=[...S.maint].sort((a,b)=>a.due.localeCompare(b.due));
+ const days=d=>Math.round((fromKey(d)-fromKey(t))/864e5);
+ return `<section class="band"><div class="page" style="max-width:980px">
+ <div class="ptitle"><div><p class="kicker">Faults, upkeep and history</p><h1 style="margin-top:6px">Service</h1></div></div>
+ <h2 style="font-size:22px;margin-bottom:12px">Open problems</h2>
+ <div class="list">${open.map(x=>{const aff=S.b.filter(b=>b.i===x.i&&active(b)&&!past(b));return `<div class="card"><div style="display:flex;gap:12px;align-items:flex-start"><span class="led down" style="margin-top:7px"></span><div style="flex:1"><div class="t" style="font-weight:600">${esc(inst(x.i)?.n)}</div><p style="margin-top:4px">“${esc(x.text)}”</p><p class="note" style="margin-top:4px">Reported by ${esc(USERS[x.by]?.n)} ${Math.max(1,Math.round((Date.now()-x.at)/3600e3))} h ago · ${count(aff.length,'upcoming booking')} affected</p>
+ ${isMgr()?`<div class="frow"><label class="field">What was done<input id="fix-${x.id}" placeholder="e.g. recalibrated stage, replaced CO2 sensor"></label></div><div class="acts" style="justify-content:flex-start;margin-top:12px"><button class="btn sm" data-act="resolve" data-x="${x.id}">Fixed, put it back in service</button>${aff.length?`<button class="btn sm ghost" data-act="notify" data-x="${x.id}">Tell the ${count(aff.length,'affected person').replace(/^\d+ /,aff.length+' ')}</button>`:''}</div>`:''}</div></div></div>`}).join('')||'<div class="card empty">Everything is working.</div>'}</div>
+ <h2 style="font-size:22px;margin:32px 0 12px">Scheduled upkeep</h2>
+ <div class="list">${ms.map((m,ix)=>{const d=days(m.due);const tone=d<0?'bad':d<=3?'warn':'';return `<div class="item"><span class="led ${d<0?'down':d<=3?'wait':''}"></span><div><div class="t">${esc(inst(m.i)?.n)} · ${esc(m.task)}</div><div class="m">Every ${m.every} days · <span class="pill ${tone}" style="padding:1px 8px">${d<0?`${-d} days overdue`:d===0?'Due today':`Due in ${count(d,'day')}`}</span></div></div><div class="acts">${isMgr()?`<button class="btn sm ghost" data-act="block" data-m="${S.maint.indexOf(m)}">Block 2 h tomorrow</button><button class="btn sm" data-act="mdone" data-m="${S.maint.indexOf(m)}">Mark done</button>`:''}</div></div>`}).join('')}</div>
+ <h2 style="font-size:22px;margin:32px 0 12px">Log</h2>
+ <div class="scroll"><table class="tbl"><thead><tr><th>When</th><th>Instrument</th><th>What happened</th><th>By</th></tr></thead><tbody>${[...S.log].sort((a,b)=>b.at-a.at).map(l=>`<tr><td>${new Date(l.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</td><td>${esc(inst(l.i)?.n)}</td><td style="white-space:normal">${esc(l.text)}</td><td>${esc(USERS[l.by]?.n.split(' ')[0])}</td></tr>`).join('')}</tbody></table></div>
+ </div></section>`;
+}
+let month=0;
+function charges(){
+ const t=new Date(),m0=new Date(t.getFullYear(),t.getMonth()-month,1,12);
+ const ym=`${m0.getFullYear()}-${pad(m0.getMonth()+1)}`;
+ const mname=m0.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ const rows=S.b.filter(x=>x.k.startsWith(ym)&&past(x)&&(x.st==='ok'||x.st==='late')&&USERS[x.u]&&!USERS[x.u].mgr).filter(x=>isMgr()||USERS[x.u].g===me().g);
+ const by={};for(const x of rows){const g=USERS[x.u].g,a=accOf(x);(by[g+'|'+a]??=[]).push(x)}
+ const groups=Object.entries(by).map(([key,xs])=>{const [g,a]=key.split('|');const tot=xs.reduce((s,x)=>s+cost(x).amt,0),mins=xs.reduce((s,x)=>s+(x.b-x.a),0);return{key,g,a,xs,tot,mins}}).sort((a,b)=>b.tot-a.tot);
+ const total=groups.reduce((s,g)=>s+g.tot,0),mins=groups.reduce((s,g)=>s+g.mins,0);
+ const perI=S.inst.map(I=>({I,m:rows.filter(x=>x.i===I.id).reduce((s,x)=>s+x.b-x.a,0)})).sort((a,b)=>b.m-a.m);
+ const maxI=Math.max(60,...perI.map(p=>p.m));
+ const late=rows.filter(x=>x.st==='late').length;
+ return `<section class="band"><div class="page" style="max-width:1040px">
+ <div class="ptitle"><div><p class="kicker">${isMgr()?'Recharge billing':esc(GROUPS[me().g].n)}</p><h1 style="margin-top:6px">${isMgr()?'Billing':'Your lab\'s charges'}</h1></div>
+ <div class="seg" role="group" aria-label="Month"><button data-act="month" data-m="0" aria-pressed="${month===0}">This month</button><button data-act="month" data-m="1" aria-pressed="${month===1}">Last month</button></div></div>
+ <div class="stats"><div class="stat"><b>${money0(total)}</b><span>${esc(mname)}${month===0?' so far':''}</span></div><div class="stat"><b>${hrs(mins)}</b><span>instrument time</span></div><div class="stat"><b>${groups.length}</b><span>grants and orders</span></div><div class="stat"><b>${late}</b><span>late cancels charged</span></div></div>
+ <div class="grid2" style="margin-bottom:22px;align-items:start">
+ <div class="card"><h3 style="margin-bottom:10px">Hours by instrument</h3>${perI.map(p=>`<div class="hbar"><span>${esc(p.I.n)}</span><div class="b"><i style="width:${(p.m/maxI*100).toFixed(1)}%"></i></div><span class="mono" style="text-align:right">${hrs(p.m)}</span></div>`).join('')}<p class="note" style="margin-top:8px">Use this when you argue for a second instrument, or retire one.</p></div>
+ <div class="card"><h3 style="margin-bottom:8px">How charges work</h3><p class="note" style="font-size:15px">Each booking is charged at the booker's rate tier: internal, other schools or industry. Time before 8 am, after 6 pm and on weekends is half price. Finishing early charges only the time used. Cancelling under 24 hours ahead charges half.</p>
+ ${isMgr()?`<div class="acts" style="justify-content:flex-start;margin-top:14px"><button class="btn sm" data-act="csv">Export for finance</button><button class="btn sm ghost" data-act="sendall">Mark all statements sent</button></div>`:''}</div></div>
+ ${groups.map(G=>{const g=GROUPS[G.g],sent=S.sent[ym+'|'+G.key];return `<details class="grp"><summary><span><b>${esc(g.n)}</b> <span class="note">· ${esc(G.a)} · ${esc(TIERS[g.tier])} rate</span>${sent?' <span class="pill go">Statement sent</span>':''}</span><span class="note">${hrs(G.mins)}</span><span class="amt">${money(G.tot)}</span></summary>
+ <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Date</th><th>Instrument</th><th>Person</th><th>Time</th><th class="num">Hours</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>${G.xs.sort((a,b)=>(a.k+pad(a.a)).localeCompare(b.k+pad(b.a))).map(x=>{const c=cost(x);return `<tr><td>${fromKey(x.k).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</td><td>${esc(inst(x.i)?.n)}</td><td>${esc(USERS[x.u].n)}</td><td>${tm(x.a)} to ${tm(x.b)}${c.off?' <span class="pill" style="padding:0 6px;font-size:11px">off-peak '+hrs(c.off)+'</span>':''}${x.st==='late'?' <span class="pill warn" style="padding:0 6px;font-size:11px">late cancel</span>':''}</td><td class="num">${(c.mins/60).toFixed(1)}</td><td class="num">${money0(c.rate)}</td><td class="num">${money(c.amt)}</td></tr>`}).join('')}</tbody></table></div>
+ ${isMgr()?`<div class="acts" style="justify-content:flex-start;padding:12px 16px"><button class="btn sm ${sent?'ghost':''}" data-act="sent" data-key="${esc(ym+'|'+G.key)}">${sent?'Mark not sent':'Mark statement sent'}</button></div>`:''}</details>`}).join('')||'<div class="card empty">No charges for this month yet.</div>'}
+ <div id="csvbox"></div>
+ </div></section>`;
+}
+function addPage(){
+ if(!isMgr())return `<section class="band"><div class="page"><div class="card empty">Only the facility manager can add instruments. Switch to Dana at the top to try it.</div></div></section>`;
+ return `<section class="band"><div class="page" style="max-width:680px">
+ <div class="crumb"><a href="#board">Board</a><span>›</span><span>New instrument</span></div>
+ <h1 style="font-size:clamp(30px,4.4vw,42px);margin-bottom:18px">Add an instrument</h1>
+ <form id="addf" class="card" novalidate><div class="frow" style="margin-top:0"><label class="field">Name<input name="n" required maxlength="40" placeholder="e.g. Cryostat"></label><label class="field">Room<input name="room" maxlength="12" placeholder="e.g. B118"></label></div>
+ <div class="frow"><label class="field">Internal rate per hour<input name="r0" type="number" min="0" step="1" value="25"></label><label class="field">Other schools<input name="r1" type="number" min="0" step="1" placeholder="1.5× internal"></label><label class="field">Industry<input name="r2" type="number" min="0" step="1" placeholder="2.7× internal"></label></div>
+ <div class="frow"><label class="field">Daytime limit per booking (hours)<input name="max" type="number" min="1" max="24" value="4"></label></div>
+ <div style="display:grid;gap:10px;margin-top:16px"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="train" checked style="width:18px;height:18px">Only people I sign off can book</label><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="approve" style="width:18px;height:18px">I approve each booking</label></div>
+ <div class="err" id="adderr" role="alert"></div>
+ <div class="acts" style="justify-content:flex-start;margin-top:16px"><button class="btn">Add to the board</button><a class="btn ghost" href="#board">Cancel</a></div></form></div></section>`;
+}
+const notFound=()=>`<section class="band"><div class="page"><div class="card empty">That page isn't here. <a href="#board">Go to the board</a>.</div></div></section>`;
+/* ---------- router ---------- */
+function render(){
+ const h=decodeURIComponent(location.hash.slice(1))||'home';
+ let [p,arg]=h.split('/');let html,page=p;
+ if(p==='home'||p==='pricing'||p==='compare'){html=home();page='home'}
+ else if(p==='board')html=boardPage(arg);
+ else if(p.startsWith('i-'))html=instPage(p.slice(2),arg),page='board';
+ else if(p==='mine')html=mine();
+ else if(p==='training')html=training();
+ else if(p==='service')html=service();
+ else if(p==='billing')html=charges();
+ else if(p==='add')html=addPage(),page='board';
+ else html=notFound();
+ nav(page);
+ $('#app').innerHTML=html;
+ document.title=({home:'BenchBook',board:'Board · BenchBook',mine:'My bookings · BenchBook',training:'Training · BenchBook',service:'Service · BenchBook',billing:'Billing · BenchBook'})[page]||'BenchBook';
+ if((p==='pricing'||p==='compare')&&!render.kept)$('#'+p)?.scrollIntoView();
+}
+function go(h){if(location.hash==='#'+h)rerender();else location.hash=h}
+function rerender(){const y=scrollY;render.kept=1;render();render.kept=0;scrollTo(0,y)}
+addEventListener('hashchange',()=>{const p=location.hash.slice(1).split('/')[0];if(!p.startsWith('i-')){sel=null;selErr=''}render();if(!['pricing','compare'].includes(p))scrollTo(0,0)});
+$('#who').addEventListener('change',e=>{S.me=e.target.value;sel=null;selErr='';save();rerender();toast(`Now previewing as ${USERS[S.me].n}${USERS[S.me].mgr?', facility manager':', '+GROUPS[USERS[S.me].g].n}`)});
+/* ---------- actions ---------- */
+function validate(d){
+ const I=inst(d.i);
+ if(!trained(d.u,d.i))return 'You need training on this instrument first.';
+ if(isDown(d.i))return 'This instrument is out of service right now.';
+ if(S.b.some(x=>x.i===d.i&&x.k===d.k&&(active(x)||x.st==='svc')&&x.a<d.b&&x.b>d.a))return 'Part of that time is already taken. Pick a free stretch.';
+ let day=0;for(let m=d.a;m<d.b;m+=30)if(prime(d.k,m))day+=30;
+ if(day>I.max*60&&!USERS[d.u].mgr)return `Daytime bookings here are limited to ${I.max} h. Book the rest after 6 pm or at the weekend.`;
+ return '';
+}
+function pickSlot(i,k,m){
+ if(!sel||sel.i!==i||sel.k!==k||sel.b!=null){sel={i,k,a:m,b:null};selErr='';return}
+ let a=sel.a,b=m+30;if(m<sel.a){a=m;b=sel.a+30}
+ sel={i,k,a,b};selErr=validate({i,k,a,b,u:S.me});
+}
+function icsFor(x){
+ const I=inst(x.i),d=x.k.replace(/-/g,''),f=m=>`${d}T${pad(Math.floor(m/60))}${pad(m%60)}00`;
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//BenchBook//EN','BEGIN:VEVENT',`UID:${x.id}@benchbook`,`DTSTART:${f(x.a)}`,`DTEND:${f(x.b)}`,`SUMMARY:${I.n} (${I.tag})`,`LOCATION:Room ${I.room}`,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+}
+function dialog(html,onSubmit){const d=$('#dlg'),f=$('#dform');f.innerHTML=html;f.onsubmit=e=>{const v=e.submitter?.value;if(v==='ok'){if(onSubmit(new FormData(f))===false){e.preventDefault();return}}};d.showModal()}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-act],[data-slot],[data-day],[data-iday],[data-tour]');if(!t)return;
+ if(t.dataset.tour){const [u,h]=t.dataset.tour.split(':');S.me=u;save();sel=null;go(h);toast(`Now previewing as ${USERS[u].n}`);return}
+ if(t.dataset.day){go('board/'+t.dataset.day);return}
+ if(t.dataset.iday){sel=null;selErr='';go(`i-${t.dataset.i}/${t.dataset.iday}`);return}
+ if(t.dataset.slot){const c=t.closest('.cal');pickSlot(c.dataset.i,c.dataset.k,+t.dataset.slot);rerender();if(sel?.b==null)$('#bookbox')?.scrollIntoView?.({block:'nearest'});return}
+ const a=t.dataset.act,B=t.dataset.b&&S.b.find(x=>x.id===t.dataset.b);
+ if(a==='reset'){S=null;localStorage.removeItem(KEY);ensure();sel=null;go('home');toast('Sample data reset');return}
+ if(a==='period'){yearly=t.dataset.y==='1';rerender();return}
+ if(a==='plan'){toast('Sign-ups open soon. This is a working preview.');return}
+ if(a==='clearsel'){sel=null;selErr='';rerender();return}
+ if(a==='book'){
+  const d={id:uid(),i:sel.i,u:S.me,k:sel.k,a:sel.a,b:sel.b??sel.a+30,acc:$('#bacc')?.value||null,note:$('#bnote')?.value.trim().slice(0,140)||''};
+  const I=inst(d.i);d.st=I.approve&&!isMgr()?'pend':'ok';
+  const err=validate(d);if(err){selErr=err;rerender();return}
+  S.b.push(d);save();sel=null;selErr='';rerender();
+  toast(d.st==='pend'?`Asked for ${I.n.toLowerCase()} ${dlabel(d.k).toLowerCase()} ${tm(d.a)}. Dana will approve it.`:`Booked: ${I.n}, ${dlabel(d.k)} ${tm(d.a)} to ${tm(d.b)}`);return}
+ if(a==='reqtrain'){const i=t.dataset.i;if(!S.req.some(r=>r.u===S.me&&r.i===i))S.req.push({u:S.me,i,at:Date.now()});save();rerender();toast(`Training request sent to Dana for the ${inst(i).n.toLowerCase()}`);return}
+ if(a==='signoff'){const {u,i}=t.dataset;(S.train[u]??={})[i]={on:TODAY(),by:S.me};S.req=S.req.filter(r=>!(r.u===u&&r.i===i));save();rerender();toast(`${USERS[u].n} can now book the ${inst(i).n.toLowerCase()}`);return}
+ if(a==='untrain'){const {u,i}=t.dataset;delete S.train[u][i];save();rerender();toast(`Removed ${USERS[u].n}'s access to the ${inst(i).n.toLowerCase()}`);return}
+ if(a==='dropreq'){const {u,i}=t.dataset;S.req=S.req.filter(r=>!(r.u===u&&r.i===i));save();rerender();toast('Request set aside');return}
+ if(a==='approve'){B.st='ok';save();rerender();toast(`Approved ${USERS[B.u].n} on the ${inst(B.i).n.toLowerCase()}`);return}
+ if(a==='decline'){B.st='declined';save();rerender();toast(`Declined ${USERS[B.u].n.split(' ')[0]}'s request. The time is free again.`);return}
+ if(a==='checkin'){B.inAt=Date.now();save();rerender();toast(`Checked in on the ${inst(B.i).n.toLowerCase()}`);return}
+ if(a==='endnow'){const end=Math.min(B.b,Math.max(B.a+30,Math.ceil(nowMin()/30)*30));const freed=B.b-end;B.b=end;save();rerender();toast(freed?`Finished. ${hrs(freed)} handed back and not charged.`:'Finished. Thanks for checking out.');return}
+ if(a==='cancel'){
+  const late=B.st==='ok'&&(fromKey(B.k).setHours(0,0,0,0)+B.a*60e3)-Date.now()<24*3600e3;
+  const I=inst(B.i);
+  if(late){dialog(`<h3>Cancel this booking?</h3><p>${esc(I.n)}, ${esc(dlabel(B.k))} ${tm(B.a)} to ${tm(B.b)}.</p><p class="note">It starts in under 24 hours, so half the time is charged: <b>${money(cost(B).amt/2)}</b> to ${esc(accOf(B))}.</p><div class="acts" style="justify-content:flex-end"><button class="btn ghost" value="no">Keep it</button><button class="btn bad" value="ok">Cancel and pay the fee</button></div>`,()=>{B.st='late';save();rerender();toast('Cancelled. The slot is free for others now.')});return}
+  const wasP=B.st==='pend';B.st='cancelled';save();rerender();toast(wasP?'Request withdrawn':'Cancelled. No charge.');return}
+ if(a==='ics'){saveFile(`${inst(B.i).tag}-${B.k}.ics`,icsFor(B),'Calendar file saved. Open it to add the booking.');return}
+ if(a==='report'){const I=inst(t.dataset.i);dialog(`<h3>Report a problem with the ${esc(I.n.toLowerCase())}</h3><label class="field">What's wrong?<textarea name="txt" required maxlength="300" placeholder="e.g. the laser won't turn on"></textarea></label><label style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" name="down" checked style="width:18px;height:18px">Take it out of service until it's fixed</label><div class="acts" style="justify-content:flex-end"><button class="btn ghost" value="no">Cancel</button><button class="btn bad" value="ok">Send report</button></div>`,fd=>{const txt=String(fd.get('txt')||'').trim();if(!txt){toast('Say what went wrong');return false}S.issues.push({id:uid(),i:I.id,by:S.me,at:Date.now(),text:txt,open:true});if(fd.get('down'))S.downs[I.id]=true;save();rerender();toast(fd.get('down')?'Reported. It now shows as out of service.':'Reported to Dana.')});return}
+ if(a==='label'){const I=inst(t.dataset.i);dialog(`<h3>Instrument label</h3><p class="note">Print and stick it on the instrument. Scanning it opens this page to check in, finish early or report a problem.</p><div class="label"><svg viewBox="0 0 21 21" width="92" height="92" aria-label="Sample code" shape-rendering="crispEdges">${qrish(I.id)}</svg><div><b>${esc(I.n)}</b><small>${esc(I.tag)} · Room ${esc(I.room)}</small><div style="margin-top:8px;font:600 12px 'IBM Plex Mono',monospace">benchbook.app/${esc(I.tag.toLowerCase())}</div></div></div><p class="note">Sample label. The code is a placeholder in this preview.</p><div class="acts" style="justify-content:flex-end"><button class="btn" value="no">Done</button></div>`);return}
+ if(a==='resolve'){const x=S.issues.find(i=>i.id===t.dataset.x);const fix=$('#fix-'+x.id)?.value.trim();x.open=false;delete S.downs[x.i];S.log.push({at:Date.now(),i:x.i,text:fix||'Fault fixed and checked.',by:S.me});save();rerender();toast(`${inst(x.i).n} is back in service`);return}
+ if(a==='notify'){const x=S.issues.find(i=>i.id===t.dataset.x);const ppl=[...new Set(S.b.filter(b=>b.i===x.i&&active(b)&&!past(b)).map(b=>USERS[b.u].n.split(' ')[0]))];toast(`Preview: ${ppl.join(', ')} would get a note that the ${inst(x.i).n.toLowerCase()} is down. Nothing is sent from this preview.`);return}
+ if(a==='mdone'){const m=S.maint[+t.dataset.m];S.log.push({at:Date.now(),i:m.i,text:m.task+' done.',by:S.me});m.due=dkey(addDays(new Date(),m.every));save();rerender();toast(`Logged. Next ${m.task.toLowerCase()} in ${m.every} days.`);return}
+ if(a==='block'){const m=S.maint[+t.dataset.m],k=dkey(addDays(new Date(),1));const clash=S.b.filter(x=>x.i===m.i&&x.k===k&&active(x)&&x.a<540&&x.b>420);S.b.push({id:uid(),i:m.i,u:'dana',k,a:420,b:540,st:'svc'});save();rerender();toast(clash.length?`Blocked 7 to 9 am tomorrow. ${count(clash.length,'booking')} overlap, so check with ${clash.map(x=>USERS[x.u].n.split(' ')[0]).join(' and ')}.`:'Blocked 7 to 9 am tomorrow for service');return}
+ if(a==='month'){month=+t.dataset.m;rerender();return}
+ if(a==='sent'){const k=t.dataset.key;S.sent[k]=!S.sent[k];save();rerender();return}
+ if(a==='sendall'){$$('[data-act=sent]').forEach(b=>S.sent[b.dataset.key]=true);save();rerender();toast('All statements marked as sent');return}
+ if(a==='csv'){const t0=new Date(),m0=new Date(t0.getFullYear(),t0.getMonth()-month,1,12),ym=`${m0.getFullYear()}-${pad(m0.getMonth()+1)}`;
+  const q=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const lines=[['Date','Lab or customer','Account','Rate tier','Person','Instrument','Start','End','Hours','Off-peak hours','Rate per hour','Amount','Note'].join(',')];
+  for(const x of S.b.filter(x=>x.k.startsWith(ym)&&past(x)&&(x.st==='ok'||x.st==='late')&&!USERS[x.u]?.mgr).sort((a,b)=>(a.k+pad(a.a)).localeCompare(b.k+pad(b.a)))){const c=cost(x),g=GROUPS[USERS[x.u].g];lines.push([x.k,g.n,accOf(x),TIERS[g.tier],USERS[x.u].n,inst(x.i).n,tm(x.a),tm(x.b),(c.mins/60).toFixed(2),(c.off/60).toFixed(2),c.rate,c.amt.toFixed(2),x.st==='late'?'Late cancel, half charged':''].map(q).join(','))}
+  $('#csvbox').innerHTML=`<div class="card" style="margin-top:16px"><h3>Finance export · ${count(lines.length-1,'line')}</h3><p class="note" style="margin:4px 0 10px">Copy this into a spreadsheet or your finance upload.</p><textarea id="csv" readonly style="width:100%;min-height:180px;font:12px 'IBM Plex Mono',monospace;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--soft)">${esc(lines.join('\n'))}</textarea><div class="acts" style="justify-content:flex-start;margin-top:10px"><button class="btn sm" data-act="copycsv">Copy</button><button class="btn sm ghost" data-act="savecsv" data-ym="${ym}">Save as a spreadsheet file</button></div></div>`;
+  $('#csvbox').scrollIntoView?.({block:'nearest'});return}
+ if(a==='savecsv'){saveFile(`benchbook-charges-${t.dataset.ym}.csv`,$('#csv').value,'Spreadsheet file saved');return}
+ if(a==='copycsv'){const v=$('#csv').value;(navigator.clipboard?.writeText(v)||Promise.reject()).then(()=>toast('Copied. Paste it into a spreadsheet.'),()=>{$('#csv').select();toast('Selected. Press Ctrl+C to copy.')});return}
+});
+const $$=s=>[...document.querySelectorAll(s)];
+// files go through the viewer's save prompt when the page runs inside Claude; plain browsers get a normal download
+let dl;const dlP=(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){dl=null}})();
+async function saveFile(name,text,ok){
+ if(dl){try{await dl.save({filename:name,data:text});toast(ok)}catch(e){toast(e?.code==='declined'?'Not saved':'Saving files is not available here. Use Copy instead.')}return}
+ try{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([text]));l.download=name;document.body.appendChild(l);l.click();l.remove();toast(ok)}catch(e){toast('Saving files is not available here')}
+}
+function qrish(seed){const r=rng(seed);let s='<rect width="21" height="21" fill="#fff"/>';const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#111"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#111"/>`;
+ for(let y=0;y<21;y++)for(let x=0;x<21;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;if(r()<.48)s+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#111"/>`}
+ return s+fin(0,0)+fin(14,0)+fin(0,14)}
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='addf')return;e.preventDefault();
+ const f=new FormData(e.target),n=String(f.get('n')||'').trim();
+ if(!n){$('#adderr').textContent='Give the instrument a name.';e.target.n.focus();return}
+ const r0=Math.max(0,+f.get('r0')||0),r1=f.get('r1')!==''?Math.max(0,+f.get('r1')):Math.round(r0*1.5),r2=f.get('r2')!==''?Math.max(0,+f.get('r2')):Math.round(r0*2.7);
+ const id='x'+uid().slice(-6),tag=(n.replace(/[^A-Za-z ]/g,'').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'IN')+'-'+(S.inst.length+1);
+ S.inst.push({id,n:n.slice(0,40),tag,room:String(f.get('room')||'').trim().slice(0,12)||'TBD',r:[r0,r1,r2],train:!!f.get('train'),approve:!!f.get('approve'),max:Math.min(24,Math.max(1,+f.get('max')||4)),dur:[60]});
+ save();go('i-'+id);toast(`${n} is on the board`);
+});
+// keep the board live
+setInterval(()=>{if(!document.hidden&&!$('#dlg').open&&!sel&&!/^#(add)/.test(location.hash)&&document.activeElement?.tagName!=='INPUT'&&document.activeElement?.tagName!=='TEXTAREA')rerender()},60000);
+render();
+</script>
+</body>
+</html>
