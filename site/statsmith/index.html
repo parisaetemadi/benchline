@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statsmith</title>
+<meta name="claude:search" content="Statsmith is a free statistics lab that runs in any browser, including school Chromebooks. Students load or paste data, answer a few questions, and get the right test with assumption checks, APA tables, charts and plain-English explanations; results match R and SciPy. Teachers build assignments from any dataset, give each student a resampled copy, and see answers checked automatically. Graph-paper notebook design with a teal accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbfbf8;--card:#fff;--ink:#14181f;--ink2:#47505c;--ink3:#6b7380;--line:#e4e6e1;--line2:#d2d5ce;--soft:#f0f2ee;--acc:#0e7c6b;--acc2:#0a5f52;--accbg:#e3f3ef;--blue:#257de0;--good:#1d7a3a;--goodbg:#e5f4e9;--bad:#b3261e;--badbg:#fbe8e5;--warn:#875a00;--warnbg:#fbf1da;--r:14px;color-scheme:light}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.005em;margin:0;line-height:1.08}
+h1{font-size:clamp(44px,7vw,84px)}h2{font-size:clamp(34px,4.4vw,50px)}h3{font-size:24px}
+h1 em,h2 em{color:var(--acc)}
+p{margin:0}a{color:inherit}.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:12px 18px;font:500 15px Geist,sans-serif;background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;transition:background .12s,transform .1s;white-space:nowrap}
+.btn:hover{background:#000}.btn:active{transform:translateY(1px)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,button:focus-visible,[contenteditable]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn.line{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}.btn.line:hover{background:var(--soft)}
+.btn.acc{background:var(--acc)}.btn.acc:hover{background:var(--acc2)}
+.btn.sm{padding:7px 12px;font-size:14px;border-radius:8px}.btn.xs{padding:4px 9px;font-size:13px;border-radius:7px}
+.btn.ghost{background:transparent;color:var(--ink2);box-shadow:none}.btn.ghost:hover{background:var(--soft);color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+header.top{position:sticky;top:0;z-index:30;background:rgba(251,251,248,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:18px;height:62px}
+.logo{display:flex;align-items:center;gap:10px;font:600 19px Geist,sans-serif;letter-spacing:-.02em;cursor:pointer;background:none;border:0;color:var(--ink);padding:0}
+.logo svg{width:28px;height:28px}
+nav.links{display:flex;gap:2px;margin-left:auto;align-items:center}nav.links button{border:0;background:none;color:var(--ink2);padding:8px 12px;border-radius:8px;font:15px Geist,sans-serif;cursor:pointer}
+nav.links button:hover,nav.links button[aria-current=page]{color:var(--ink);background:var(--soft)}
+@media(max-width:780px){nav.links .hide-s{display:none}}
+.eyebrow{font:500 12.5px 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.lede{font-size:clamp(18px,2vw,21px);color:var(--ink2);max-width:640px}
+section.band{padding:84px 0}section.band.alt{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.hero{padding:64px 0 70px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px;border-bottom:1px solid var(--line)}
+.hero .grid{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}@media(max-width:960px){.hero .grid{grid-template-columns:1fr}}
+.hero .lede{margin-top:20px;background:rgba(251,251,248,.85)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.chips span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13.5px;color:var(--ink2)}
+.demo{background:var(--card);border-radius:18px;box-shadow:0 0 0 1px var(--line),0 30px 70px -36px rgba(20,24,31,.45);padding:20px;overflow:hidden}
+.demo .bar{display:flex;gap:6px;margin-bottom:14px}.demo .bar i{width:10px;height:10px;border-radius:50%;background:var(--line2)}
+.apa{font:15px/1.6 Geist,sans-serif;background:var(--accbg);border-left:3px solid var(--acc);padding:12px 14px;border-radius:0 10px 10px 0}
+.apa i{font-style:italic}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}@media(max-width:820px){.kpis{grid-template-columns:1fr}}
+.kpi{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:0 0 0 1px var(--line)}.kpi b{display:block;font:400 42px 'Instrument Serif',serif;line-height:1.1}.kpi p{color:var(--ink2);font-size:15px}.kpi .src{font-size:12px;color:var(--ink3);margin-top:8px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:36px;counter-reset:s}@media(max-width:880px){.steps{grid-template-columns:1fr 1fr}}@media(max-width:520px){.steps{grid-template-columns:1fr}}
+.steps div{border-top:2px solid var(--ink);padding-top:14px;counter-increment:s}.steps div:before{content:counter(s,decimal-leading-zero);font:500 13px 'Geist Mono',monospace;color:var(--acc)}.steps h3{margin:6px 0 6px;font-size:23px}.steps p{color:var(--ink2);font-size:15px}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-radius:var(--r);overflow:hidden;margin-top:34px;box-shadow:0 0 0 1px var(--line)}@media(max-width:880px){.feat{grid-template-columns:1fr}}
+.feat div{background:var(--card);padding:22px}.feat h3{font-size:22px;margin-bottom:6px}.feat p{color:var(--ink2);font-size:15px}
+.cmpwrap{overflow-x:auto;margin-top:28px}
+table.cmp{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:0 0 0 1px var(--line);min-width:760px}
+.cmp th,.cmp td{padding:12px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}.cmp th{font-weight:500;color:var(--ink2);font-size:13px;background:var(--soft)}.cmp td:first-child{color:var(--ink2)}.cmp .us{background:var(--accbg);font-weight:500}
+.y{color:var(--good)}.n{color:var(--bad)}.m{color:var(--warn)}
+details.faq{border-bottom:1px solid var(--line);padding:18px 0}details.faq summary{cursor:pointer;font:400 23px 'Instrument Serif',serif;list-style:none;display:flex;justify-content:space-between;gap:16px}details.faq summary::-webkit-details-marker{display:none}details.faq summary:after{content:"+";font-family:Geist;color:var(--ink3)}details.faq[open] summary:after{content:"–"}details.faq p{color:var(--ink2);margin-top:10px;max-width:780px}
+footer{border-top:1px solid var(--line);padding:34px 0 60px;color:var(--ink3);font-size:14px}
+/* lab */
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;padding:22px 0 80px}@media(max-width:1020px){.lab{grid-template-columns:1fr}}
+.lab.has-q{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) 330px}@media(max-width:1250px){.lab.has-q{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lab.has-q .qpane{grid-column:1/-1}}@media(max-width:1020px){.lab.has-q{grid-template-columns:1fr}}
+.pane{background:var(--card);border-radius:var(--r);box-shadow:0 0 0 1px var(--line);min-width:0}
+.pane>.hd{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pane>.hd h3{font-size:22px;margin-right:auto}
+.pane>.bd{padding:16px}
+.sticky{position:sticky;top:78px;align-self:start}
+label.f{display:block;font-size:13px;color:var(--ink2);margin:12px 0 5px;font-weight:500}
+select,input[type=text],input[type=number],textarea{width:100%;font:15px Geist,sans-serif;padding:9px 11px;border:1px solid var(--line2);border-radius:9px;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical;font:13.5px/1.5 'Geist Mono',monospace}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:140px}
+.note{font-size:13.5px;color:var(--ink3)}
+.grid-wrap{overflow:auto;max-height:440px;border:1px solid var(--line);border-radius:10px}
+table.dg{border-collapse:separate;border-spacing:0;font:13.5px 'Geist Mono',monospace;min-width:100%}
+.dg th,.dg td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;white-space:nowrap}
+.dg thead th{position:sticky;top:0;background:var(--soft);z-index:2;text-align:left;font:500 13px Geist,sans-serif;padding:6px 8px;vertical-align:bottom}
+.dg thead th .ty{display:inline-block;font:500 10.5px 'Geist Mono',monospace;border-radius:5px;padding:1px 5px;margin-left:6px;cursor:pointer;border:0}
+.ty.num{background:#e3eefb;color:#1c5aa8}.ty.cat{background:#fdebdf;color:#a2470f}
+.dg td.rn,.dg th.rn{position:sticky;left:0;background:var(--soft);color:var(--ink3);text-align:right;padding:4px 8px;z-index:1;font-size:12px}
+.dg thead th.rn{z-index:3}
+.dg td div{padding:4px 8px;min-width:64px;outline:none}.dg td div:focus{background:#eef5ff;box-shadow:inset 0 0 0 2px var(--blue)}
+.dg td.bad div{background:var(--warnbg)}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:10px}
+.tabs button{border:0;background:none;padding:7px 12px;border-radius:7px;font:500 14px Geist,sans-serif;cursor:pointer;color:var(--ink2)}.tabs button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.goals{grid-template-columns:1fr}}
+.goal{border:1px solid var(--line2);background:#fff;border-radius:12px;padding:13px 14px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;gap:12px;align-items:flex-start}
+.goal:hover{border-color:var(--ink3)}.goal[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--accbg)}
+.goal svg{flex:none;width:30px;height:30px;color:var(--acc)}.goal b{display:block;font-weight:500}.goal span{font-size:13.5px;color:var(--ink2)}
+.res{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+.res h4{font:500 13px 'Geist Mono',monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);margin:20px 0 8px}
+.res .why{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:14.5px;color:var(--ink2)}
+.res .why b{color:var(--ink);font-weight:500}
+table.st{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.st caption{text-align:left;font-style:italic;color:var(--ink2);padding:0 0 6px;font-size:13.5px}
+.st th{font-weight:500;text-align:right;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink);padding:6px 8px}.st th:first-child,.st td:first-child{text-align:left}
+.st td{text-align:right;padding:5px 8px}.st tbody tr:last-child td{border-bottom:1.5px solid var(--ink)}
+.tblwrap{overflow-x:auto;margin-bottom:14px}
+.checks{display:grid;gap:7px}.ck{display:flex;gap:9px;align-items:flex-start;font-size:14.5px}.ck i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:600 12px Geist;font-style:normal;margin-top:1px}
+.ck.ok i{background:var(--goodbg);color:var(--good)}.ck.warn i{background:var(--warnbg);color:var(--warn)}.ck.bad i{background:var(--badbg);color:var(--bad)}
+.plain{font-size:15.5px}.plain p+p{margin-top:8px}
+.copyrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chart{margin:6px 0 4px}.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--ink2);margin:2px 0 6px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+#tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:#fff;font:13px/1.4 Geist,sans-serif;padding:7px 9px;border-radius:7px;max-width:260px;opacity:0;transition:opacity .08s;white-space:pre-line}
+.empty{border:1.5px dashed var(--line2);border-radius:12px;padding:26px;text-align:center;color:var(--ink3)}
+.pill{display:inline-block;font:500 12px Geist,sans-serif;border-radius:999px;padding:3px 9px;background:var(--soft);color:var(--ink2)}
+.pill.ok{background:var(--goodbg);color:var(--good)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.acc{background:var(--accbg);color:var(--acc2)}
+/* questions */
+.qpane .q{border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin-bottom:10px;background:#fff}
+.q .qn{font:500 12px 'Geist Mono',monospace;color:var(--ink3)}.q p.qt{margin:4px 0 9px;font-size:15px}
+.q .fb{font-size:13.5px;margin-top:8px;border-radius:8px;padding:8px 10px}.q .fb.ok{background:var(--goodbg);color:var(--good)}.q .fb.no{background:var(--warnbg);color:var(--warn)}
+.q.done{border-color:#b6dcc2}
+.opts{display:grid;gap:6px}.opts label{display:flex;gap:8px;align-items:center;font-size:14.5px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;cursor:pointer}.opts label:hover{background:var(--soft)}
+.progress{height:8px;background:var(--soft);border-radius:999px;overflow:hidden;margin:8px 0 4px}.progress i{display:block;height:100%;background:var(--acc);border-radius:999px;transition:width .2s}
+.code{font:12.5px/1.45 'Geist Mono',monospace;word-break:break-all;background:var(--soft);border-radius:9px;padding:10px;max-height:120px;overflow:auto;user-select:all}
+.teach{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;padding:22px 0 80px}@media(max-width:980px){.teach{grid-template-columns:1fr}}
+.qlist .item{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.qlist .item .t{flex:1;font-size:14.5px}.qlist .item .t small{display:block;color:var(--ink3);font-size:12.5px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14.5px;opacity:0;transition:.2s;z-index:70;pointer-events:none}.toast.on{opacity:1;transform:translateX(-50%)}
+.modal{position:fixed;inset:0;background:rgba(20,24,31,.4);display:grid;place-items:center;z-index:50;padding:20px}
+.modal .box{background:#fff;border-radius:16px;max-width:560px;width:100%;padding:22px;max-height:90vh;overflow:auto;box-shadow:0 30px 80px -20px rgba(0,0,0,.4)}
+.modal h3{margin-bottom:6px}
+.cbx{display:flex;gap:9px;align-items:flex-start;padding:7px 0;font-size:14.5px}.cbx input{margin-top:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.gb{width:100%;border-collapse:collapse;font-size:14px}.gb th,.gb td{border-bottom:1px solid var(--line);padding:8px;text-align:center}.gb th:first-child,.gb td:first-child{text-align:left}.gb th{font-weight:500;color:var(--ink2);font-size:12.5px}
+.mk{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;font:600 12px Geist}.mk.a{background:var(--goodbg);color:var(--good)}.mk.b{background:#e3eefb;color:#1c5aa8}.mk.c{background:var(--badbg);color:var(--bad)}.mk.d{background:var(--soft);color:var(--ink3)}
+.sw{display:flex;gap:10px;align-items:center;font-size:14.5px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="tip" role="tooltip"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Statsmith engine
+ - Distributions (normal, t, F, chi-square, studentized range), descriptive stats, and tests.
+ - Pure functions on arrays; no DOM. Checked against SciPy and statsmodels (see test_engine.py).
+*/
+const ST=(()=>{
+const LN_SQRT_2PI=0.9189385332046728;
+function lgamma(x){if(x<0.5)return Math.log(Math.PI/Math.abs(Math.sin(Math.PI*x)))-lgamma(1-x);x-=1;const g=7,c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61503916999185,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];let a=c[0];const t=x+g+0.5;for(let i=1;i<9;i++)a+=c[i]/(x+i);return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a)}
+function betacf(a,b,x){const MAXIT=300,EPS=3e-16,FPMIN=1e-300;let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<FPMIN)d=FPMIN;d=1/d;let h=d;
+ for(let m=1;m<=MAXIT;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<FPMIN)d=FPMIN;c=1+aa/c;if(Math.abs(c)<FPMIN)c=FPMIN;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<EPS)break}return h}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+function igamma(a,x){/* regularized lower P(a,x) */if(x<=0)return 0;if(x<a+1){let ap=a,sum=1/a,del=sum;for(let n=0;n<500;n++){ap++;del*=x/ap;sum+=del;if(Math.abs(del)<Math.abs(sum)*1e-16)break}return sum*Math.exp(-x+a*Math.log(x)-lgamma(a))}
+ let b=x+1-a,c=1/1e-300,d=1/b,h=d;for(let i=1;i<500;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-16)break}return 1-Math.exp(-x+a*Math.log(x)-lgamma(a))*h}
+function erfc(x){const z=Math.abs(x),t=1/(1+0.5*z);const r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+t*(-0.82215223+t*0.17087277)))))))));return x>=0?r:2-r}
+function pnorm(z){/* Cody-style via complementary error function with a refinement */if(z<-38)return 0;if(z>38)return 1;const a=Math.abs(z);let p;
+ if(a<7){const t=1/(1+0.2316419*a);/* high-accuracy: use igamma for erf */p=0.5*(1-igamma(0.5,a*a/2));if(z<0)return p;return 1-p}
+ p=Math.exp(-a*a/2-LN_SQRT_2PI)/a*(1-1/(a*a)+3/(a**4)-15/(a**6));return z<0?p:1-p}
+function qnorm(p){if(p<=0)return -Infinity;if(p>=1)return Infinity;const a=[-3.969683028665376e+01,2.209460984245205e+02,-2.759285104469687e+02,1.383577518672690e+02,-3.066479806614716e+01,2.506628277459239e+00],b=[-5.447609879822406e+01,1.615858368580409e+02,-1.556989798598866e+02,6.680131188771972e+01,-1.328068155288572e+01],c=[-7.784894002430293e-03,-3.223964580411365e-01,-2.400758277161838e+00,-2.549732539343734e+00,4.374664141464968e+00,2.938163982698783e+00],d=[7.784695709041462e-03,3.224671290700398e-01,2.445134137142996e+00,3.754408661907416e+00];const pl=0.02425;let q,r,x;
+ if(p<pl){q=Math.sqrt(-2*Math.log(p));x=(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}else if(p<=1-pl){q=p-0.5;r=q*q;x=(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}else{q=Math.sqrt(-2*Math.log(1-p));x=-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ for(let i=0;i<2;i++){const e=pnorm(x)-p;const u=e*Math.sqrt(2*Math.PI)*Math.exp(x*x/2);x=x-u/(1+x*u/2)}return x}
+const dnorm=z=>Math.exp(-z*z/2-LN_SQRT_2PI);
+function pt(t,df){if(!isFinite(df))return pnorm(t);const x=df/(df+t*t);const tail=0.5*ibeta(x,df/2,0.5);return t>0?1-tail:tail}
+function ptTail2(t,df){return ibeta(df/(df+t*t),df/2,0.5)}
+function pf(f,d1,d2){if(f<=0)return 0;return ibeta(d1*f/(d1*f+d2),d1/2,d2/2)}
+function pfUpper(f,d1,d2){if(f<=0)return 1;return ibeta(d2/(d2+d1*f),d2/2,d1/2)}
+function pchisq(x,df){return igamma(df/2,x/2)}
+function pchisqUpper(x,df){return x<=0?1:1-igamma(df/2,x/2)}
+function invert(cdf,p,lo,hi){/* monotone bisection then secant */for(let i=0;i<200;i++){const m=(lo+hi)/2;if(cdf(m)<p)lo=m;else hi=m;if(hi-lo<1e-12*Math.max(1,Math.abs(m)))break}return(lo+hi)/2}
+function qt(p,df){if(!isFinite(df))return qnorm(p);let hi=1;while(pt(hi,df)<p)hi*=2;let lo=-1;while(pt(lo,df)>p)lo*=2;return invert(x=>pt(x,df),p,lo,hi)}
+function qf(p,d1,d2){let hi=1;while(pf(hi,d1,d2)<p)hi*=2;return invert(x=>pf(x,d1,d2),p,0,hi)}
+function qchisq(p,df){let hi=Math.max(1,df);while(pchisq(hi,df)<p)hi*=2;return invert(x=>pchisq(x,df),p,0,hi)}
+/* studentized range: P(Q<=q) for k groups, df error; double integral by composite Simpson */
+const WG=(()=>{const n=240,lo=-8,h=16/n,z=[],d=[],P=[];for(let i=0;i<=n;i++){z.push(lo+i*h);d.push(dnorm(lo+i*h)*(i===0||i===n?1:i%2?4:2));P.push(pnorm(lo+i*h))}return{n,h,z,d,P}})();
+function wprob(w,k){/* P(range of k std normals <= w) */if(w<=0)return 0;const{n,h,z,d,P}=WG;let s=0;for(let i=0;i<=n;i++){const a=P[i]-pnorm(z[i]-w);if(a>0)s+=d[i]*Math.pow(a,k-1)}return Math.min(1,k*s*h/3)}
+function ptukey(q,k,df){if(q<=0)return 0;if(!isFinite(df)||df>5000)return wprob(q,k);
+ /* density of s = sqrt(chi2_df/df) */const ld=Math.log(2)+(df/2)*Math.log(df/2)-lgamma(df/2);const fs=s=>Math.exp(ld+(df-1)*Math.log(s)-df*s*s/2);
+ const sd=1/Math.sqrt(2*df),lo=Math.max(1e-6,1-9*sd),hi=1+12*sd;const n=96,h=(hi-lo)/n;let tot=0;for(let i=0;i<=n;i++){const s=lo+i*h;tot+=(i===0||i===n?1:i%2?4:2)*fs(s)*wprob(q*s,k)}return Math.min(1,tot*h/3)}
+const QT={};function qtukey(p,k,df){const key=p+'|'+k+'|'+df;if(QT[key]!=null)return QT[key];return QT[key]=qtukey0(p,k,df)}
+function qtukey0(p,k,df){let lo=0,hi=4;while(ptukey(hi,k,df)<p){lo=hi;hi*=1.6}for(let i=0;i<40&&hi-lo>1e-7;i++){const m=(lo+hi)/2;if(ptukey(m,k,df)<p)lo=m;else hi=m}return(lo+hi)/2}
+
+/* ---- basics ---- */
+const num=a=>a.filter(v=>v!==null&&v!==''&&isFinite(v)).map(Number);
+const sum=a=>{let s=0;for(const v of a)s+=v;return s};
+const mean=a=>sum(a)/a.length;
+function variance(a){const m=mean(a);let s=0;for(const v of a)s+=(v-m)**2;return s/(a.length-1)}
+const sd=a=>Math.sqrt(variance(a));
+function quantile(a,p){/* R type 7 */const s=[...a].sort((x,y)=>x-y);const h=(s.length-1)*p,lo=Math.floor(h);return s[lo]+(h-lo)*((s[Math.min(lo+1,s.length-1)])-s[lo])}
+function ranks(a){/* average ranks for ties; returns {r, ties: sum(t^3-t)} */const idx=a.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]);const r=new Array(a.length);let ties=0;for(let i=0;i<idx.length;){let j=i;while(j+1<idx.length&&idx[j+1][0]===idx[i][0])j++;const rk=(i+j)/2+1;for(let k=i;k<=j;k++)r[idx[k][1]]=rk;const t=j-i+1;if(t>1)ties+=t*t*t-t;i=j+1}return{r,ties}}
+function describe(a){const x=num(a);const n=x.length;if(!n)return{n:0};const m=mean(x),s=n>1?sd(x):NaN;let m3=0,m4=0;for(const v of x){m3+=(v-m)**3;m4+=(v-m)**4}
+ const g1=n>2?(n*m3)/((n-1)*(n-2)*s**3):NaN;/* SPSS/Excel adjusted skew */const g2=n>3?(n*(n+1)*m4/((n-1)*(n-2)*(n-3)*s**4))-3*(n-1)**2/((n-2)*(n-3)):NaN;
+ const se=s/Math.sqrt(n),tc=n>1?qt(0.975,n-1):NaN;
+ return{n,mean:m,sd:s,se,ciLo:m-tc*se,ciHi:m+tc*se,min:Math.min(...x),q1:quantile(x,.25),median:quantile(x,.5),q3:quantile(x,.75),max:Math.max(...x),skew:g1,kurt:g2,missing:a.length-n}}
+
+/* ---- Shapiro-Wilk (Royston 1995, AS R94), n 3..5000 ---- */
+function poly(c,x){let r=c[c.length-1];for(let i=c.length-2;i>=0;i--)r=r*x+c[i];return r}
+function shapiro(a){const x=num(a).sort((p,q)=>p-q);const n=x.length;if(n<3)return null;if(n>5000)return null;const nn2=Math.floor(n/2);const m=new Array(nn2),aw=new Array(nn2);
+ const small=1e-19,g=[-2.273,0.459],c1=[0,0.221157,-0.147981,-2.07119,4.434685,-2.706056],c2=[0,0.042981,-0.293762,-1.752461,5.682633,-3.582633],c3=[0.544,-0.39978,0.025054,-6.714e-4],c4=[1.3822,-0.77857,0.062767,-0.0020322],c5=[-1.5861,-0.31082,-0.083751,0.0038915],c6=[-0.4803,-0.082676,0.0030302];
+ const an=n;if(n===3){aw[0]=Math.SQRT1_2}else{const an25=an+0.25;let summ2=0;for(let i=0;i<nn2;i++){m[i]=qnorm((i+1-0.375)/an25);summ2+=m[i]*m[i]}summ2*=2;const ssumm2=Math.sqrt(summ2),rsn=1/Math.sqrt(an);const a1=poly(c1,rsn)-m[0]/ssumm2;let i1,fac;
+  if(n>5){i1=3;const a2=-m[1]/ssumm2+poly(c2,rsn);fac=Math.sqrt((summ2-2*m[0]**2-2*m[1]**2)/(1-2*a1**2-2*a2**2));aw[1]=a2}else{i1=2;fac=Math.sqrt((summ2-2*m[0]**2)/(1-2*a1**2))}
+  aw[0]=a1;for(let i=i1;i<=nn2;i++)aw[i-1]=-m[i-1]/fac}
+ const range=x[n-1]-x[0];if(range<small)return null;const xx=x.map(v=>v/range);let ssa=0,ssx=0,sx=0,sa=0;/* compute W */
+ const mx=mean(xx);let num_=0;for(let i=0;i<nn2;i++){num_+=aw[i]*(xx[n-1-i]-xx[i])}let den=0;for(const v of xx)den+=(v-mx)**2;let w=num_*num_/den;if(w>1)w=1;
+ const w1=1-w;let pw;if(n===3){const pi6=1.90985931710274,stqr=1.04719755119660;pw=Math.max(0,pi6*(Math.asin(Math.sqrt(w))-stqr));return{W:w,p:pw,n}}
+ const y=Math.log(w1),xxn=Math.log(an);if(n<=11){const gamma=poly(g,an);if(y>=gamma)return{W:w,p:1e-99,n};const y2=-Math.log(gamma-y);const mm=poly(c3,an),s=Math.exp(poly(c4,an));pw=1-pnorm((y2-mm)/s)}else{const mm=poly(c5,xxn),s=Math.exp(poly(c6,xxn));pw=1-pnorm((y-mm)/s)}
+ return{W:w,p:pw,n}}
+
+/* ---- Levene (Brown-Forsythe, median centred, as R car::leveneTest default) ---- */
+function levene(groups,center='median'){const z=groups.map(g=>{const c=center==='median'?quantile(g,.5):mean(g);return g.map(v=>Math.abs(v-c))});const r=anovaCore(z);return{F:r.F,df1:r.dfB,df2:r.dfW,p:r.p}}
+function anovaCore(groups){const all=groups.flat(),N=all.length,k=groups.length,gm=mean(all);let ssb=0,ssw=0;groups.forEach(g=>{const m=mean(g);ssb+=g.length*(m-gm)**2;for(const v of g)ssw+=(v-m)**2});const dfB=k-1,dfW=N-k,msb=ssb/dfB,msw=ssw/dfW,F=msb/msw;return{ssb,ssw,sst:ssb+ssw,dfB,dfW,msb,msw,F,p:pfUpper(F,dfB,dfW),N,k}}
+
+/* ---- t-tests ---- */
+function cohenCI(d,n1,n2){/* approximate 95% CI (Hedges & Olkin) */const se=n2?Math.sqrt((n1+n2)/(n1*n2)+d*d/(2*(n1+n2))):Math.sqrt(1/n1+d*d/(2*n1));return[d-1.959964*se,d+1.959964*se]}
+function ttestOne(a,mu=0){const x=num(a),n=x.length,m=mean(x),s=sd(x),se=s/Math.sqrt(n),t=(m-mu)/se,df=n-1,tc=qt(.975,df);const d=(m-mu)/s;return{test:'one',n,mean:m,sd:s,mu,t,df,p:ptTail2(t,df),diff:m-mu,ciLo:m-mu-tc*se,ciHi:m-mu+tc*se,d,dCI:cohenCI(d,n)}}
+function ttestPaired(a,b){const pairs=[];for(let i=0;i<a.length;i++){const u=+a[i],v=+b[i];if(a[i]!==''&&b[i]!==''&&a[i]!=null&&b[i]!=null&&isFinite(u)&&isFinite(v))pairs.push(u-v)}const r=ttestOne(pairs,0);return{...r,test:'paired',dz:r.d,diffs:pairs}}
+function ttestInd(a,b,equal=false){const x=num(a),y=num(b),n1=x.length,n2=y.length,m1=mean(x),m2=mean(y),v1=variance(x),v2=variance(y);let se,df;
+ if(equal){const sp=((n1-1)*v1+(n2-1)*v2)/(n1+n2-2);se=Math.sqrt(sp*(1/n1+1/n2));df=n1+n2-2}else{se=Math.sqrt(v1/n1+v2/n2);df=(v1/n1+v2/n2)**2/((v1/n1)**2/(n1-1)+(v2/n2)**2/(n2-1))}
+ const t=(m1-m2)/se,tc=qt(.975,df),spool=Math.sqrt(((n1-1)*v1+(n2-1)*v2)/(n1+n2-2)),d=(m1-m2)/spool,J=1-3/(4*(n1+n2)-9);
+ return{test:'ind',equal,n1,n2,m1,m2,sd1:Math.sqrt(v1),sd2:Math.sqrt(v2),t,df,p:ptTail2(t,df),diff:m1-m2,ciLo:m1-m2-tc*se,ciHi:m1-m2+tc*se,d,g:d*J,dCI:cohenCI(d,n1,n2)}}
+
+/* ---- ANOVA family ---- */
+function anova1(groups,names){const r=anovaCore(groups);const eta2=r.ssb/r.sst,omega2=Math.max(0,(r.ssb-r.dfB*r.msw)/(r.sst+r.msw));
+ /* Welch ANOVA */const k=groups.length,w=groups.map(g=>g.length/variance(g)),W=sum(w),mw=sum(groups.map((g,i)=>w[i]*mean(g)))/W;let a=0,tmp=0;groups.forEach((g,i)=>{a+=w[i]*(mean(g)-mw)**2;tmp+=(1-w[i]/W)**2/(g.length-1)});const Fw=(a/(k-1))/(1+2*(k-2)*tmp/(k*k-1)),df2w=(k*k-1)/(3*tmp);
+ /* Tukey HSD (Tukey-Kramer) */const tk=[];const qc=qtukey(.95,k,r.dfW);for(let i=0;i<k;i++)for(let j=i+1;j<k;j++){const gi=groups[i],gj=groups[j],diff=mean(gi)-mean(gj),se=Math.sqrt(r.msw/2*(1/gi.length+1/gj.length)),q=Math.abs(diff)/se;tk.push({a:names[i],b:names[j],diff,lo:diff-qc*se,hi:diff+qc*se,p:Math.max(0,Math.min(1,1-ptukey(q,k,r.dfW)))})}
+ const lev=levene(groups);return{...r,eta2,omega2,welch:{F:Fw,df1:k-1,df2:df2w,p:pfUpper(Fw,k-1,df2w)},tukey:tk,levene:lev,groups:groups.map((g,i)=>({name:names[i],...describe(g)}))}}
+
+/* ---- nonparametric ---- */
+function mannWhitney(a,b){const x=num(a),y=num(b),n1=x.length,n2=y.length;const{r,ties}=ranks([...x,...y]);const R1=sum(r.slice(0,n1));const U1=R1-n1*(n1+1)/2,U2=n1*n2-U1;const N=n1+n2;let p,exact=false,z;
+ const mu=n1*n2/2,sig=Math.sqrt(n1*n2/12*((N+1)-ties/(N*(N-1))));
+ if(n1<50&&n2<50&&ties===0){exact=true;/* distribution of U by DP */const cnt=uCounts(n1,n2);const tot=sum(cnt);const u=Math.min(U1,U2);let c=0;for(let i=0;i<=u;i++)c+=cnt[i];p=Math.min(1,2*c/tot);z=(U1-mu)/sig}else{const cc=0.5*Math.sign(U1-mu);z=(U1-mu-cc)/sig;p=2*(1-pnorm(Math.abs(z)))}
+ const rbc=1-2*U2/(n1*n2);/* rank-biserial, positive when group a tends higher */return{U:U1,W:U1,n1,n2,z,p,exact,r:-(1-2*U1/(n1*n2))*-1,rbc:(U1-U2)/(n1*n2),md1:quantile(x,.5),md2:quantile(y,.5)}}
+function uCounts(m,n){/* number of arrangements giving each U value */let f=[];for(let i=0;i<=m;i++){f[i]=[];for(let j=0;j<=n;j++)f[i][j]=null}const memo=new Map();
+ const rec=(m,n)=>{const key=m*1000+n;if(memo.has(key))return memo.get(key);let out;if(m===0||n===0){out=[1]}else{const A=rec(m-1,n),B=rec(m,n-1);/* U(m,n)=U(m-1,n) shifted by n  + U(m,n-1) */const len=m*n+1;out=new Array(len).fill(0);A.forEach((v,i)=>out[i+n]+=v);B.forEach((v,i)=>out[i]+=v)}memo.set(key,out);return out};return rec(m,n)}
+function wilcoxonSigned(a,b){const d=[];for(let i=0;i<a.length;i++){const u=+a[i],v=b?+b[i]:0;if(a[i]===''||a[i]==null||(b&&(b[i]===''||b[i]==null))||!isFinite(u)||!isFinite(v))continue;const x=+(u-v).toPrecision(12);if(x!==0)d.push(x)}const n=d.length;const{r,ties}=ranks(d.map(Math.abs));let Vp=0;d.forEach((x,i)=>{if(x>0)Vp+=r[i]});
+ const mu=n*(n+1)/4,sig=Math.sqrt(n*(n+1)*(2*n+1)/24-ties/48);let p,exact=false,z;
+ if(n<50&&ties===0){exact=true;const dist=srCounts(n),tot=2**n;const v=Math.min(Vp,n*(n+1)/2-Vp);let c=0;for(let i=0;i<=v;i++)c+=dist[i];p=Math.min(1,2*c/tot);z=(Vp-mu)/sig}else{const cc=0.5*Math.sign(Vp-mu);z=(Vp-mu-cc)/sig;p=2*(1-pnorm(Math.abs(z)))}
+ const T=n*(n+1)/2;return{V:Vp,n,z,p,exact,rbc:(Vp-(T-Vp))/T}}
+function srCounts(n){let dist=[1];for(let k=1;k<=n;k++){const nd=new Array(dist.length+k).fill(0);dist.forEach((v,i)=>{nd[i]+=v;nd[i+k]+=v});dist=nd}return dist}
+function kruskal(groups,names){const all=groups.flat(),N=all.length;const{r,ties}=ranks(all);let off=0,H=0;const mr=[];groups.forEach(g=>{const R=sum(r.slice(off,off+g.length));mr.push(R/g.length);H+=R*R/g.length;off+=g.length});H=12/(N*(N+1))*H-3*(N+1);H/=1-ties/(N**3-N);const df=groups.length-1;return{H,df,p:pchisqUpper(H,df),eps2:H/((N*N-1)/(N+1)),meanRanks:mr.map((m,i)=>({name:names[i],rank:m,n:groups[i].length,median:quantile(groups[i],.5)}))}}
+
+/* ---- correlation ---- */
+function pearson(a,b){const P=[];for(let i=0;i<a.length;i++){const u=+a[i],v=+b[i];if(a[i]!==''&&b[i]!==''&&a[i]!=null&&b[i]!=null&&isFinite(u)&&isFinite(v))P.push([u,v])}const n=P.length,mx=mean(P.map(p=>p[0])),my=mean(P.map(p=>p[1]));let sxy=0,sxx=0,syy=0;P.forEach(([u,v])=>{sxy+=(u-mx)*(v-my);sxx+=(u-mx)**2;syy+=(v-my)**2});const r=sxy/Math.sqrt(sxx*syy),df=n-2,t=r*Math.sqrt(df/(1-r*r));const z=Math.atanh(r),se=1/Math.sqrt(n-3);
+ return{r,n,df,t,p:Math.abs(r)>=1?0:ptTail2(t,df),ciLo:Math.tanh(z-1.959964*se),ciHi:Math.tanh(z+1.959964*se),slope:sxy/sxx,intercept:my-sxy/sxx*mx,pts:P}}
+function spearman(a,b){const P=[];for(let i=0;i<a.length;i++){const u=+a[i],v=+b[i];if(a[i]!==''&&b[i]!==''&&a[i]!=null&&b[i]!=null&&isFinite(u)&&isFinite(v))P.push([u,v])}const rx=ranks(P.map(p=>p[0])).r,ry=ranks(P.map(p=>p[1])).r;const c=pearson(rx,ry);return{rho:c.r,n:c.n,df:c.df,t:c.t,p:c.p,pts:P}}
+
+/* ---- chi-square ---- */
+function crosstab(a,b){const ra=[],rb=[];for(let i=0;i<a.length;i++){if(a[i]===''||a[i]==null||b[i]===''||b[i]==null)continue;ra.push(String(a[i]));rb.push(String(b[i]))}const R=[...new Set(ra)].sort(natural),C=[...new Set(rb)].sort(natural);const O=R.map(()=>C.map(()=>0));ra.forEach((v,i)=>O[R.indexOf(v)][C.indexOf(rb[i])]++);return{R,C,O,n:ra.length}}
+function chisqIndep(a,b){const{R,C,O,n}=crosstab(a,b);const rs=O.map(r=>sum(r)),cs=C.map((_,j)=>sum(O.map(r=>r[j])));const E=O.map((r,i)=>r.map((_,j)=>rs[i]*cs[j]/n));let x2=0;O.forEach((r,i)=>r.forEach((o,j)=>{x2+=(o-E[i][j])**2/E[i][j]}));const df=(R.length-1)*(C.length-1);const V=Math.sqrt(x2/(n*(Math.min(R.length,C.length)-1)));const low=E.flat().filter(e=>e<5).length;
+ let fisher=null;if(R.length===2&&C.length===2)fisher=fisher22(O);const resid=O.map((r,i)=>r.map((o,j)=>(o-E[i][j])/Math.sqrt(E[i][j]*(1-rs[i]/n)*(1-cs[j]/n))));
+ return{R,C,O,E,rs,cs,n,x2,df,p:pchisqUpper(x2,df),V,lowCells:low,cells:E.flat().length,fisher,resid}}
+function lchoose(n,k){return lgamma(n+1)-lgamma(k+1)-lgamma(n-k+1)}
+function fisher22(O){const[[a,b],[c,d]]=O,r1=a+b,c1=a+c,n=a+b+c+d;const pr=x=>Math.exp(lchoose(c1,x)+lchoose(n-c1,r1-x)-lchoose(n,r1));const p0=pr(a);let p=0;for(let x=Math.max(0,r1+c1-n);x<=Math.min(r1,c1);x++){const px=pr(x);if(px<=p0*(1+1e-7))p+=px}const or=(a*d)/(b*c);return{p:Math.min(1,p),or}}
+function chisqGOF(a,expected){const x=a.filter(v=>v!==''&&v!=null).map(String);const cats=[...new Set(x)].sort(natural);const O=cats.map(c=>x.filter(v=>v===c).length),n=x.length;const pe=expected||cats.map(()=>1/cats.length);const E=pe.map(p=>p*n);let x2=0;O.forEach((o,i)=>x2+=(o-E[i])**2/E[i]);const df=cats.length-1;return{cats,O,E,n,x2,df,p:pchisqUpper(x2,df)}}
+
+/* ---- linear algebra ---- */
+function inv(M){const n=M.length,A=M.map((r,i)=>[...r,...Array.from({length:n},(_,j)=>i===j?1:0)]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;if(Math.abs(A[p][c])<1e-12)return null;[A[c],A[p]]=[A[p],A[c]];const v=A[c][c];for(let j=0;j<2*n;j++)A[c][j]/=v;for(let r=0;r<n;r++)if(r!==c){const f=A[r][c];if(f)for(let j=0;j<2*n;j++)A[r][j]-=f*A[c][j]}}return A.map(r=>r.slice(n))}
+function xtx(X,w){const p=X[0].length,M=Array.from({length:p},()=>new Array(p).fill(0));X.forEach((row,i)=>{const wi=w?w[i]:1;for(let a=0;a<p;a++){const v=row[a]*wi;if(!v)continue;for(let b=a;b<p;b++)M[a][b]+=v*row[b]}});for(let a=0;a<p;a++)for(let b=0;b<a;b++)M[a][b]=M[b][a];return M}
+function xty(X,y,w){const p=X[0].length,v=new Array(p).fill(0);X.forEach((row,i)=>{const wi=w?w[i]:1;for(let a=0;a<p;a++)v[a]+=row[a]*y[i]*wi});return v}
+const mv=(M,v)=>M.map(r=>sum(r.map((x,i)=>x*v[i])));
+const natural=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
+
+/* design matrix from predictors: {name, values, type:'num'|'cat', ref} */
+function design(y,preds){const rows=[];for(let i=0;i<y.length;i++){if(y[i]===''||y[i]==null||(typeof y[i]!=='number'&&!isFinite(+y[i])))continue;let ok=true;for(const p of preds){const v=p.values[i];if(v===''||v==null||(p.type==='num'&&!isFinite(+v))){ok=false;break}}if(ok)rows.push(i)}
+ const cols=['(Intercept)'],build=[()=>1],terms=[{name:'(Intercept)',idx:[0]}];preds.forEach(p=>{if(p.type==='num'){terms.push({name:p.name,idx:[cols.length]});cols.push(p.name);build.push(i=>+p.values[i])}else{const lv=[...new Set(rows.map(i=>String(p.values[i])))].sort(natural);const ref=p.ref!=null&&lv.includes(p.ref)?p.ref:lv[0];const t={name:p.name,idx:[],ref,levels:lv};lv.filter(l=>l!==ref).forEach(l=>{t.idx.push(cols.length);cols.push(`${p.name}: ${l}`);build.push(i=>String(p.values[i])===l?1:0)});terms.push(t)}});
+ return{rows,cols,terms,X:rows.map(i=>build.map(f=>f(i))),y:rows.map(i=>+y[i])}}
+function ols(y,preds){const D=design(y,preds);const{X,y:Y,cols}=D,n=X.length,p=cols.length;if(n<=p)return{error:'Not enough rows for this many predictors.'};const XtXi=inv(xtx(X));if(!XtXi)return{error:'Two predictors carry the same information, so the model cannot be fitted. Remove one of them.'};const b=mv(XtXi,xty(X,Y));
+ const fit=X.map(r=>sum(r.map((x,i)=>x*b[i]))),res=Y.map((v,i)=>v-fit[i]),sse=sum(res.map(e=>e*e)),my=mean(Y),sst=sum(Y.map(v=>(v-my)**2)),df=n-p,s2=sse/df;const tc=qt(.975,df);
+ const sy=sd(Y);const coef=cols.map((c,i)=>{const se=Math.sqrt(s2*XtXi[i][i]),t=b[i]/se;let beta=null;if(i>0){const xc=X.map(r=>r[i]);beta=b[i]*sd(xc)/sy}return{name:c,b:b[i],se,t,p:ptTail2(t,df),lo:b[i]-tc*se,hi:b[i]+tc*se,beta}});
+ const r2=1-sse/sst,adj=1-(1-r2)*(n-1)/df,dfm=p-1,F=((sst-sse)/dfm)/s2;
+ /* VIF for numeric/dummy columns */const vif=cols.map((c,i)=>{if(i===0||p<3)return null;const yi=X.map(r=>r[i]),Xi=X.map(r=>r.filter((_,j)=>j!==i));const A=inv(xtx(Xi));if(!A)return Infinity;const bi=mv(A,xty(Xi,yi));const fi=Xi.map(r=>sum(r.map((x,j)=>x*bi[j])));const m=mean(yi);const ss=sum(yi.map(v=>(v-m)**2)),se_=sum(yi.map((v,j)=>(v-fi[j])**2));return ss/se_});
+ const sw=res.length>=3&&res.length<=5000?shapiro(res):null;
+ return{n,p,cols,coef,r2,adj,F,dfm,df,pF:pfUpper(F,dfm,df),sigma:Math.sqrt(s2),fit,res,vif,shapiroRes:sw,terms:D.terms,y:Y,X}}
+function logistic(y,preds,positive){/* IRLS; y categorical with 2 levels */const lv=[...new Set(y.filter(v=>v!==''&&v!=null).map(String))].sort(natural);if(lv.length!==2)return{error:'The outcome needs exactly 2 categories.'};const pos=positive&&lv.includes(positive)?positive:lv[1];const yy=y.map(v=>v===''||v==null?'':(String(v)===pos?1:0));
+ const D=design(yy,preds),{X,y:Y,cols}=D,n=X.length,p=cols.length;if(n<=p)return{error:'Not enough rows for this many predictors.'};let b=new Array(p).fill(0),ll=0,iters=0,conv=false;
+ for(;iters<50;iters++){const eta=X.map(r=>sum(r.map((x,i)=>x*b[i])));const mu=eta.map(e=>1/(1+Math.exp(-e)));const w=mu.map(m=>Math.max(m*(1-m),1e-10));const z=eta.map((e,i)=>e+(Y[i]-mu[i])/w[i]);const A=inv(xtx(X,w));if(!A)return{error:'Two predictors carry the same information, so the model cannot be fitted.'};const nb=mv(A,xty(X,z,w));const ch=Math.max(...nb.map((v,i)=>Math.abs(v-b[i])));b=nb;if(ch<1e-9){conv=true;break}}
+ const eta=X.map(r=>sum(r.map((x,i)=>x*b[i]))),mu=eta.map(e=>1/(1+Math.exp(-e)));const w=mu.map(m=>m*(1-m));const A=inv(xtx(X,w));ll=sum(Y.map((v,i)=>v?Math.log(mu[i]):Math.log(1-mu[i])));const p0=mean(Y),ll0=sum(Y.map(v=>v?Math.log(p0):Math.log(1-p0)));
+ const coef=cols.map((c,i)=>{const se=Math.sqrt(A[i][i]),z=b[i]/se;return{name:c,b:b[i],se,z,p:2*(1-pnorm(Math.abs(z))),or:Math.exp(b[i]),lo:Math.exp(b[i]-1.959964*se),hi:Math.exp(b[i]+1.959964*se)}});
+ const lr=2*(ll-ll0),df=p-1;let tp=0,tn=0,fp=0,fn=0;mu.forEach((m,i)=>{const pr=m>=.5?1:0;if(pr&&Y[i])tp++;else if(pr)fp++;else if(Y[i])fn++;else tn++});
+ const sep=coef.some(c=>Math.abs(c.b)>15||c.se>1e3);
+ return{n,cols,coef,ll,ll0,lr,df,pLR:pchisqUpper(lr,df),mcfadden:1-ll/ll0,nagelkerke:(1-Math.exp(2*(ll0-ll)/n))/(1-Math.exp(2*ll0/n)),aic:-2*ll+2*p,table:{tp,tn,fp,fn,acc:(tp+tn)/n},pos,neg:lv.find(l=>l!==pos),conv,sep,iters}}
+
+return{lgamma,ibeta,igamma,pnorm,qnorm,dnorm,pt,qt,pf,pfUpper,qf,pchisq,pchisqUpper,qchisq,ptukey,qtukey,ptTail2,num,mean,sd,variance,quantile,ranks,describe,shapiro,levene,ttestOne,ttestPaired,ttestInd,anova1,mannWhitney,wilcoxonSigned,kruskal,pearson,spearman,crosstab,chisqIndep,chisqGOF,fisher22,ols,logistic,natural}})();
+
+
+/* ================= Statsmith UI ================= */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAL=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
+const store={get(k,d){try{const v=localStorage.getItem('sm_'+k);return v?JSON.parse(v):d}catch(e){return store.m[k]!==undefined?store.m[k]:d}},set(k,v){store.m[k]=v;try{localStorage.setItem('sm_'+k,JSON.stringify(v))}catch(e){}},m:{}};
+async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg||'Copied')}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg||'Copied')}catch(_){toast('Select the text and copy it')}ta.remove()}}
+let DL=null;(async()=>{try{if(window.claude&&claude.use)DL=await claude.use('downloads')}catch(e){}})();
+async function save(filename,data,mime){try{if(DL){await DL.save({filename,data});toast('Saved '+filename);return}}catch(e){}
+  const b=new Blob([data],{type:mime||'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Saved '+filename)}
+/* seeded random */
+function rng(seed){let s=typeof seed==='number'?seed>>>0:hashStr(String(seed));return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hashStr(str){let h=2166136261>>>0;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+const gauss=r=>{let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const rd=(x,d=1)=>Math.round(x*10**d)/10**d;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+
+/* ---------- sample datasets (generated, so they cost nothing to share) ---------- */
+const SAMPLES={
+ sleep:{name:'Sleep and exam scores',blurb:'140 students: sleep, study time, coffee and a final exam.',gen(seed){const r=rng(seed),rows=[];const yrs=['First','Second','Third'];
+  for(let i=0;i<140;i++){const yr=yrs[Math.floor(r()*3)];const sleep=rd(clamp(7+gauss(r)*1.1,4,10),1);const study=rd(clamp(6+gauss(r)*2.6+(yr==='Third'?1.2:0),0,16),1);const caf=Math.min(5,Math.floor(Math.abs(gauss(r))*1.6+(sleep<6.5?1:0)));const phone=r()<.42?'Yes':'No';
+   const score=rd(clamp(28+4.2*sleep+2.1*study-1.3*caf-(phone==='Yes'?4.5:0)+gauss(r)*7,10,100),0);rows.push([sleep,study,caf,yr,phone,score,score>=65?'Pass':'Fail'])}
+  return{cols:['sleep_hours','study_hours','coffee_cups','year','phone_on_desk','exam_score','result'],types:['num','num','num','cat','cat','num','cat'],rows}}},
+ plants:{name:'Fertilizer trial',blurb:'60 bean plants, three fertilizers, height after 4 weeks.',gen(seed){const r=rng(seed),rows=[];const g=[['None',21.5,3.2],['Organic',24.1,3.4],['Synthetic',26.0,4.6]];
+  for(const[k,m,s]of g)for(let i=0;i<20;i++)rows.push([k,rd(m+gauss(r)*s,1),r()<.5?'Window':'Shelf']);return{cols:['fertilizer','height_cm','position'],types:['cat','num','cat'],rows}}},
+ coffee:{name:'Coffee and reaction time',blurb:'24 people timed before and after one coffee.',gen(seed){const r=rng(seed),rows=[];for(let i=0;i<24;i++){const base=clamp(312+gauss(r)*38,230,420);const after=base-14+gauss(r)*17;rows.push(['P'+String(i+1).padStart(2,'0'),Math.round(base),Math.round(after),r()<.5?'Regular':'Rarely'])}return{cols:['person','rt_before_ms','rt_after_ms','coffee_habit'],types:['cat','num','num','cat'],rows}}},
+ screen:{name:'Screen time survey',blurb:'200 high schoolers: screen time, sleep and exercise.',gen(seed){const r=rng(seed),rows=[];const gr=['9','10','11','12'];
+  for(let i=0;i<200;i++){const g=gr[Math.floor(r()*4)];const u=r()+gr.indexOf(g)*.07;const st=u<.33?'Under 2h':u<.72?'2 to 4h':'Over 4h';const pe=st==='Under 2h'?.68:st==='2 to 4h'?.52:.34;const ex=Math.max(0,Math.min(7,Math.round(3.4-(st==='Over 4h'?1.1:st==='2 to 4h'?.4:0)+gauss(r)*1.6)));rows.push([g,st,r()<pe?'Yes':'No',ex])}
+  return{cols:['grade','screen_time','sleeps_8h','exercise_days'],types:['cat','cat','cat','num'],rows}}}
+};
+function fromSample(id,seed){const s=SAMPLES[id],g=s.gen(seed==null?7:seed);return mkData(s.name,g.cols,g.rows.map(r=>r.map(String)),g.types,{sample:id,seed:seed==null?7:seed})}
+function mkData(name,cols,rows,types,src){const D={name,src:src||null,cols:cols.map((c,j)=>({name:c,type:types?types[j]:guessType(rows.map(r=>r[j]))})),rows};return D}
+function guessType(v){const f=v.filter(x=>x!==''&&x!=null);if(!f.length)return'num';const nums=f.filter(x=>isFinite(String(x).trim())&&String(x).trim()!=='');const uniq=new Set(f).size;if(nums.length/f.length>.95&&!(uniq<=2&&f.length>10&&f.every(x=>x==='0'||x==='1')))return'num';return'cat'}
+function colVals(D,name){const j=D.cols.findIndex(c=>c.name===name);return D.rows.map(r=>r[j])}
+const isNum=v=>v!==''&&v!=null&&isFinite(String(v).trim());
+/* parse CSV/TSV/pasted */
+function parseText(t){t=t.replace(/\r\n?/g,'\n').replace(/^﻿/,'');const first=t.split('\n')[0]||'';const d=(first.match(/\t/g)||[]).length>0?'\t':(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',';
+ const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===d){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else f+=c}
+ if(f!==''||row.length){row.push(f);rows.push(row)}const R=rows.filter(r=>r.some(x=>x.trim()!==''));if(!R.length)return null;
+ let head=R[0].map(s=>s.trim());const hasHead=head.some(h=>h&&!isNum(h));const body=(hasHead?R.slice(1):R);const w=Math.max(head.length,...body.map(r=>r.length));
+ if(!hasHead)head=[];const cols=[];const seen={};for(let j=0;j<w;j++){let nm=(head[j]||'').replace(/\s+/g,'_')||('var'+(j+1));if(seen[nm])nm+='_'+(++seen[nm]);else seen[nm]=1;cols.push(nm)}
+ const rows2=body.map(r=>{const o=[];for(let j=0;j<w;j++){const v=(r[j]||'').trim();o.push(/^(na|n\/a|null|nan|\.|-)$/i.test(v)?'':v)}return o});return{cols,rows:rows2}}
+
+/* ---------- compact codes for links: S1 = deflate, S0 = plain ---------- */
+const b64u={enc(bytes){let s='';for(let i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},dec(str){str=str.replace(/-/g,'+').replace(/_/g,'/');while(str.length%4)str+='=';const s=atob(str),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b}};
+async function packCode(obj,prefix){const json=new TextEncoder().encode(JSON.stringify(obj));if(typeof CompressionStream!=='undefined'){try{const cs=new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));const buf=new Uint8Array(await new Response(cs).arrayBuffer());return prefix+'1.'+b64u.enc(buf)}catch(e){}}return prefix+'0.'+b64u.enc(json)}
+async function unpackCode(code){code=String(code).trim().replace(/\s+/g,'');const m=code.match(/#?([A-Z]{1,3})([01])\.([A-Za-z0-9_-]+)/);if(!m)throw new Error('That code does not look right.');let bytes=b64u.dec(m[3]);
+ if(m[2]==='1'){if(typeof DecompressionStream==='undefined')throw new Error('This browser cannot open compressed codes.');const ds=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));bytes=new Uint8Array(await new Response(ds).arrayBuffer())}
+ return{kind:m[1],obj:JSON.parse(new TextDecoder().decode(bytes))}}
+/* bootstrap a dataset for one student so each student gets their own numbers */
+function resample(D,seed){const r=rng(seed);const rows=D.rows.map(()=>D.rows[Math.floor(r()*D.rows.length)].slice());return{...D,rows,src:{...(D.src||{}),variant:seed}}}
+function dataForCode(D){return D.src&&D.src.sample&&!D.edited?{sample:D.src.sample,seed:D.src.seed,name:D.name}:{name:D.name,cols:D.cols.map(c=>c.name),types:D.cols.map(c=>c.type),rows:D.rows}}
+function dataFromCode(o){if(o.sample&&SAMPLES[o.sample])return fromSample(o.sample,o.seed);return mkData(o.name||'Shared data',o.cols,o.rows,o.types)}
+
+/* ================= Analyses: spec -> result ================= */
+const f2=(x,d=2)=>x==null||!isFinite(x)?'–':(Math.abs(x)>=1e5?x.toExponential(2):x.toFixed(d));
+const noLead=s=>s.replace(/^(-?)0\./,'$1.');
+const fp=p=>p<.001?'< .001':'= '+noLead(p.toFixed(3));
+const fpT=p=>p<.001?'< .001':noLead(p.toFixed(3));
+const fr=x=>noLead(f2(x));
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const KIND={describe:'Describe one variable',freq:'Frequencies',one:'One-sample t-test',ind:"Welch's t-test",indS:"Student's t-test",paired:'Paired t-test',anova:'One-way ANOVA',mw:'Mann-Whitney U test',wil:'Wilcoxon signed-rank test',kw:'Kruskal-Wallis test',pearson:'Pearson correlation',spearman:'Spearman correlation',chisq:'Chi-square test of independence',fisher:"Fisher's exact test",gof:'Chi-square goodness of fit',ols:'Linear regression',logit:'Logistic regression'};
+const sig=(p,a)=>p<a;
+const sizeWord={d:x=>{x=Math.abs(x);return x<.2?'negligible':x<.5?'small':x<.8?'medium':'large'},r:x=>{x=Math.abs(x);return x<.1?'negligible':x<.3?'small':x<.5?'medium':'large'},eta:x=>x<.01?'negligible':x<.06?'small':x<.14?'medium':'large',V:(x,df)=>{const s=[.1,.3,.5].map(v=>v/Math.sqrt(Math.max(1,df)));return x<s[0]?'negligible':x<s[1]?'small':x<s[2]?'medium':'large'}};
+function pairsNum(D,a,b){const A=colVals(D,a),B=colVals(D,b),x=[],y=[];for(let i=0;i<A.length;i++)if(isNum(A[i])&&isNum(B[i])){x.push(+A[i]);y.push(+B[i])}return[x,y]}
+function groupsOf(D,y,g){const Y=colVals(D,y),G=colVals(D,g),m=new Map();for(let i=0;i<Y.length;i++){if(!isNum(Y[i])||G[i]===''||G[i]==null)continue;if(!m.has(G[i]))m.set(G[i],[]);m.get(G[i]).push(+Y[i])}const names=[...m.keys()].sort(ST.natural);return{names,vals:names.map(n=>m.get(n))}}
+function catPairs(D,a,b){const A=colVals(D,a),B=colVals(D,b),x=[],y=[];for(let i=0;i<A.length;i++)if(A[i]!==''&&B[i]!==''&&A[i]!=null&&B[i]!=null){x.push(A[i]);y.push(B[i])}return[x,y]}
+const normOK=v=>v.length<3?{ok:true,p:null}:(()=>{const s=ST.shapiro(v.slice(0,5000));return{ok:s.p>=.05||v.length>=30,p:s.p,W:s.W,big:v.length>=30}})();
+function outliers(v){const q1=ST.quantile(v,.25),q3=ST.quantile(v,.75),i=q3-q1;return v.filter(x=>x<q1-3*i||x>q3+3*i).length}
+
+/* choose the test for a goal + variables */
+function recommend(D,goal,o){
+ if(goal==='describe'){const t=D.cols.find(c=>c.name===o.y).type;if(t==='cat')return{kind:'freq',y:o.y,why:['⟨b⟩'+(o.y)+'⟨/b⟩ is a category, so the summary is counts and percentages.']};
+  return o.mu!==''&&o.mu!=null&&isFinite(o.mu)?{kind:'one',y:o.y,mu:+o.mu,why:['You gave a value to compare against ('+o.mu+'), so this is a one-sample t-test.']}:{kind:'describe',y:o.y,why:['A full summary with a normality check.']}}
+ if(goal==='compare'){if(o.paired){const[a,b]=pairsNum(D,o.a,o.b);const d=a.map((x,i)=>x-b[i]);const n=normOK(d);
+   return n.ok?{kind:'paired',a:o.a,b:o.b,why:['The same people were measured twice, so the scores are paired.','The differences look close enough to normal'+(n.big?' (and with 30+ pairs the test is robust anyway)':'')+'.'],alt:{kind:'wil',a:o.a,b:o.b}}
+     :{kind:'wil',a:o.a,b:o.b,why:['The same people were measured twice, so the scores are paired.','The differences are not normal (Shapiro-Wilk p '+fp(n.p)+') with fewer than 30 pairs, so a rank test is safer.'],alt:{kind:'paired',a:o.a,b:o.b}}}
+  const G=groupsOf(D,o.y,o.g);const k=G.names.length;const ns=G.vals.map(normOK);const allok=ns.every(x=>x.ok);const small=G.vals.some(v=>v.length<30);
+  if(k<2)return{error:'"'+o.g+'" has only one group with data.'};
+  if(k>12)return{error:'"'+o.g+'" has '+k+' groups. Pick a grouping variable with fewer levels.'};
+  if(k===2)return allok?{kind:'ind',y:o.y,g:o.g,why:['⟨b⟩'+(o.g)+'⟨/b⟩ splits the data into two independent groups.',"Welch's t-test is the default because it does not assume equal spreads, and it loses almost nothing when they are equal."],alt:{kind:'mw',y:o.y,g:o.g}}
+   :{kind:'mw',y:o.y,g:o.g,why:['⟨b⟩'+(o.g)+'⟨/b⟩ splits the data into two independent groups.','At least one group is not normal and has fewer than 30 values, so the Mann-Whitney rank test is safer.'],alt:{kind:'ind',y:o.y,g:o.g}};
+  return allok?{kind:'anova',y:o.y,g:o.g,why:['⟨b⟩'+(o.g)+'⟨/b⟩ has '+k+' groups, so comparing them pair by pair would inflate false alarms. ANOVA tests them all at once, then Tukey shows which pairs differ.'],alt:{kind:'kw',y:o.y,g:o.g}}
+   :{kind:'kw',y:o.y,g:o.g,why:['⟨b⟩'+(o.g)+'⟨/b⟩ has '+k+' groups.','At least one small group is not normal, so the Kruskal-Wallis rank test is safer than ANOVA.'],alt:{kind:'anova',y:o.y,g:o.g}}}
+ if(goal==='relate'){const[x,y]=pairsNum(D,o.x,o.y);if(x.length<4)return{error:'Need at least 4 rows with both values.'};const nx=normOK(x),ny=normOK(y),out=outliers(x)+outliers(y);
+  return nx.ok&&ny.ok&&!out?{kind:'pearson',x:o.x,y:o.y,why:['Both variables are numbers, so the question is how closely they move together.','No extreme outliers and no strong non-normality, so Pearson\'s r fits.'],alt:{kind:'spearman',x:o.x,y:o.y}}
+   :{kind:'spearman',x:o.x,y:o.y,why:['Both variables are numbers.',out?'There are extreme outliers, which can drag Pearson\'s r, so the rank-based Spearman correlation is safer.':'At least one variable is clearly not normal in a small sample, so Spearman is safer.'],alt:{kind:'pearson',x:o.x,y:o.y}}}
+ if(goal==='assoc'){const[a,b]=catPairs(D,o.a,o.b);const t=ST.chisqIndep(a,b);if(t.R.length<2||t.C.length<2)return{error:'Each variable needs at least two categories.'};
+  if(t.R.length*t.C.length>80)return{error:'Too many categories for a readable table. Pick variables with fewer levels.'};
+  const low=t.lowCells/t.cells;return t.R.length===2&&t.C.length===2&&t.lowCells>0?{kind:'fisher',a:o.a,b:o.b,why:['Both variables are categories.','It is a 2 × 2 table with an expected count below 5, so Fisher\'s exact test replaces chi-square.'],alt:{kind:'chisq',a:o.a,b:o.b}}
+   :{kind:'chisq',a:o.a,b:o.b,why:['Both variables are categories, so the question is whether they are linked.',low>.2?'Note: '+Math.round(low*100)+'% of cells expect fewer than 5, so treat the p-value with care or merge categories.':'Every cell has enough expected counts.']}}
+ if(goal==='predict'){const yt=D.cols.find(c=>c.name===o.y).type;const lv=new Set(colVals(D,o.y).filter(v=>v!=='')).size;if(!o.xs||!o.xs.length)return{error:'Pick at least one predictor.'};
+  if(yt==='cat'){if(lv!==2)return{error:'"'+o.y+'" has '+lv+' categories. Logistic regression here needs exactly two.'};return{kind:'logit',y:o.y,xs:o.xs,why:['⟨b⟩'+(o.y)+'⟨/b⟩ has two outcomes, so logistic regression models the odds of one of them.']}}
+  return{kind:'ols',y:o.y,xs:o.xs,why:['⟨b⟩'+(o.y)+'⟨/b⟩ is a number, so linear regression estimates how much it changes with each predictor, holding the others fixed.']}}
+ return{error:'Pick a goal.'}}
+
+/* run a spec; returns everything the card, the report and class mode need */
+function run(D,spec,alpha){alpha=alpha||.05;const k=spec.kind;const R={spec,kind:k,title:KIND[k],tables:[],charts:[],checks:[],stats:{},plain:[],apa:''};
+ const yes=p=>sig(p,alpha);
+ if(k==='describe'){const v=ST.num(colVals(D,spec.y));const d=ST.describe(v);const sw=v.length>=3?ST.shapiro(v.slice(0,5000)):null;R.stats={mean:d.mean,sd:d.sd,median:d.median,n:d.n};
+  R.tables.push({cap:'Descriptive statistics for '+spec.y,head:['Statistic','Value'],rows:[['N',d.n],['Missing',d.missing],['Mean',f2(d.mean)],['SD',f2(d.sd)],['SE',f2(d.se)],['95% CI of mean',f2(d.ciLo)+' to '+f2(d.ciHi)],['Median',f2(d.median)],['Q1, Q3',f2(d.q1)+', '+f2(d.q3)],['Min, Max',f2(d.min)+', '+f2(d.max)],['Skewness',f2(d.skew)],['Kurtosis (excess)',f2(d.kurt)]]});
+  R.apa=spec.y+' had a mean of '+f2(d.mean)+' (SD = '+f2(d.sd)+', N = '+d.n+').';
+  R.plain.push('The typical value of '+spec.y+' is about '+f2(d.median)+' (the median), and half of the values fall between '+f2(d.q1)+' and '+f2(d.q3)+'.');
+  if(Math.abs(d.skew)>1)R.plain.push('The values are clearly '+(d.skew>0?'right':'left')+'-skewed, so the median describes the middle better than the mean.');
+  if(sw)R.checks.push({s:sw.p>=.05?'ok':'warn',t:'Shapiro-Wilk W = '+f2(sw.W,3)+', p '+fp(sw.p)+(sw.p>=.05?': no evidence against normality.':': the values are not normal'+(v.length>=30?', which matters little for means with 30+ values.':'.'))});
+  R.charts.push(CH.hist(v,spec.y),CH.qq(v,spec.y));return R}
+ if(k==='freq'||k==='gof'){const v=colVals(D,spec.y).filter(x=>x!==''&&x!=null);const g=ST.chisqGOF(v);R.kind='freq';R.title=KIND.freq;const tot=v.length;
+  R.tables.push({cap:'Frequencies of '+spec.y,head:['Category','Count','Percent'],rows:g.cats.map((c,i)=>[c,g.O[i],(g.O[i]/tot*100).toFixed(1)+'%']).concat([['Total',tot,'100%']])});
+  R.stats={x2:g.x2,p:g.p,df:g.df,n:g.n};
+  R.apa='A chi-square goodness-of-fit test '+(yes(g.p)?'showed':'did not show')+' that the categories of '+spec.y+' differ from equal shares, χ²('+g.df+', N = '+g.n+') = '+f2(g.x2)+', p '+fp(g.p)+'.';
+  const top=g.cats[g.O.indexOf(Math.max(...g.O))];R.plain.push('The most common category is '+top+' ('+(Math.max(...g.O)/tot*100).toFixed(0)+'% of '+tot+').');
+  R.plain.push(yes(g.p)?'The categories are not equally common.':'The counts are close enough to equal that the difference could be chance.');
+  R.checks.push({s:Math.min(...g.E)>=5?'ok':'warn',t:'Expected count per category is '+f2(g.E[0],1)+(Math.min(...g.E)>=5?', at least 5.':', below 5, so the test is rough.')});
+  R.charts.push(CH.bars(g.cats,g.O,spec.y));return R}
+ if(k==='one'){const v=ST.num(colVals(D,spec.y));const t=ST.ttestOne(v,spec.mu);R.stats={t:t.t,df:t.df,p:t.p,d:t.d,mean:t.mean};
+  R.tables.push({cap:'One-sample t-test, '+spec.y+' against '+spec.mu,head:['N','M','SD','t','df','p','Mean diff.','95% CI','d'],rows:[[t.n,f2(t.mean),f2(t.sd),f2(t.t),t.df,fpT(t.p),f2(t.diff),f2(t.ciLo)+', '+f2(t.ciHi),f2(t.d)]]});
+  R.apa='The mean of '+spec.y+' (M = '+f2(t.mean)+', SD = '+f2(t.sd)+') was '+(yes(t.p)?'significantly '+(t.diff>0?'higher':'lower')+' than':'not significantly different from')+' '+spec.mu+', t('+t.df+') = '+f2(t.t)+', p '+fp(t.p)+', d = '+f2(t.d)+'.';
+  R.plain.push(yes(t.p)?'The average is '+f2(Math.abs(t.diff))+' '+(t.diff>0?'above':'below')+' '+spec.mu+', more than chance would explain. The effect is '+sizeWord.d(t.d)+'.':'The average is '+f2(Math.abs(t.diff))+' away from '+spec.mu+', which chance could easily explain.');
+  const n=normOK(v);R.checks.push({s:n.ok?'ok':'warn',t:n.p==null?'Too few values to check normality.':'Normality: Shapiro-Wilk p '+fp(n.p)+(n.ok?(n.big&&n.p<.05?', not normal, but with 30+ values the t-test still works.':', fine.'):', not normal with a small sample. Consider the Wilcoxon test.')});
+  R.charts.push(CH.hist(v,spec.y,spec.mu));return R}
+ if(k==='ind'||k==='indS'||k==='mw'){const G=groupsOf(D,spec.y,spec.g);if(G.names.length!==2)return{error:'Two groups are needed; "'+spec.g+'" has '+G.names.length+'.'};
+  const[a,b]=G.vals,[na,nb]=G.names;const da=ST.describe(a),db=ST.describe(b);const lev=ST.levene([a,b]);
+  R.tables.push({cap:'Group summary',head:['Group','N','Mean','SD','Median'],rows:[[na,da.n,f2(da.mean),f2(da.sd),f2(da.median)],[nb,db.n,f2(db.mean),f2(db.sd),f2(db.median)]]});
+  if(k==='mw'){const m=ST.mannWhitney(a,b);R.stats={U:m.U,p:m.p,z:m.z,r:m.rbc};
+   R.tables.push({cap:'Mann-Whitney U test',head:['U','z','p','Exact','Rank-biserial r'],rows:[[f2(m.U,1),f2(m.z),fpT(m.p),m.exact?'Yes':'No',f2(m.rbc)]]});
+   R.apa='A Mann-Whitney U test '+(yes(m.p)?'showed':'did not show')+' a difference in '+spec.y+' between '+na+' (Mdn = '+f2(m.md1)+') and '+nb+' (Mdn = '+f2(m.md2)+'), U = '+f2(m.U,1)+', '+(m.exact?'':'z = '+f2(m.z)+', ')+'p '+fp(m.p)+', r = '+f2(m.rbc)+'.';
+   R.plain.push(yes(m.p)?'Values of '+spec.y+' tend to be higher in '+(m.md1>m.md2?na:nb)+'. The effect is '+sizeWord.r(m.rbc)+'.':'Neither group tends to have higher '+spec.y+' beyond what chance would produce.');
+  }else{const eq=k==='indS';const t=ST.ttestInd(a,b,eq);R.stats={t:t.t,df:t.df,p:t.p,d:t.d,diff:t.diff};const df=eq?String(t.df):f2(t.df);
+   R.tables.push({cap:(eq?"Student's":"Welch's")+' t-test',head:['t','df','p','Mean diff.','95% CI','Cohen\'s d','95% CI of d'],rows:[[f2(t.t),df,fpT(t.p),f2(t.diff),f2(t.ciLo)+', '+f2(t.ciHi),f2(t.d),f2(t.dCI[0])+', '+f2(t.dCI[1])]]});
+   R.apa=(eq?"A Student's":"A Welch's")+' t-test '+(yes(t.p)?'showed':'did not show')+' a difference in '+spec.y+' between '+na+' (M = '+f2(da.mean)+', SD = '+f2(da.sd)+') and '+nb+' (M = '+f2(db.mean)+', SD = '+f2(db.sd)+'), t('+df+') = '+f2(t.t)+', p '+fp(t.p)+', d = '+f2(t.d)+', 95% CI ['+f2(t.dCI[0])+', '+f2(t.dCI[1])+'].';
+   R.plain.push(yes(t.p)?na+' averages '+f2(Math.abs(t.diff))+' '+(t.diff>0?'higher':'lower')+' than '+nb+' on '+spec.y+'. That gap is too big to be chance, and its size is '+sizeWord.d(t.d)+'.':'The groups differ by '+f2(Math.abs(t.diff))+' on average, which chance could easily produce.');
+   R.plain.push('The true difference is likely between '+f2(t.ciLo)+' and '+f2(t.ciHi)+' (95% confidence interval).');
+   R.checks.push({s:lev.p>=.05?'ok':'warn',t:'Equal spreads: Levene p '+fp(lev.p)+(lev.p>=.05?'.':'. The spreads differ'+(eq?", so Welch's t-test is the better choice.":", which Welch's t-test already handles."))})}
+  [[na,a],[nb,b]].forEach(([nm,v])=>{const n=normOK(v);R.checks.push({s:n.ok?'ok':'warn',t:'Normality in '+nm+': '+(n.p==null?'too few values to check.':'Shapiro-Wilk p '+fp(n.p)+(n.ok?(n.big&&n.p<.05?' (not normal, but n ≥ 30).':'.'):', not normal with n < 30.'))})});
+  R.charts.push(CH.groups(G.names,G.vals,spec.y,spec.g));return R}
+ if(k==='anova'||k==='kw'){const G=groupsOf(D,spec.y,spec.g);if(G.names.length<2)return{error:'Need at least two groups.'};
+  R.tables.push({cap:'Group summary',head:['Group','N','Mean','SD','Median'],rows:G.vals.map((v,i)=>{const d=ST.describe(v);return[G.names[i],d.n,f2(d.mean),f2(d.sd),f2(d.median)]})});
+  if(k==='kw'){const h=ST.kruskal(G.vals,G.names);R.stats={H:h.H,df:h.df,p:h.p,eps2:h.eps2};
+   R.tables.push({cap:'Kruskal-Wallis test',head:['H','df','p','ε²'],rows:[[f2(h.H),h.df,fpT(h.p),f2(h.eps2,3)]]});
+   R.tables.push({cap:'Mean ranks',head:['Group','N','Median','Mean rank'],rows:h.meanRanks.map(m=>[m.name,m.n,f2(m.median),f2(m.rank)])});
+   R.apa='A Kruskal-Wallis test '+(yes(h.p)?'showed':'did not show')+' a difference in '+spec.y+' across '+spec.g+', H('+h.df+') = '+f2(h.H)+', p '+fp(h.p)+', ε² = '+fr(h.eps2)+'.';
+   R.plain.push(yes(h.p)?'At least one '+spec.g+' group tends to have different '+spec.y+'. Compare the medians in the table to see which.':'The groups do not differ beyond what chance would produce.');
+  }else{const A=ST.anova1(G.vals,G.names);const useW=A.levene.p<.05;R.stats={F:A.F,df1:A.dfB,df2:A.dfW,p:A.p,eta2:A.eta2,welchF:A.welch.F,welchP:A.welch.p};
+   R.tables.push({cap:'One-way ANOVA',head:['Source','SS','df','MS','F','p','η²'],rows:[[spec.g,f2(A.ssb),A.dfB,f2(A.msb),f2(A.F),fpT(A.p),fr(A.eta2)],['Residual',f2(A.ssw),A.dfW,f2(A.msw),'','',''],['Total',f2(A.sst),A.N-1,'','','','']]});
+   R.tables.push({cap:'Welch ANOVA (does not assume equal spreads)',head:['F','df1','df2','p'],rows:[[f2(A.welch.F),A.welch.df1,f2(A.welch.df2),fpT(A.welch.p)]]});
+   R.tables.push({cap:'Tukey HSD comparisons',head:['Pair','Mean diff.','95% CI','p adj.'],rows:A.tukey.map(t=>[t.a+' − '+t.b,f2(t.diff),f2(t.lo)+', '+f2(t.hi),fpT(t.p)])});
+   const pp=useW?A.welch.p:A.p;
+   R.apa=(useW?'A Welch ANOVA':'A one-way ANOVA')+' '+(yes(pp)?'showed':'did not show')+' an effect of '+spec.g+' on '+spec.y+', '+(useW?'F('+A.welch.df1+', '+f2(A.welch.df2)+') = '+f2(A.welch.F):'F('+A.dfB+', '+A.dfW+') = '+f2(A.F))+', p '+fp(pp)+', η² = '+fr(A.eta2)+'.';
+   const sp=A.tukey.filter(t=>t.p<alpha);if(yes(pp))R.apa+=' Tukey comparisons '+(sp.length?'showed differences between '+sp.map(t=>t.a+' and '+t.b).join('; ')+'.':'found no single pair that differed.');
+   R.plain.push(yes(pp)?spec.g+' explains about '+Math.round(A.eta2*100)+'% of the variation in '+spec.y+' ('+sizeWord.eta(A.eta2)+' effect).'+(sp.length?' The clear differences are: '+sp.map(t=>t.a+' vs '+t.b).join(', ')+'.':''):'The group means differ by no more than chance would produce.');
+   R.checks.push({s:useW?'warn':'ok',t:'Equal spreads: Levene p '+fp(A.levene.p)+(useW?". The spreads differ, so the Welch ANOVA is the one reported.":'.')})}
+  G.vals.forEach((v,i)=>{const n=normOK(v);R.checks.push({s:n.ok?'ok':'warn',t:'Normality in '+G.names[i]+': '+(n.p==null?'too few values.':'Shapiro-Wilk p '+fp(n.p)+(n.ok?'.':', not normal with n < 30.'))})});
+  R.charts.push(CH.groups(G.names,G.vals,spec.y,spec.g));return R}
+ if(k==='paired'||k==='wil'){const[a,b]=pairsNum(D,spec.a,spec.b);if(a.length<3)return{error:'Need at least 3 complete pairs.'};const da=ST.describe(a),db=ST.describe(b);
+  R.tables.push({cap:'Summary',head:['Measure','N','Mean','SD','Median'],rows:[[spec.a,da.n,f2(da.mean),f2(da.sd),f2(da.median)],[spec.b,db.n,f2(db.mean),f2(db.sd),f2(db.median)]]});
+  if(k==='wil'){const w=ST.wilcoxonSigned(a,b);R.stats={V:w.V,p:w.p,r:w.rbc};
+   R.tables.push({cap:'Wilcoxon signed-rank test',head:['V','N (non-zero)','z','p','Rank-biserial r'],rows:[[f2(w.V,1),w.n,w.exact?'–':f2(w.z),fpT(w.p),f2(w.rbc)]]});
+   R.apa='A Wilcoxon signed-rank test '+(yes(w.p)?'showed':'did not show')+' a difference between '+spec.a+' (Mdn = '+f2(da.median)+') and '+spec.b+' (Mdn = '+f2(db.median)+'), V = '+f2(w.V,1)+', p '+fp(w.p)+', r = '+f2(w.rbc)+'.';
+   R.plain.push(yes(w.p)?'Scores tend to be '+(da.median>db.median?'higher':'lower')+' for '+spec.a+' than '+spec.b+' in the same people.':'There is no consistent change from '+spec.a+' to '+spec.b+'.');
+  }else{const t=ST.ttestPaired(a,b);R.stats={t:t.t,df:t.df,p:t.p,d:t.dz,diff:t.diff};
+   R.tables.push({cap:'Paired t-test ('+spec.a+' − '+spec.b+')',head:['Mean diff.','SD diff.','t','df','p','95% CI','d⟨sub⟩z⟨/sub⟩'],rows:[[f2(t.diff),f2(t.sd),f2(t.t),t.df,fpT(t.p),f2(t.ciLo)+', '+f2(t.ciHi),f2(t.dz)]]});
+   R.apa='A paired t-test '+(yes(t.p)?'showed':'did not show')+' a difference between '+spec.a+' (M = '+f2(da.mean)+', SD = '+f2(da.sd)+') and '+spec.b+' (M = '+f2(db.mean)+', SD = '+f2(db.sd)+'), t('+t.df+') = '+f2(t.t)+', p '+fp(t.p)+', d⟨sub⟩z⟨/sub⟩ = '+f2(t.dz)+'.';
+   R.plain.push(yes(t.p)?'On average '+spec.a+' is '+f2(Math.abs(t.diff))+' '+(t.diff>0?'higher':'lower')+' than '+spec.b+' for the same person, a '+sizeWord.d(t.dz)+' effect.':'The average change of '+f2(Math.abs(t.diff))+' could easily be chance.');
+   const n=normOK(t.diffs);R.checks.push({s:n.ok?'ok':'warn',t:'Normality of the differences: '+(n.p==null?'too few pairs.':'Shapiro-Wilk p '+fp(n.p)+(n.ok?'.':', not normal with fewer than 30 pairs. The Wilcoxon test is safer.'))})}
+  R.charts.push(CH.paired(a,b,spec.a,spec.b));return R}
+ if(k==='pearson'||k==='spearman'){const[x,y]=pairsNum(D,spec.x,spec.y);if(x.length<4)return{error:'Need at least 4 complete rows.'};
+  if(k==='pearson'){const c=ST.pearson(x,y);R.stats={r:c.r,df:c.df,p:c.p};
+   R.tables.push({cap:'Pearson correlation',head:['r','95% CI','df','t','p','N'],rows:[[fr(c.r),fr(c.ciLo)+', '+fr(c.ciHi),c.df,f2(c.t),fpT(c.p),c.n]]});
+   R.apa='There was '+(yes(c.p)?'a significant':'no significant')+' '+(yes(c.p)?(c.r>0?'positive':'negative')+' ':'')+'correlation between '+spec.x+' and '+spec.y+', r('+c.df+') = '+fr(c.r)+', 95% CI ['+fr(c.ciLo)+', '+fr(c.ciHi)+'], p '+fp(c.p)+'.';
+   R.plain.push(yes(c.p)?'When '+spec.x+' goes up, '+spec.y+' tends to go '+(c.r>0?'up':'down')+'. The link is '+sizeWord.r(c.r)+', and '+spec.x+' accounts for about '+Math.round(c.r*c.r*100)+'% of the variation in '+spec.y+'.':'There is no clear straight-line link between '+spec.x+' and '+spec.y+'.');
+   R.plain.push('A correlation does not show that one causes the other.');
+   R.charts.push(CH.scatter(c.pts,spec.x,spec.y,[c.slope,c.intercept]));
+  }else{const c=ST.spearman(x,y);R.stats={rho:c.rho,df:c.df,p:c.p};
+   R.tables.push({cap:'Spearman correlation',head:['ρ','df','p','N'],rows:[[fr(c.rho),c.df,fpT(c.p),c.n]]});
+   R.apa='There was '+(yes(c.p)?'a significant':'no significant')+' '+(yes(c.p)?(c.rho>0?'positive':'negative')+' ':'')+'monotonic relationship between '+spec.x+' and '+spec.y+', r⟨sub⟩s⟨/sub⟩('+c.df+') = '+fr(c.rho)+', p '+fp(c.p)+'.';
+   R.plain.push(yes(c.p)?'Higher '+spec.x+' tends to go with '+(c.rho>0?'higher':'lower')+' '+spec.y+' (a '+sizeWord.r(c.rho)+' link), even if not in a straight line.':'There is no consistent rise or fall of '+spec.y+' with '+spec.x+'.');
+   R.charts.push(CH.scatter(c.pts,spec.x,spec.y))}
+  const ox=outliers(x),oy=outliers(y);R.checks.push({s:ox+oy?'warn':'ok',t:ox+oy?(ox+oy)+' extreme outlier'+(ox+oy>1?'s':'')+' found. Look at the scatter plot before trusting r.':'No extreme outliers.'});return R}
+ if(k==='chisq'||k==='fisher'){const[a,b]=catPairs(D,spec.a,spec.b);const t=ST.chisqIndep(a,b);
+  R.tables.push({cap:'Counts: '+spec.a+' by '+spec.b,head:[spec.a+' \\ '+spec.b].concat(t.C,['Total']),rows:t.R.map((r,i)=>[r].concat(t.O[i].map((o,j)=>o+' ⟨n⟩('+(o/t.rs[i]*100).toFixed(0)+'%)⟨/n⟩'),[t.rs[i]])).concat([['Total'].concat(t.cs,[t.n])])});
+  if(k==='fisher'&&t.fisher){R.stats={p:t.fisher.p,or:t.fisher.or};R.tables.push({cap:"Fisher's exact test",head:['Odds ratio','p (two-sided)','N'],rows:[[f2(t.fisher.or),fpT(t.fisher.p),t.n]]});
+   R.apa="Fisher's exact test "+(yes(t.fisher.p)?'showed':'did not show')+' an association between '+spec.a+' and '+spec.b+', OR = '+f2(t.fisher.or)+', p '+fp(t.fisher.p)+', N = '+t.n+'.'}
+  else{R.stats={x2:t.x2,df:t.df,p:t.p,V:t.V};R.tables.push({cap:'Chi-square test of independence',head:['χ²','df','p','Cramér\'s V','N'],rows:[[f2(t.x2),t.df,fpT(t.p),fr(t.V),t.n]]});
+   R.apa='A chi-square test of independence '+(yes(t.p)?'showed':'did not show')+' an association between '+spec.a+' and '+spec.b+', χ²('+t.df+', N = '+t.n+') = '+f2(t.x2)+', p '+fp(t.p)+', V = '+fr(t.V)+'.'}
+  const pp=R.stats.p;let big=null;if(yes(pp)){let m=0;t.resid.forEach((row,i)=>row.forEach((z,j)=>{if(Math.abs(z)>Math.abs(m)){m=z;big=[t.R[i],t.C[j],z]}}))}
+  R.plain.push(yes(pp)?'The two are linked: the mix of '+spec.b+' is not the same across '+spec.a+'.'+(big?' The biggest gap: '+spec.a+' = '+big[0]+' has '+(big[2]>0?'more':'fewer')+' "'+big[1]+'" than expected.':''):'The mix of '+spec.b+' is about the same in every '+spec.a+' group.');
+  R.checks.push({s:t.lowCells?'warn':'ok',t:t.lowCells?t.lowCells+' of '+t.cells+' cells expect fewer than 5 counts.'+(t.R.length===2&&t.C.length===2?" Fisher's exact test avoids this.":' Consider merging small categories.'):'All expected counts are at least 5.'});
+  R.charts.push(CH.stacked(t,spec.a,spec.b));return R}
+ if(k==='ols'||k==='logit'){const yv=colVals(D,spec.y);const cols=spec.xs.map(n=>({name:n,type:D.cols.find(c=>c.name===n).type,values:colVals(D,n)}));
+  const keep=yv.map((v,i)=>(k==='ols'?isNum(v):v!==''&&v!=null)&&cols.every(c=>c.type==='num'?isNum(c.values[i]):c.values[i]!==''&&c.values[i]!=null));
+  const Y=yv.filter((_,i)=>keep[i]);const X=cols.map(c=>({name:c.name,type:c.type,values:c.values.filter((_,i)=>keep[i]).map(v=>c.type==='num'?+v:v)}));
+  if(Y.length<spec.xs.length+3)return{error:'Too few complete rows for this many predictors.'};
+  if(k==='ols'){const m=ST.ols(Y.map(Number),X);if(m.error)return{error:m.error};R.stats={r2:m.r2,F:m.F,p:m.pF};m.coef.forEach(c=>R.stats['b:'+c.name]=c.b);
+   R.tables.push({cap:'Model fit',head:['R²','Adj. R²','F','df','p','N'],rows:[[fr(m.r2),fr(m.adj),f2(m.F),m.dfm+', '+m.df,fpT(m.pF),m.n]]});
+   R.tables.push({cap:'Coefficients (outcome: '+spec.y+')',head:['Term','b','SE','95% CI','β','t','p'],rows:m.coef.map(c=>[c.name,f2(c.b,3),f2(c.se,3),f2(c.lo,3)+', '+f2(c.hi,3),c.beta==null?'':fr(c.beta),f2(c.t),fpT(c.p)])});
+   R.apa='A linear regression with '+spec.xs.join(', ')+' '+(yes(m.pF)?'explained a significant':'did not explain a significant')+' share of the variance in '+spec.y+', R² = '+fr(m.r2)+', F('+m.dfm+', '+m.df+') = '+f2(m.F)+', p '+fp(m.pF)+'.';
+   const sp=m.coef.slice(1).filter(c=>c.p<alpha);if(sp.length)R.apa+=' '+sp.map(c=>c.name+' (b = '+f2(c.b)+', p '+fp(c.p)+')').join(' and ')+' '+(sp.length>1?'were':'was')+' a significant predictor'+(sp.length>1?'s':'')+'.';
+   R.plain.push('Together the predictors account for '+Math.round(m.r2*100)+'% of the variation in '+spec.y+'.');
+   sp.forEach(c=>R.plain.push(c.name.includes(': ')?'Being '+c.name.split(': ')[1]+' (rather than the reference group) goes with '+f2(Math.abs(c.b))+' '+(c.b>0?'more':'less')+' '+spec.y+', holding the rest fixed.':'Each extra unit of '+c.name+' goes with '+f2(Math.abs(c.b))+' '+(c.b>0?'more':'less')+' '+spec.y+', holding the rest fixed.'));
+   const vh=m.vif.filter(v=>v!=null&&v>5);R.checks.push({s:vh.length?'warn':'ok',t:vh.length?'Some predictors overlap strongly (VIF above 5), so their separate effects are unstable.':'Predictors do not overlap too much (all VIF ≤ 5).'});
+   if(m.shapiroRes)R.checks.push({s:m.shapiroRes.p>=.05||m.n>=30?'ok':'warn',t:'Residual normality: Shapiro-Wilk p '+fp(m.shapiroRes.p)+(m.shapiroRes.p<.05&&m.n>=30?' (fine with this many rows).':'.')});
+   R.charts.push(CH.coefs(m.coef.slice(1),'b'),CH.resid(m.fit,m.res))}
+  else{const m=ST.logistic(Y,X,spec.pos||null);if(m.error)return{error:m.error};R.stats={lr:m.lr,p:m.pLR,r2:m.nagelkerke};m.coef.forEach(c=>R.stats['or:'+c.name]=c.or);
+   R.tables.push({cap:'Model fit (predicting '+spec.y+' = '+m.pos+')',head:['χ² (LR)','df','p','McFadden R²','Nagelkerke R²','AIC','N'],rows:[[f2(m.lr),m.df,fpT(m.pLR),fr(m.mcfadden),fr(m.nagelkerke),f2(m.aic,1),m.n]]});
+   R.tables.push({cap:'Coefficients',head:['Term','b','SE','z','p','Odds ratio','95% CI of OR'],rows:m.coef.map(c=>[c.name,f2(c.b,3),f2(c.se,3),f2(c.z),fpT(c.p),f2(c.or),f2(c.lo)+', '+f2(c.hi)])});
+   R.tables.push({cap:'Classification (cut-off 0.5)',head:['','Predicted '+m.neg,'Predicted '+m.pos],rows:[['Actual '+m.neg,m.table.tn,m.table.fp],['Actual '+m.pos,m.table.fn,m.table.tp]]});
+   R.apa='A logistic regression predicting '+spec.y+' = '+m.pos+' from '+spec.xs.join(', ')+' '+(yes(m.pLR)?'was':'was not')+' significant, χ²('+m.df+') = '+f2(m.lr)+', p '+fp(m.pLR)+', Nagelkerke R² = '+fr(m.nagelkerke)+'.';
+   const sp=m.coef.slice(1).filter(c=>c.p<alpha);if(sp.length)R.apa+=' '+sp.map(c=>c.name+' (OR = '+f2(c.or)+', p '+fp(c.p)+')').join(' and ')+' '+(sp.length>1?'were':'was')+' significant.';
+   sp.forEach(c=>R.plain.push((c.name.includes(': ')?'Being '+c.name.split(': ')[1]:'Each extra unit of '+c.name)+' multiplies the odds of '+m.pos+' by '+f2(c.or)+' ('+(c.or>1?Math.round((c.or-1)*100)+'% higher':Math.round((1-c.or)*100)+'% lower')+' odds).'));
+   R.plain.push('The model classifies '+Math.round(m.table.acc*100)+'% of rows correctly at a 0.5 cut-off.');
+   R.checks.push({s:m.sep?'bad':m.conv?'ok':'warn',t:m.sep?'Perfect separation: a predictor splits the outcome exactly, so the estimates are not reliable.':m.conv?'The model converged.':'The model did not fully converge.'});
+   const ev=Math.min(m.table.tp+m.table.fn,m.table.tn+m.table.fp);R.checks.push({s:ev/(m.coef.length-1)>=10?'ok':'warn',t:'Events per predictor: '+f2(ev/(m.coef.length-1),1)+(ev/(m.coef.length-1)>=10?'.':'. Below 10, so estimates may be biased.')});
+   R.charts.push(CH.coefs(m.coef.slice(1),'or'))}
+  return R}
+ return{error:'Unknown analysis.'}}
+
+/* ================= Charts (SVG strings; every mark has a data-tip) ================= */
+const CH=(()=>{const W=560,H=300,M={l:54,r:18,t:16,b:46};const IW=W-M.l-M.r,IH=H-M.t-M.b;
+ const GRID='#e7e7e7',AX='#c2c2c2',T2='#666666',T1='#191919';
+ function ticks(lo,hi,n=5){if(lo===hi){lo-=1;hi+=1}const span=hi-lo,st=Math.pow(10,Math.floor(Math.log10(span/n))),err=span/n/st;const step=st*(err>=7.5?10:err>=3.5?5:err>=1.5?2:1);const a=Math.floor(lo/step)*step,b=Math.ceil(hi/step)*step;const out=[];for(let v=a;v<=b+step/2;v+=step)out.push(+v.toPrecision(12));return out}
+ const lin=(d0,d1,r0,r1)=>v=>r0+(v-d0)/(d1-d0||1)*(r1-r0);
+ const fmt=v=>Math.abs(v)>=1e4||Math.abs(v)<1e-3&&v!==0?v.toExponential(1):String(+v.toPrecision(4));
+ const tip=s=>' data-tip="'+esc(s)+'"';
+ const svg=(inner,label,h=H)=>'<svg viewBox="0 0 '+W+' '+h+'" role="img" aria-label="'+esc(label)+'" font-family="Geist,system-ui,sans-serif">'+inner+'</svg>';
+ function yAxis(ys,ty,label){let s='';ty.forEach(v=>{const y=ys(v);s+='<line x1="'+M.l+'" x2="'+(W-M.r)+'" y1="'+y+'" y2="'+y+'" stroke="'+GRID+'"/><text x="'+(M.l-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="11.5" fill="'+T2+'">'+fmt(v)+'</text>'});
+  s+='<text transform="translate(14 '+(M.t+IH/2)+') rotate(-90)" text-anchor="middle" font-size="12" fill="'+T2+'">'+esc(label)+'</text>';return s}
+ function xAxis(xs,tx,label){let s='<line x1="'+M.l+'" x2="'+(W-M.r)+'" y1="'+(M.t+IH)+'" y2="'+(M.t+IH)+'" stroke="'+AX+'"/>';tx.forEach(v=>{const x=xs(v);s+='<text x="'+x+'" y="'+(M.t+IH+17)+'" text-anchor="middle" font-size="11.5" fill="'+T2+'">'+fmt(v)+'</text>'});
+  s+='<text x="'+(M.l+IW/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="12" fill="'+T2+'">'+esc(label)+'</text>';return s}
+ /* rounded-top bar anchored to the baseline */
+ function bar(x,y,w,h,fill,t){if(h<=0)return'';const r=Math.min(4,w/2,h);return'<path d="M'+x+' '+(y+h)+'V'+(y+r)+'Q'+x+' '+y+' '+(x+r)+' '+y+'H'+(x+w-r)+'Q'+(x+w)+' '+y+' '+(x+w)+' '+(y+r)+'V'+(y+h)+'Z" fill="'+fill+'"'+tip(t)+'/>'}
+ function hist(v,label,mu){const d=ST.describe(v);const n=v.length;const iqr=d.q3-d.q1;let bw=iqr>0?2*iqr/Math.cbrt(n):(d.max-d.min)/Math.max(1,Math.ceil(Math.log2(n)+1));if(!(bw>0))bw=1;
+  let nb=Math.min(40,Math.max(5,Math.ceil((d.max-d.min)/bw)));const tx=ticks(d.min,d.max,6);const lo=Math.min(tx[0],d.min),hi=Math.max(tx[tx.length-1],d.max);bw=(d.max-d.min)/nb||1;const b0=d.min;
+  const cnt=new Array(nb).fill(0);v.forEach(x=>{cnt[Math.min(nb-1,Math.floor((x-b0)/bw))]++});
+  const xs=lin(lo,hi,M.l,W-M.r);const dens=x=>n*bw*Math.exp(-((x-d.mean)**2)/(2*d.sd*d.sd))/(d.sd*Math.sqrt(2*Math.PI));const ymax=Math.max(...cnt,dens(d.mean))*1.08;const ty=ticks(0,ymax,4);const ys=lin(0,ty[ty.length-1],M.t+IH,M.t);
+  let s=yAxis(ys,ty,'Count');cnt.forEach((c,i)=>{const x0=xs(b0+i*bw)+1,x1=xs(b0+(i+1)*bw)-1;s+=bar(x0,ys(c),Math.max(1,x1-x0),M.t+IH-ys(c),PAL[0],fmt(b0+i*bw)+' to '+fmt(b0+(i+1)*bw)+'\n'+c+' value'+(c===1?'':'s'))});
+  if(d.sd>0){let p='';for(let i=0;i<=80;i++){const x=lo+(hi-lo)*i/80;p+=(i?'L':'M')+xs(x).toFixed(1)+' '+ys(dens(x)).toFixed(1)}s+='<path d="'+p+'" fill="none" stroke="'+PAL[1]+'" stroke-width="2"'+tip('Normal curve with the same mean and SD')+'/>'}
+  if(mu!=null&&isFinite(mu)){const x=xs(mu);s+='<line x1="'+x+'" x2="'+x+'" y1="'+M.t+'" y2="'+(M.t+IH)+'" stroke="'+T1+'" stroke-dasharray="4 4" stroke-width="1.5"'+tip('Test value: '+mu)+'/><text x="'+(x+5)+'" y="'+(M.t+12)+'" font-size="11.5" fill="'+T1+'">test value '+esc(mu)+'</text>'}
+  s+=xAxis(xs,tx.filter(t=>t>=lo&&t<=hi),label);
+  return{svg:svg(s,'Histogram of '+label),legend:[[PAL[0],'Count of values'],[PAL[1],'Normal curve']],title:'Distribution'}}
+ function qq(v,label){const s0=v.slice().sort((a,b)=>a-b),n=s0.length;const d=ST.describe(v);const th=s0.map((_,i)=>ST.qnorm((i+1-.375)/(n+.25)));
+  const tx=ticks(th[0],th[n-1],5),ty=ticks(s0[0],s0[n-1],5);const xs=lin(tx[0],tx[tx.length-1],M.l,W-M.r),ys=lin(ty[0],ty[ty.length-1],M.t+IH,M.t);
+  let s=yAxis(ys,ty,label);const x0=tx[0],x1=tx[tx.length-1];s+='<line x1="'+xs(x0)+'" y1="'+ys(d.mean+d.sd*x0)+'" x2="'+xs(x1)+'" y2="'+ys(d.mean+d.sd*x1)+'" stroke="'+PAL[1]+'" stroke-width="2"/>';
+  const step=Math.max(1,Math.floor(n/400));for(let i=0;i<n;i+=step)s+='<circle cx="'+xs(th[i]).toFixed(1)+'" cy="'+ys(s0[i]).toFixed(1)+'" r="4" fill="'+PAL[0]+'" stroke="#fff" stroke-width="1.5"'+tip('Value '+fmt(s0[i])+'\nExpected if normal: '+fmt(d.mean+d.sd*th[i]))+'/>';
+  s+=xAxis(xs,tx,'Theoretical quantile (normal)');return{svg:svg(s,'Normal Q-Q plot of '+label),title:'Normal Q-Q plot',legend:[[PAL[0],'Values'],[PAL[1],'Where normal values would fall']],note:'Points near the line mean the values are close to normal.'}}
+ function groups(names,vals,label,glabel){const all=vals.flat();const ty=ticks(Math.min(...all),Math.max(...all),5);const ys=lin(ty[0],ty[ty.length-1],M.t+IH,M.t);const k=names.length;const bw=IW/k;
+  let s=yAxis(ys,ty,label);s+='<line x1="'+M.l+'" x2="'+(W-M.r)+'" y1="'+(M.t+IH)+'" y2="'+(M.t+IH)+'" stroke="'+AX+'"/>';
+  vals.forEach((v,i)=>{const c=PAL[i%PAL.length];const cx=M.l+bw*(i+.5);const d=ST.describe(v);const w=Math.min(46,bw*.34);const r=rng(i+17);
+   s+='<rect x="'+(cx-w/2)+'" y="'+ys(d.q3)+'" width="'+w+'" height="'+Math.max(1,ys(d.q1)-ys(d.q3))+'" rx="4" fill="'+c+'" fill-opacity=".14" stroke="'+c+'" stroke-width="1.5"'+tip(names[i]+'\nMedian '+fmt(d.median)+'\nQ1 '+fmt(d.q1)+', Q3 '+fmt(d.q3))+'/>';
+   s+='<line x1="'+(cx-w/2)+'" x2="'+(cx+w/2)+'" y1="'+ys(d.median)+'" y2="'+ys(d.median)+'" stroke="'+c+'" stroke-width="2.5"/>';
+   const iq=d.q3-d.q1,lw=Math.min(...v.filter(x=>x>=d.q1-1.5*iq)),hw=Math.max(...v.filter(x=>x<=d.q3+1.5*iq));s+='<line x1="'+cx+'" x2="'+cx+'" y1="'+ys(d.q3)+'" y2="'+ys(hw)+'" stroke="'+c+'" stroke-width="1.5"/><line x1="'+cx+'" x2="'+cx+'" y1="'+ys(d.q1)+'" y2="'+ys(lw)+'" stroke="'+c+'" stroke-width="1.5"/>';
+   const step=Math.max(1,Math.floor(v.length/150));for(let j=0;j<v.length;j+=step){const jx=cx-w/2-14-r()*Math.min(30,bw*.22);s+='<circle cx="'+jx.toFixed(1)+'" cy="'+ys(v[j]).toFixed(1)+'" r="3.2" fill="'+c+'" fill-opacity=".7"'+tip(names[i]+': '+fmt(v[j]))+'/>'}
+   const mx=cx+w/2+16;if(d.n>1){s+='<line x1="'+mx+'" x2="'+mx+'" y1="'+ys(d.ciLo)+'" y2="'+ys(d.ciHi)+'" stroke="'+T1+'" stroke-width="2"/>'}
+   s+='<path d="M'+mx+' '+(ys(d.mean)-6)+'l6 6l-6 6l-6-6z" fill="'+T1+'"'+tip(names[i]+'\nMean '+fmt(d.mean)+'\n95% CI '+fmt(d.ciLo)+' to '+fmt(d.ciHi)+'\nn = '+d.n)+'/>';
+   s+='<text x="'+cx+'" y="'+(M.t+IH+18)+'" text-anchor="middle" font-size="12.5" fill="'+T1+'">'+esc(String(names[i]).slice(0,18))+'</text><text x="'+cx+'" y="'+(M.t+IH+33)+'" text-anchor="middle" font-size="11" fill="'+T2+'">n = '+d.n+'</text>'});
+  return{svg:svg(s,label+' by '+glabel,H+6),title:label+' by '+glabel,note:'Box: middle half with the median. Dots: each value. Diamond and line: mean with its 95% confidence interval.'}}
+ function paired(a,b,la,lb){const all=a.concat(b);const ty=ticks(Math.min(...all),Math.max(...all),5);const ys=lin(ty[0],ty[ty.length-1],M.t+IH,M.t);const xa=M.l+IW*.28,xb=M.l+IW*.72;
+  let s=yAxis(ys,ty,'Value');const step=Math.max(1,Math.floor(a.length/120));for(let i=0;i<a.length;i+=step){const up=b[i]>a[i];s+='<line x1="'+xa+'" x2="'+xb+'" y1="'+ys(a[i])+'" y2="'+ys(b[i])+'" stroke="'+(up?PAL[1]:PAL[0])+'" stroke-opacity=".45" stroke-width="1.5"'+tip('Row '+(i+1)+': '+fmt(a[i])+' → '+fmt(b[i]))+'/>'}
+  const ma=ST.mean(a),mb=ST.mean(b);s+='<line x1="'+xa+'" x2="'+xb+'" y1="'+ys(ma)+'" y2="'+ys(mb)+'" stroke="'+T1+'" stroke-width="3"'+tip('Mean '+fmt(ma)+' → '+fmt(mb))+'/>';
+  [[xa,ma],[xb,mb]].forEach(([x,m])=>s+='<circle cx="'+x+'" cy="'+ys(m)+'" r="6" fill="'+T1+'" stroke="#fff" stroke-width="2"/>');
+  s+='<line x1="'+M.l+'" x2="'+(W-M.r)+'" y1="'+(M.t+IH)+'" y2="'+(M.t+IH)+'" stroke="'+AX+'"/><text x="'+xa+'" y="'+(M.t+IH+18)+'" text-anchor="middle" font-size="12.5" fill="'+T1+'">'+esc(la)+'</text><text x="'+xb+'" y="'+(M.t+IH+18)+'" text-anchor="middle" font-size="12.5" fill="'+T1+'">'+esc(lb)+'</text>';
+  return{svg:svg(s,la+' versus '+lb),title:'Each person, before and after',legend:[[PAL[0],'Went down'],[PAL[1],'Went up'],[T1,'Mean']]}}
+ function scatter(pts,lx,ly,fit){const xs0=pts.map(p=>p[0]),ys0=pts.map(p=>p[1]);const tx=ticks(Math.min(...xs0),Math.max(...xs0),6),ty=ticks(Math.min(...ys0),Math.max(...ys0),5);
+  const xs=lin(tx[0],tx[tx.length-1],M.l,W-M.r),ys=lin(ty[0],ty[ty.length-1],M.t+IH,M.t);let s=yAxis(ys,ty,ly);
+  const step=Math.max(1,Math.floor(pts.length/600));for(let i=0;i<pts.length;i+=step)s+='<circle cx="'+xs(pts[i][0]).toFixed(1)+'" cy="'+ys(pts[i][1]).toFixed(1)+'" r="4" fill="'+PAL[0]+'" fill-opacity=".75" stroke="#fff" stroke-width="1"'+tip(lx+' '+fmt(pts[i][0])+'\n'+ly+' '+fmt(pts[i][1]))+'/>';
+  if(fit){const[b,a]=fit,x0=tx[0],x1=tx[tx.length-1];const cy=v=>Math.max(M.t,Math.min(M.t+IH,ys(v)));s+='<line x1="'+xs(x0)+'" x2="'+xs(x1)+'" y1="'+cy(a+b*x0)+'" y2="'+cy(a+b*x1)+'" stroke="'+PAL[1]+'" stroke-width="2"'+tip('Fit: '+ly+' = '+fmt(a)+(b<0?' − ':' + ')+fmt(Math.abs(b))+' × '+lx)+'/>'}
+  s+=xAxis(xs,tx,lx);return{svg:svg(s,ly+' against '+lx),title:ly+' against '+lx,legend:fit?[[PAL[0],'Rows'],[PAL[1],'Straight-line fit']]:null}}
+ function stacked(t,la,lb){const k=t.R.length,bh=Math.min(30,(IH-10)/k-8);const L=110;const xs=lin(0,100,L,W-M.r);let s='';
+  [0,25,50,75,100].forEach(v=>{s+='<line x1="'+xs(v)+'" x2="'+xs(v)+'" y1="'+M.t+'" y2="'+(M.t+k*(bh+10))+'" stroke="'+GRID+'"/><text x="'+xs(v)+'" y="'+(M.t+k*(bh+10)+16)+'" text-anchor="middle" font-size="11.5" fill="'+T2+'">'+v+'%</text>'});
+  t.R.forEach((r,i)=>{const y=M.t+i*(bh+10)+4;let acc=0;s+='<text x="'+(L-8)+'" y="'+(y+bh/2+4)+'" text-anchor="end" font-size="12.5" fill="'+T1+'">'+esc(String(r).slice(0,14))+'</text>';
+   t.C.forEach((c,j)=>{const pc=t.O[i][j]/t.rs[i]*100;const x0=xs(acc),x1=xs(acc+pc);if(x1-x0>0){s+='<rect x="'+(x0+(acc>0?1:0))+'" y="'+y+'" width="'+Math.max(.5,x1-x0-(acc>0?1:0)-(acc+pc<99.9?1:0))+'" height="'+bh+'" rx="'+(acc===0||acc+pc>99.9?4:0)+'" fill="'+PAL[j%PAL.length]+'"'+tip(la+' = '+r+'\n'+lb+' = '+c+'\n'+t.O[i][j]+' of '+t.rs[i]+' ('+pc.toFixed(0)+'%)')+'/>';if(x1-x0>34)s+='<text x="'+((x0+x1)/2)+'" y="'+(y+bh/2+4)+'" text-anchor="middle" font-size="11.5" fill="'+(j%PAL.length===3?'#0b0b0b':'#fff')+'">'+pc.toFixed(0)+'%</text>'}acc+=pc})});
+  const h=M.t+k*(bh+10)+30;return{svg:svg(s,lb+' within each '+la,h),title:'Share of '+lb+' within each '+la,legend:t.C.map((c,j)=>[PAL[j%PAL.length],String(c)])}}
+ function bars(cats,counts,label){const k=cats.length;const ty=ticks(0,Math.max(...counts)*1.05,4);const ys=lin(0,ty[ty.length-1],M.t+IH,M.t);const bw=IW/k;let s=yAxis(ys,ty,'Count');const tot=counts.reduce((a,b)=>a+b,0);
+  cats.forEach((c,i)=>{const w=Math.min(48,bw*.6),x=M.l+bw*(i+.5)-w/2;s+=bar(x,ys(counts[i]),w,M.t+IH-ys(counts[i]),PAL[0],c+': '+counts[i]+' ('+(counts[i]/tot*100).toFixed(1)+'%)');if(k<=14)s+='<text x="'+(x+w/2)+'" y="'+(M.t+IH+17)+'" text-anchor="middle" font-size="12" fill="'+T1+'">'+esc(String(c).slice(0,12))+'</text>'});
+  s+='<line x1="'+M.l+'" x2="'+(W-M.r)+'" y1="'+(M.t+IH)+'" y2="'+(M.t+IH)+'" stroke="'+AX+'"/>';return{svg:svg(s,'Counts of '+label),title:'Counts of '+label}}
+ function coefs(cf,mode){const lg=mode==='or';const v=c=>lg?Math.log(c.or):c.b,lo=c=>lg?Math.log(c.lo):c.lo,hi=c=>lg?Math.log(c.hi):c.hi;const fin=cf.filter(c=>isFinite(lo(c))&&isFinite(hi(c)));if(!fin.length)return null;
+  const mn=Math.min(0,...fin.map(lo)),mx=Math.max(0,...fin.map(hi));const L=150;const xs=lin(mn-(mx-mn)*.05,mx+(mx-mn)*.05,L,W-M.r);const rh=28;const h=M.t+cf.length*rh+34;let s='';
+  const pick=L0=>L0.map(Math.log).filter(t=>t>=mn-1e-9&&t<=mx+1e-9);let tx=ticks(mn,mx,5);if(lg){tx=pick([0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20,50,100]);if(tx.length<3)tx=pick([0.25,0.5,0.75,1,1.25,1.5,2,3,4]);}tx.forEach(t=>{const x=xs(t);if(x<L-1||x>W-M.r+1)return;s+='<line x1="'+x+'" x2="'+x+'" y1="'+M.t+'" y2="'+(M.t+cf.length*rh)+'" stroke="'+GRID+'"/><text x="'+x+'" y="'+(M.t+cf.length*rh+16)+'" text-anchor="middle" font-size="11.5" fill="'+T2+'">'+(lg?String(+Math.exp(t).toPrecision(2)):fmt(t))+'</text>'});
+  s+='<line x1="'+xs(0)+'" x2="'+xs(0)+'" y1="'+(M.t-4)+'" y2="'+(M.t+cf.length*rh)+'" stroke="'+T1+'" stroke-width="1.2"/>';
+  cf.forEach((c,i)=>{const y=M.t+i*rh+rh/2;const sg=c.p<.05;const col=sg?PAL[0]:'#9c9c9c';s+='<text x="'+(L-10)+'" y="'+(y+4)+'" text-anchor="end" font-size="12.5" fill="'+T1+'">'+esc(c.name.slice(0,22))+'</text>';
+   if(isFinite(lo(c))&&isFinite(hi(c)))s+='<line x1="'+xs(lo(c))+'" x2="'+xs(hi(c))+'" y1="'+y+'" y2="'+y+'" stroke="'+col+'" stroke-width="2.5" stroke-linecap="round"/>';
+   s+='<circle cx="'+xs(Math.max(mn,Math.min(mx,v(c))))+'" cy="'+y+'" r="5.5" fill="'+col+'" stroke="#fff" stroke-width="2"'+tip(c.name+'\n'+(lg?'Odds ratio '+fmt(c.or):'b = '+fmt(c.b))+'\n95% CI '+fmt(c.lo)+' to '+fmt(c.hi)+'\np '+fpT(c.p))+'/>'});
+  s+='<text x="'+((L+W-M.r)/2)+'" y="'+(h-4)+'" text-anchor="middle" font-size="12" fill="'+T2+'">'+(lg?'Odds ratio (log scale)':'Coefficient b with 95% CI')+'</text>';
+  return{svg:svg(s,'Coefficient plot',h),title:'Effect of each predictor',legend:[[PAL[0],'p < .05'],['#9c9c9c','Not significant']]}}
+ function resid(fit,res){const pts=fit.map((f,i)=>[f,res[i]]);const tx=ticks(Math.min(...fit),Math.max(...fit),5),ty=ticks(Math.min(...res),Math.max(...res),5);const xs=lin(tx[0],tx[tx.length-1],M.l,W-M.r),ys=lin(ty[0],ty[ty.length-1],M.t+IH,M.t);
+  let s=yAxis(ys,ty,'Residual');s+='<line x1="'+M.l+'" x2="'+(W-M.r)+'" y1="'+ys(0)+'" y2="'+ys(0)+'" stroke="'+T1+'" stroke-dasharray="4 4"/>';const step=Math.max(1,Math.floor(pts.length/500));
+  for(let i=0;i<pts.length;i+=step)s+='<circle cx="'+xs(pts[i][0]).toFixed(1)+'" cy="'+ys(pts[i][1]).toFixed(1)+'" r="3.6" fill="'+PAL[0]+'" fill-opacity=".7"'+tip('Predicted '+fmt(pts[i][0])+'\nResidual '+fmt(pts[i][1]))+'/>';
+  s+=xAxis(xs,tx,'Predicted value');return{svg:svg(s,'Residuals against predicted values'),title:'Residuals',note:'An even band around zero means the straight-line model fits. A funnel or curve means it does not.'}}
+ return{hist,qq,groups,paired,scatter,stacked,bars,coefs,resid}})();
+/* hover tooltips for every chart */
+document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');const el=$('#tip');if(!el)return;if(!t){el.style.opacity=0;return}el.textContent=t.getAttribute('data-tip');el.style.opacity=1;const x=Math.min(innerWidth-270,e.clientX+14),y=Math.min(innerHeight-90,e.clientY+14);el.style.left=x+'px';el.style.top=y+'px'});
+
+/* ================= State, rendering helpers ================= */
+const S={view:'home',D:fromSample('sleep'),goal:null,o:{},rec:null,R:null,alpha:.05,report:[],draft:store.get('draft',null),assign:null,stu:null,dash:null,mine:store.get('mine',[])};
+const rich=s=>esc(s).replace(/⟨sub⟩(.*?)⟨\/sub⟩/g,'<sub>$1</sub>').replace(/⟨n⟩(.*?)⟨\/n⟩/g,'<span class="note">$1</span>').replace(/⟨b⟩(.*?)⟨\/b⟩/g,'<b>$1</b>');
+const apaHTML=s=>rich(s).replace(/(^|[\s,(\[])(t|F|p|M|SD|Mdn|U|H|V|r|d|N|R²|OR|b|z|χ²)(?=\(|<sub>| =| &lt;)/g,'$1<i>$2</i>');
+const plainText=s=>String(s).replace(/⟨sub⟩(.*?)⟨\/sub⟩/g,'$1').replace(/⟨\/?[nb]⟩/g,'');
+async function copyRich(s){const txt=plainText(s),html=apaHTML(s);try{if(window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([txt],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);toast('Copied with italics, ready for Word or Docs');return}}catch(e){}copy(txt)}
+const ICON={
+ logo:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="#14181f"/><path d="M7 23h18" stroke="#3a4250" stroke-width="1.5"/><rect x="8.5" y="15" width="3.2" height="8" rx="1.2" fill="#2fb59c"/><rect x="14.4" y="9" width="3.2" height="14" rx="1.2" fill="#fff"/><rect x="20.3" y="12.5" width="3.2" height="10.5" rx="1.2" fill="#2fb59c"/></svg>',
+ compare:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="9" width="8" height="16" rx="2"/><rect x="19" y="5" width="8" height="20" rx="2"/><path d="M4 28h24"/></svg>',
+ relate:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 27V5M5 27h22"/><circle cx="10" cy="21" r="1.8" fill="currentColor"/><circle cx="15" cy="17" r="1.8" fill="currentColor"/><circle cx="19" cy="14" r="1.8" fill="currentColor"/><circle cx="24" cy="9" r="1.8" fill="currentColor"/><path d="M8 24L26 8" stroke-dasharray="2 3"/></svg>',
+ assoc:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="22" height="22" rx="3"/><path d="M5 16h22M16 5v22"/></svg>',
+ describe:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 27h24"/><path d="M7 27v-6M11 27v-11M15 27V8M19 27V12M23 27v-8"/></svg>',
+ predict:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 25l7-7 5 4 10-12"/><path d="M21 10h6v6"/></svg>'};
+
+function shell(inner){const v=S.view;const nav=[['lab','Lab'],['teach','For teachers'],['compare','How it compares','hide-s'],['faq','FAQ','hide-s']];
+ return'<header class="top"><div class="wrap"><button class="logo" data-go="home" aria-label="Statsmith home">'+ICON.logo+'Statsmith</button><nav class="links" aria-label="Main">'+nav.map(n=>'<button class="'+(n[2]||'')+'" data-go="'+n[0]+'"'+(v===n[0]?' aria-current="page"':'')+'>'+n[1]+'</button>').join('')+'<button class="btn sm acc" data-go="lab" style="margin-left:8px">Open the lab</button></nav></div></header>'+inner+
+ '<footer><div class="wrap row" style="justify-content:space-between"><span>Statsmith runs entirely in your browser. Data you load stays on your device.</span><span>Every test checked against SciPy and statsmodels.</span></div></footer>'}
+function go(v,scroll){if(v==='compare'||v==='faq'){S.view='home';render();setTimeout(()=>{const el=document.getElementById(v);if(el)el.scrollIntoView()},30);return}S.view=v;render();if(scroll!==false)window.scrollTo(0,0)}
+function render(){const app=$('#app');const v=S.view;app.innerHTML=shell(v==='home'?homeHTML():v==='lab'?labHTML():v==='teach'?teachHTML():v==='dash'?dashHTML():'');
+ if(v==='home')homeAfter();if(v==='lab')labAfter();if(v==='teach')teachAfter();if(v==='dash')dashAfter()}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go)}});
+
+/* ================= Home ================= */
+function homeHTML(){return`
+<section class="hero"><div class="wrap grid">
+ <div><div class="eyebrow">Free statistics lab for classes</div>
+  <h1>Statistics that runs <em>anywhere</em> and checks itself.</h1>
+  <p class="lede">Load data, say what you want to know, and get the right test with its assumption checks, an APA write-up and a clear chart. Teachers turn any dataset into an assignment where every student gets their own numbers and every answer is checked on the spot.</p>
+  <div class="cta"><button class="btn acc" data-go="lab">Open the lab</button><button class="btn line" data-go="teach">Make a class assignment</button></div>
+  <div class="chips"><span>Runs on school Chromebooks</span><span>Nothing to install</span><span>No account needed</span><span>Data stays on your device</span></div></div>
+ <div class="demo" aria-label="Live example"><div class="bar"><i></i><i></i><i></i></div><div class="eyebrow" style="margin-bottom:8px">Live example: does a phone on the desk lower exam scores?</div><div id="demo"></div></div>
+</div></section>
+<section class="band"><div class="wrap"><div class="eyebrow">Why now</div><h2>The class tools have not kept up with the classroom.</h2>
+ <div class="kpis">
+  <div class="kpi"><b>267,690</b><p>students took the AP Statistics exam in 2025, plus millions more in college statistics, psychology and health courses.</p><div class="src">College Board, 2025 score distributions</div></div>
+  <div class="kpi"><b>About half</b><p>of the computers in US classrooms are Chromebooks, which cannot install desktop statistics programs like SPSS, JASP or jamovi.</p><div class="src">Futuresource classroom device estimates</div></div>
+  <div class="kpi"><b>0 installs</b><p>Statsmith is one web page. It opens on any laptop, tablet or Chromebook, and the analysis runs on that device.</p><div class="src">Statsmith</div></div>
+ </div></div></section>
+<section class="band alt"><div class="wrap"><div class="eyebrow">How it works</div><h2>From a question to a write-up in four steps.</h2>
+ <div class="steps"><div><h3>Load data</h3><p>Paste from a spreadsheet, open a CSV, or start from one of four class-ready datasets.</p></div><div><h3>Say what you want to know</h3><p>Compare groups, relate two measures, check a link between categories, or predict an outcome.</p></div><div><h3>Get the right test</h3><p>Statsmith checks normality, spread and cell counts, picks the test, and tells you why in plain words.</p></div><div><h3>Copy the write-up</h3><p>An APA sentence with italics, APA tables and charts, ready for Word or Google Docs.</p></div></div>
+ <div class="feat">
+  <div><h3>It explains itself</h3><p>Every result comes with what it means in everyday words, how big the effect is, and what the confidence interval says.</p></div>
+  <div><h3>Assumption checks with a fix</h3><p>When a check fails, Statsmith says which test to use instead and switches with one click.</p></div>
+  <div><h3>Results that match R</h3><p>Its 72 reference results, from t-tests to logistic regression, match SciPy and statsmodels.</p></div>
+  <div><h3>Assignments that grade themselves</h3><p>Teachers pick the questions. Students get instant feedback that names the mistake, not just "wrong".</p></div>
+  <div><h3>Everyone gets their own numbers</h3><p>Each student works on a resampled copy of the class data, so one answer cannot be passed around.</p></div>
+  <div><h3>See where the class is stuck</h3><p>The class view shows which question tripped people up and the most common mistake on it.</p></div>
+ </div></div></section>
+<section class="band"><div class="wrap"><div class="eyebrow">For teachers</div><h2>Turn any dataset into an <em>auto-checked</em> assignment.</h2>
+ <p class="lede" style="margin-top:14px">Run an analysis in the lab and press "Add to assignment". Choose what students must report: the right test, the statistic, the p-value, the effect size, the decision, or a full APA sentence. Share one code. Students enter their name and work in the same lab, with their own copy of the data. When they finish, they send you a completion code, and the class view turns those codes into a gradebook.</p>
+ <div class="cta"><button class="btn acc" data-go="teach">Make an assignment</button><button class="btn line" id="tryStudent">Try it as a student</button></div></div></section>
+<section class="band alt" id="compare"><div class="wrap"><div class="eyebrow">How it compares</div><h2>Built for the class, not just the analysis.</h2>
+ <div class="cmpwrap"><table class="cmp"><thead><tr><th></th><th class="us">Statsmith</th><th>JASP / jamovi desktop</th><th>jamovi Cloud (free)</th><th>SPSS</th><th>StatCrunch</th><th>A general chatbot</th></tr></thead><tbody>
+ <tr><td>Runs on a Chromebook</td><td class="us y">Yes</td><td class="n">No</td><td class="y">Yes</td><td class="n">No</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+ <tr><td>Cost for a student</td><td class="us y">Free</td><td class="y">Free</td><td class="m">Free with session limits</td><td class="n">Paid licence</td><td class="m">Pearson access code</td><td class="m">Free tier, often blocked at school</td></tr>
+ <tr><td>Picks the test and says why</td><td class="us y">Yes</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="m">Sometimes</td></tr>
+ <tr><td>Assumption checks with a one-click fix</td><td class="us y">Yes</td><td class="m">Checks, no fix</td><td class="m">Checks, no fix</td><td class="m">Checks, no fix</td><td class="m">Partly</td><td class="m">Varies</td></tr>
+ <tr><td>APA sentence and tables</td><td class="us y">Yes</td><td class="m">Tables</td><td class="m">Tables</td><td class="n">No</td><td class="n">No</td><td class="m">Not checked</td></tr>
+ <tr><td>Auto-checked class assignments</td><td class="us y">Yes</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="m">Through the course platform</td><td class="n">No</td></tr>
+ <tr><td>Each student gets different numbers</td><td class="us y">Yes</td><td class="n">No</td><td class="n">No</td><td class="n">No</td><td class="m">Some textbook problems</td><td class="n">No</td></tr>
+ <tr><td>Data stays on the device</td><td class="us y">Yes</td><td class="y">Yes</td><td class="n">No</td><td class="y">Yes</td><td class="n">No</td><td class="n">No</td></tr>
+ <tr><td>Same answer every time</td><td class="us y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="n">No</td></tr>
+ </tbody></table></div>
+ <p class="note" style="margin-top:12px">Based on each product's public pages in December 2026. A chatbot can run tests on a file you upload, but it does not give each student their own data or check the class's answers, and many schools block it.</p></div></section>
+<section class="band" id="faq"><div class="wrap" style="max-width:900px"><div class="eyebrow">Questions</div><h2>FAQ</h2>
+ <details class="faq"><summary>Is it really free?</summary><p>Yes. The lab and class assignments are free. Statsmith runs on your device, so it costs almost nothing to serve.</p></details>
+ <details class="faq"><summary>Where does my data go?</summary><p>Nowhere. Every calculation runs in your browser. Data only leaves your device when you copy a code or save a file yourself.</p></details>
+ <details class="faq"><summary>Which tests does it run?</summary><p>Descriptives, Shapiro-Wilk, one-sample, Welch and Student t-tests, paired t-test, one-way and Welch ANOVA with Tukey, Levene, Mann-Whitney, Wilcoxon signed-rank, Kruskal-Wallis, Pearson and Spearman correlation, chi-square (independence and goodness of fit), Fisher's exact test, linear regression and logistic regression.</p></details>
+ <details class="faq"><summary>How accurate is it?</summary><p>Each test was checked against SciPy and statsmodels on the same data: 72 reference results, including exact p-values, Tukey p-values and regression standard errors, all match. Like R, it uses exact Mann-Whitney and Wilcoxon p-values for small samples without ties.</p></details>
+ <details class="faq"><summary>Can students just ask a chatbot?</summary><p>They can ask a chatbot to explain, which is fine. But each student's data is a different resample, and answers are checked against their own copy. An answer worked out on the class data is flagged in the teacher's view, and the full APA sentence check needs their own numbers.</p></details>
+ <details class="faq"><summary>Do students need an account?</summary><p>No. Students open the assignment, type their name and work. When they finish, they copy a completion code and send it to you, for example through your class page. You paste the codes into the class view.</p></details>
+ <details class="faq"><summary>Can I use my own data?</summary><p>Yes. Paste from Excel or Google Sheets, or open a CSV. Columns are typed as numbers or categories automatically, and you can switch any of them.</p></details>
+</div></section>`}
+function homeAfter(){const D=fromSample('sleep');const R=run(D,{kind:'ind',y:'exam_score',g:'phone_on_desk'});const el=$('#demo');if(!el)return;
+ el.innerHTML='<div class="apa">'+apaHTML(R.apa)+'</div><div class="chart">'+R.charts[0].svg+'</div><p class="note">'+esc(plainText(R.plain[0]))+'</p>';
+ const t=$('#tryStudent');if(t)t.onclick=()=>startDemoAssignment()}
+
+/* ================= Lab ================= */
+const GOALS=[['compare','Compare groups','Is a number different between groups, or before and after?'],['relate','Relate two numbers','Do two measures move together?'],['assoc','Link two categories','Is one category linked to another?'],['predict','Predict an outcome','How much does each factor matter, together?'],['describe','Describe one variable','Typical value, spread and shape.']];
+function labHTML(){const st=S.stu;return`<div class="wrap"><div class="lab${st?' has-q':''}">
+ <section class="pane" aria-label="Data"><div class="hd"><h3>Data</h3>${st?'<span class="pill acc">Your own copy for this assignment</span>':`<select id="sample" aria-label="Choose a dataset" style="width:auto"><option value="">Choose a dataset…</option>${Object.entries(SAMPLES).map(([k,s])=>'<option value="'+k+'">'+esc(s.name)+'</option>').join('')}</select><button class="btn sm line" id="pasteBtn">Paste or open file</button>`}</div>
+  <div class="bd"><div class="row" style="justify-content:space-between;margin-bottom:10px"><div><b id="dname"></b> <span class="note" id="dmeta"></span></div><button class="btn xs ghost" id="addRow">Add row</button></div><div class="grid-wrap" id="grid"></div>
+  <p class="note" style="margin-top:8px">Click a cell to edit it. Click <span class="ty num" style="display:inline;padding:1px 5px;border-radius:5px;font:500 10.5px Geist Mono">NUM</span> or <span class="ty cat" style="display:inline;padding:1px 5px;border-radius:5px;font:500 10.5px Geist Mono">CAT</span> to switch a column between numbers and categories.</p></div></section>
+ <section class="pane" aria-label="Analysis"><div class="hd"><h3>Analyze</h3><label class="note" for="alpha">α</label><select id="alpha" style="width:auto">${[.05,.01,.1].map(a=>'<option'+(a===S.alpha?' selected':'')+'>'+a+'</option>').join('')}</select>${st?'':'<button class="btn sm line" id="openCode">Open a code</button>'}</div>
+  <div class="bd"><div class="goals" role="group" aria-label="What do you want to know?">${GOALS.map(g=>'<button class="goal" data-goal="'+g[0]+'" aria-pressed="'+(S.goal===g[0])+'">'+ICON[g[0]]+'<div><b>'+g[1]+'</b><span>'+g[2]+'</span></div></button>').join('')}</div>
+  <div id="vars"></div><div id="result"></div></div></section>
+ ${st?'<aside class="pane qpane sticky" aria-label="Assignment"><div class="hd"><h3>Assignment</h3></div><div class="bd" id="qpane"></div></aside>':''}
+</div>${S.report.length&&!st?reportBar():''}</div>`}
+function reportBar(){return'<div class="pane" style="margin:-60px 0 80px"><div class="hd"><h3>Your report</h3><span class="note">'+plural(S.report.length,'analysis')+'</span><button class="btn sm line" id="repMd">Save as Markdown</button><button class="btn sm acc" id="repHtml">Save as a Word-ready page</button></div></div>'}
+function labAfter(){drawGrid();drawVars();if(S.R||S.rec)drawResult();
+ const sm=$('#sample');if(sm)sm.onchange=()=>{if(!sm.value)return;S.D=fromSample(sm.value);resetAnalysis();drawGrid();drawVars();$('#result').innerHTML=''};
+ const pb=$('#pasteBtn');if(pb)pb.onclick=pasteModal;const oc=$('#openCode');if(oc)oc.onclick=codeModal;
+ $('#addRow').onclick=()=>{S.D.rows.push(S.D.cols.map(()=>''));S.D.edited=true;drawGrid();const g=$('#grid');g.scrollTop=g.scrollHeight};
+ $('#alpha').onchange=e=>{S.alpha=+e.target.value;autoRun()};
+ $$('[data-goal]').forEach(b=>b.onclick=()=>{S.goal=b.dataset.goal;S.o={};S.R=null;S.rec=null;$$('[data-goal]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawVars();$('#result').innerHTML='';autoRun()});
+ const rm=$('#repMd');if(rm)rm.onclick=()=>exportReport('md');const rh=$('#repHtml');if(rh)rh.onclick=()=>exportReport('html');
+ if(S.stu)drawQuestions()}
+function resetAnalysis(){S.o={};S.R=null;S.rec=null}
+function drawGrid(){const D=S.D,max=300;const n=D.rows.length;$('#dname').textContent=D.name;$('#dmeta').textContent=plural(n,'row')+' · '+plural(D.cols.length,'column');
+ let h='<table class="dg"><thead><tr><th class="rn">#</th>'+D.cols.map((c,j)=>'<th><span contenteditable="true" spellcheck="false" data-cname="'+j+'">'+esc(c.name)+'</span><button class="ty '+c.type+'" data-ty="'+j+'" title="Switch type">'+(c.type==='num'?'NUM':'CAT')+'</button></th>').join('')+'</tr></thead><tbody>';
+ for(let i=0;i<Math.min(n,max);i++)h+='<tr><td class="rn">'+(i+1)+'</td>'+D.rows[i].map((v,j)=>'<td'+(D.cols[j].type==='num'&&v!==''&&!isNum(v)?' class="bad" title="Not a number, so it is left out"':'')+'><div contenteditable="true" spellcheck="false" data-r="'+i+'" data-c="'+j+'">'+esc(v)+'</div></td>').join('')+'</tr>';
+ h+='</tbody></table>';if(n>max)h+='<p class="note" style="padding:8px">Showing the first '+max+' of '+n+' rows. All rows are used in the analysis.</p>';$('#grid').innerHTML=h;
+ $$('#grid [data-r]').forEach(el=>{el.onblur=()=>{const i=+el.dataset.r,j=+el.dataset.c,v=el.textContent.trim();if(D.rows[i][j]!==v){D.rows[i][j]=v;D.edited=true;el.parentNode.className=D.cols[j].type==='num'&&v!==''&&!isNum(v)?'bad':'';autoRun()}};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const nx=$('#grid [data-r="'+(+el.dataset.r+1)+'"][data-c="'+el.dataset.c+'"]');(nx||el).focus()}}});
+ $$('#grid [data-cname]').forEach(el=>{el.onblur=()=>{const j=+el.dataset.cname;let v=el.textContent.trim().replace(/\s+/g,'_')||D.cols[j].name;if(D.cols.some((c,k)=>k!==j&&c.name===v))v+='_2';if(v!==D.cols[j].name){const old=D.cols[j].name;D.cols[j].name=v;D.edited=true;for(const k in S.o){if(S.o[k]===old)S.o[k]=v;if(Array.isArray(S.o[k]))S.o[k]=S.o[k].map(x=>x===old?v:x)}drawVars();autoRun()}el.textContent=v};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el.blur()}}});
+ $$('#grid [data-ty]').forEach(b=>b.onclick=()=>{const c=D.cols[+b.dataset.ty];c.type=c.type==='num'?'cat':'num';D.edited=true;drawGrid();drawVars();autoRun()})}
+function sel(id,label,opts,val,ph){return'<label class="f" for="'+id+'">'+label+'</label><select id="'+id+'"><option value="">'+(ph||'Choose…')+'</option>'+opts.map(o=>'<option'+(o===val?' selected':'')+' value="'+esc(o)+'">'+esc(o)+'</option>').join('')+'</select>'}
+function drawVars(){const el=$('#vars');if(!el)return;const D=S.D,o=S.o;const nums=D.cols.filter(c=>c.type==='num').map(c=>c.name),cats=D.cols.filter(c=>c.type==='cat').map(c=>c.name),all=D.cols.map(c=>c.name);let h='';
+ if(!S.goal){el.innerHTML='<p class="note" style="margin-top:14px">Pick what you want to know. Statsmith will suggest the test.</p>';return}
+ if(S.goal==='compare'){h+='<div class="tabs" style="margin-top:16px;display:inline-flex" role="group"><button data-pair="0" aria-pressed="'+!o.paired+'">Different groups</button><button data-pair="1" aria-pressed="'+!!o.paired+'">Same people, two measures</button></div>';
+  h+=o.paired?'<div class="row">'+'<div>'+sel('va','First measure',nums,o.a)+'</div><div>'+sel('vb','Second measure',nums,o.b)+'</div></div>':'<div class="row"><div>'+sel('vy','Number to compare',nums,o.y)+'</div><div>'+sel('vg','Groups',cats,o.g)+'</div></div>'}
+ if(S.goal==='relate')h+='<div class="row"><div>'+sel('vx','First number (x)',nums,o.x)+'</div><div>'+sel('vy','Second number (y)',nums,o.y)+'</div></div>';
+ if(S.goal==='assoc')h+='<div class="row"><div>'+sel('va','First category',cats,o.a)+'</div><div>'+sel('vb','Second category',cats,o.b)+'</div></div>';
+ if(S.goal==='describe')h+='<div class="row"><div>'+sel('vy','Variable',all,o.y)+'</div><div><label class="f" for="vmu">Compare the mean to (optional)</label><input id="vmu" type="number" step="any" value="'+esc(o.mu||'')+'" placeholder="e.g. 70"></div></div>';
+ if(S.goal==='predict'){h+=sel('vy','Outcome',all,o.y)+'<label class="f">Predictors</label><div class="row" style="gap:6px">'+all.filter(c=>c!==o.y).map(c=>'<label class="sw" style="flex:none;min-width:0;border:1px solid var(--line);border-radius:8px;padding:5px 9px"><input type="checkbox" data-x="'+esc(c)+'"'+((o.xs||[]).includes(c)?' checked':'')+'> '+esc(c)+'</label>').join('')+'</div>'}
+ el.innerHTML=h;
+ $$('[data-pair]',el).forEach(b=>b.onclick=()=>{o.paired=b.dataset.pair==='1';drawVars();autoRun()});
+ [['va','a'],['vb','b'],['vy','y'],['vg','g'],['vx','x']].forEach(([id,k])=>{const s=$('#'+id,el);if(s)s.onchange=()=>{o[k]=s.value;if(S.goal==='predict'&&o.xs)o.xs=o.xs.filter(x=>x!==o.y);if(S.goal==='predict')drawVars();autoRun()}});
+ const mu=$('#vmu',el);if(mu)mu.oninput=()=>{o.mu=mu.value;clearTimeout(mu.t);mu.t=setTimeout(autoRun,350)};
+ $$('[data-x]',el).forEach(c=>c.onchange=()=>{o.xs=$$('[data-x]',el).filter(x=>x.checked).map(x=>x.dataset.x);autoRun()})}
+function ready(){const o=S.o;switch(S.goal){case'compare':return o.paired?o.a&&o.b&&o.a!==o.b:o.y&&o.g;case'relate':return o.x&&o.y&&o.x!==o.y;case'assoc':return o.a&&o.b&&o.a!==o.b;case'describe':return!!o.y;case'predict':return o.y&&o.xs&&o.xs.length}return false}
+function autoRun(){const el=$('#result');if(!el)return;if(!S.goal||!ready()){S.R=null;el.innerHTML='';return}
+ let rec;try{rec=recommend(S.D,S.goal,S.o)}catch(e){rec={error:'Something in the data stopped this test: '+e.message}}
+ if(rec.error){S.rec=null;S.R=null;el.innerHTML='<div class="res"><div class="ck warn"><i>!</i><span>'+esc(rec.error)+'</span></div></div>';return}
+ S.rec=rec;S.chosen=S.chosen&&S.chosenFor===JSON.stringify(S.o)+S.goal?S.chosen:null;const spec=S.chosen||rec;runShow(spec)}
+function runShow(spec){let R;try{R=run(S.D,spec,S.alpha)}catch(e){R={error:'This test could not run on this data: '+e.message}}S.R=R;drawResult()}
+function drawResult(){const el=$('#result');if(!el)return;const R=S.R,rec=S.rec;if(!R)return;if(R.error){el.innerHTML='<div class="res"><div class="ck warn"><i>!</i><span>'+esc(R.error)+'</span></div></div>';return}
+ const isRec=rec&&R.kind===rec.kind;const altSpec=isRec?rec.alt:{...rec,kind:rec.kind};const altK=isRec?rec.alt&&rec.alt.kind:rec.kind;
+ const extra=R.kind==='ind'?{...R.spec,kind:'indS'}:R.kind==='indS'?{...R.spec,kind:'ind'}:null;
+ let h='<div class="res"><div class="row" style="justify-content:space-between"><div style="flex:none"><span class="pill acc">'+esc(R.title)+'</span>'+(isRec?' <span class="pill ok">Suggested</span>':' <span class="pill warn">Your choice</span>')+'</div><div style="flex:none" class="row">'+(altK?'<button class="btn xs line" id="alt">'+(isRec?'Use '+esc(KIND[altK])+' instead':'Back to '+esc(KIND[altK]))+'</button>':'')+(extra?'<button class="btn xs ghost" id="alt2">'+(R.kind==='ind'?"Student's version":"Welch's version")+'</button>':'')+'</div></div>';
+ if(rec&&rec.why)h+='<h4>Why this test</h4><div class="why">'+rec.why.map(w=>rich(w)).join(' ')+(isRec?'':' You switched to '+esc(R.title)+'.')+'</div>';
+ h+='<h4>Write-up (APA 7)</h4><div class="apa" id="apa">'+apaHTML(R.apa)+'</div><div class="copyrow"><button class="btn xs line" id="cpApa">Copy write-up</button><button class="btn xs line" id="cpTab">Copy tables</button>'+(S.stu?'':'<button class="btn xs line" id="addRep">Add to report</button><button class="btn xs line" id="share">Share this analysis</button><button class="btn xs acc" id="addQ">Add to assignment</button>')+'</div>';
+ h+='<h4>In plain words</h4><div class="plain">'+R.plain.map(p=>'<p>'+rich(p)+'</p>').join('')+'</div>';
+ R.charts.filter(Boolean).forEach(c=>{h+='<h4>'+esc(c.title||'Chart')+'</h4>'+(c.legend?'<div class="legend">'+c.legend.map(l=>'<span><i style="background:'+l[0]+'"></i>'+esc(l[1])+'</span>').join('')+'</div>':'')+'<div class="chart">'+c.svg+'</div>'+(c.note?'<p class="note">'+esc(c.note)+'</p>':'')});
+ h+='<h4>Tables</h4>'+R.tables.map(tableHTML).join('');
+ if(R.checks.length)h+='<h4>Assumption checks</h4><div class="checks">'+R.checks.map(c=>'<div class="ck '+c.s+'"><i>'+(c.s==='ok'?'✓':'!')+'</i><span>'+rich(c.t)+'</span></div>').join('')+'</div>';
+ el.innerHTML=h+'</div>';
+ const a=$('#alt');if(a)a.onclick=()=>{S.chosen=isRec?{...rec.alt}:null;S.chosenFor=JSON.stringify(S.o)+S.goal;runShow(S.chosen||rec)};
+ const a2=$('#alt2');if(a2)a2.onclick=()=>{S.chosen=extra;S.chosenFor=JSON.stringify(S.o)+S.goal;runShow(extra)};
+ $('#cpApa').onclick=()=>copyRich(R.apa);$('#cpTab').onclick=()=>copy(R.tables.map(t=>t.cap+'\n'+[t.head].concat(t.rows).map(r=>r.map(c=>plainText(String(c)).replace(/⟨\/?n⟩/g,'')).join('\t')).join('\n')).join('\n\n'),'Tables copied. Paste into a spreadsheet or Word.');
+ const ar=$('#addRep');if(ar)ar.onclick=()=>{S.report.push({R,data:S.D.name});toast('Added to your report ('+S.report.length+')');const bar=$('.lab').parentNode;if(!$('#repHtml')){bar.insertAdjacentHTML('beforeend',reportBar());$('#repMd').onclick=()=>exportReport('md');$('#repHtml').onclick=()=>exportReport('html')}else $('#repHtml').closest('.hd').querySelector('.note').textContent=plural(S.report.length,'analysis')};
+ const sh=$('#share');if(sh)sh.onclick=async()=>{const code=await packCode({d:dataForCode(S.D),s:R.spec,g:S.goal,o:S.o},'SA');modal('<h3>Share this analysis</h3><p class="note" style="margin:6px 0 12px">Anyone can paste this code into "Open a code" in the lab to see the same data and result. Nothing is uploaded: the data is inside the code.</p><div class="code">'+esc(code)+'</div><div class="copyrow"><button class="btn sm acc" data-cp>Copy code</button></div>',m=>{$('[data-cp]',m).onclick=()=>copy(code,'Code copied')})};
+ const aq=$('#addQ');if(aq)aq.onclick=()=>addQuestionModal(R)}
+function tableHTML(t){return'<div class="tblwrap"><table class="st"><caption>'+rich(t.cap)+'</caption><thead><tr>'+t.head.map(x=>'<th>'+rich(String(x))+'</th>').join('')+'</tr></thead><tbody>'+t.rows.map(r=>'<tr>'+r.map(c=>'<td>'+rich(String(c))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+function modal(html,after){const m=document.createElement('div');m.className='modal';m.innerHTML='<div class="box" role="dialog" aria-modal="true">'+html+'<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn sm ghost" data-close>Close</button></div></div>';document.body.appendChild(m);
+ const close=()=>{m.remove();document.removeEventListener('keydown',k)};const k=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',k);m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))close()});if(after)after(m,close);const f=$('textarea,input,select',m);if(f)f.focus();return close}
+function pasteModal(){modal('<h3>Paste or open data</h3><p class="note" style="margin:6px 0 10px">Copy cells from Excel or Google Sheets and paste them here, with column names in the first row. CSV and tab-separated text work too.</p><textarea id="pt" placeholder="score\tgroup\n72\tA\n81\tB"></textarea><div class="row" style="margin-top:10px"><label class="btn sm line" style="flex:none">Open a CSV file<input type="file" id="pf" accept=".csv,.tsv,.txt,text/csv" class="sr"></label><span class="note" style="flex:1">Your file is read on this device and never uploaded.</span><button class="btn sm acc" id="pgo" style="flex:none">Load data</button></div><p class="note" id="perr" style="color:var(--bad)"></p>',(m,close)=>{
+ const load=(txt,name)=>{const p=parseText(txt);if(!p||!p.cols.length||!p.rows.length){$('#perr',m).textContent='No rows found. Check that the first row has column names.';return}S.D=mkData(name||'Pasted data',p.cols,p.rows);S.D.edited=true;resetAnalysis();close();drawGrid();drawVars();$('#result').innerHTML='';toast('Loaded '+plural(p.rows.length,'row'))};
+ $('#pgo',m).onclick=()=>load($('#pt',m).value);$('#pf',m).onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>15e6){$('#perr',m).textContent='That file is over 15 MB.';return}const r=new FileReader();r.onload=()=>load(String(r.result),f.name.replace(/\.[^.]+$/,''));r.readAsText(f)}})}
+function codeModal(){modal('<h3>Open a code</h3><p class="note" style="margin:6px 0 10px">Paste a shared analysis code or a class assignment code.</p><textarea id="cc" style="min-height:90px"></textarea><p class="note" id="cerr" style="color:var(--bad)"></p><div class="row" style="justify-content:flex-end"><button class="btn sm acc" id="cgo" style="flex:none">Open</button></div>',(m,close)=>{$('#cgo',m).onclick=async()=>{try{await openCode($('#cc',m).value);close()}catch(e){$('#cerr',m).textContent=e.message}}})}
+async function openCode(code){const{kind,obj}=await unpackCode(code);
+ if(kind==='SA'){S.D=dataFromCode(obj.d);S.goal=obj.g;S.o=obj.o||{};S.chosen=null;S.view='lab';render();autoRun();if(S.R&&S.R.kind!==obj.s.kind){S.chosen=obj.s;S.chosenFor=JSON.stringify(S.o)+S.goal;runShow(obj.s)}toast('Opened the shared analysis');return}
+ if(kind==='SAS'){startAssignment(obj);return}
+ if(kind==='SC')throw new Error('That is a student completion code. Paste it in the class view on the teacher page.');
+ throw new Error('Unknown code.')}
+function exportReport(fmt){const items=S.report;if(!items.length)return;const date=new Date().toISOString().slice(0,10);
+ if(fmt==='md'){let md='# Statistics report\n\n_Made with Statsmith on '+date+'_\n';items.forEach((it,i)=>{const R=it.R;md+='\n## '+(i+1)+'. '+R.title+'\n\n'+plainText(R.apa)+'\n\n'+R.plain.map(plainText).join(' ')+'\n';R.tables.forEach(t=>{md+='\n**'+plainText(t.cap)+'**\n\n| '+t.head.map(x=>plainText(String(x))).join(' | ')+' |\n|'+t.head.map(()=>'---').join('|')+'|\n'+t.rows.map(r=>'| '+r.map(c=>plainText(String(c)).replace(/\|/g,'/')).join(' | ')+' |').join('\n')+'\n'})});save('statsmith-report-'+date+'.md',md,'text/markdown');return}
+ let body='';items.forEach((it,i)=>{const R=it.R;body+='<h2>'+(i+1)+'. '+esc(R.title)+'</h2><p class="apa">'+apaHTML(R.apa)+'</p><p>'+R.plain.map(rich).join(' ')+'</p>'+R.charts.filter(Boolean).map(c=>'<figure>'+c.svg+'<figcaption>'+esc(c.title||'')+'</figcaption></figure>').join('')+R.tables.map(tableHTML).join('')});
+ const doc='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Statistics report</title><style>body{font:12pt/1.5 "Times New Roman",serif;max-width:720px;margin:40px auto;color:#111}h1{font-size:20pt}h2{font-size:14pt;margin-top:28px}.apa{background:#f3f7f6;padding:10px 12px}table.st{border-collapse:collapse;width:100%;margin:10px 0}.st caption{text-align:left;font-style:italic}.st th{border-top:1.5px solid #000;border-bottom:1px solid #000;padding:4px 6px;text-align:right;font-weight:normal}.st td{padding:3px 6px;text-align:right}.st th:first-child,.st td:first-child{text-align:left}.st tbody tr:last-child td{border-bottom:1.5px solid #000}.note{color:#666}figure{margin:12px 0}svg{width:100%;height:auto}figcaption{font-style:italic;font-size:10pt}</style></head><body><h1>Statistics report</h1><p class="note">Made with Statsmith on '+date+'. Open this file in Word or Google Docs to edit it.</p>'+body+'</body></html>';
+ save('statsmith-report-'+date+'.html',doc,'text/html')}
+
+/* ================= Class mode ================= */
+const STATKEY={one:['t','t'],ind:['t','t'],indS:['t','t'],paired:['t','t'],anova:['F','F'],kw:['H','H'],mw:['U','U'],wil:['V','V'],pearson:['r','r'],spearman:['rho','ρ'],chisq:['x2','χ²'],freq:['x2','χ²'],fisher:['or','the odds ratio'],ols:['r2','R²'],logit:['lr','the likelihood-ratio χ²'],describe:['mean','the mean']};
+const EFFKEY={one:['d',"Cohen's d"],ind:['d',"Cohen's d"],indS:['d',"Cohen's d"],paired:['d','dz'],anova:['eta2','η²'],kw:['eps2','ε²'],mw:['r','the rank-biserial r'],wil:['r','the rank-biserial r'],chisq:['V',"Cramér's V"]};
+const FAM={ind:['ind','mw','paired','anova'],indS:['ind','mw','paired','anova'],mw:['mw','ind','wil','kw'],anova:['anova','kw','ind','chisq'],kw:['kw','anova','mw','chisq'],paired:['paired','wil','ind','mw'],wil:['wil','paired','mw','ind'],pearson:['pearson','spearman','chisq','ind'],spearman:['spearman','pearson','chisq','mw'],chisq:['chisq','fisher','ind','pearson'],fisher:['fisher','chisq','ind','mw'],ols:['ols','logit','pearson','anova'],logit:['logit','ols','chisq','ind'],one:['one','ind','paired','chisq'],freq:['freq','chisq','one','ind'],describe:['describe','one','ind','freq']};
+const PARTS={test:'Which test fits?',stat:'The test statistic',p:'The p-value',effect:'The effect size',decision:'The decision',apa:'The APA write-up'};
+function partsFor(kind){const p=[];if(!['describe','freq'].includes(kind))p.push('test');if(STATKEY[kind])p.push('stat');if(kind!=='describe')p.push('p');if(EFFKEY[kind])p.push('effect');if(kind!=='describe')p.push('decision');p.push('apa');return p}
+const pOf=R=>R.kind==='anova'&&/^A Welch/.test(R.apa)?R.stats.welchP:R.stats.p;
+function promptFor(spec){switch(spec.kind){case'ind':case'indS':case'mw':case'anova':case'kw':return'Compare '+spec.y+' across the '+spec.g+' groups.';case'paired':case'wil':return'Compare '+spec.a+' with '+spec.b+' for the same people.';case'pearson':case'spearman':return'Is '+spec.x+' related to '+spec.y+'?';case'chisq':case'fisher':return'Is '+spec.a+' linked to '+spec.b+'?';case'ols':case'logit':return'Predict '+spec.y+' from '+spec.xs.join(', ')+'.';case'one':return'Is the mean of '+spec.y+' different from '+spec.mu+'?';default:return'Describe '+spec.y+'.'}}
+function partLabel(q,part){const k=q.spec.kind;if(part==='stat')return'What is '+STATKEY[k][1]+'? (2 decimals)';if(part==='effect')return'What is '+EFFKEY[k][1]+'? (2 decimals)';if(part==='p')return'What is the p-value? (3 decimals, or type <.001)';if(part==='decision')return'At α = '+(q.alpha||.05)+', what do you decide?';if(part==='apa')return'Write the result as one APA sentence.';return'Which test fits this question?'}
+function keyFor(q,R,part){const k=q.spec.kind;if(part==='stat')return R.stats[STATKEY[k][0]];if(part==='effect')return R.stats[EFFKEY[k][0]];if(part==='p')return pOf(R);if(part==='decision')return pOf(R)<(q.alpha||.05)?'reject':'keep';return null}
+const close2=(a,b)=>Math.abs(a-b)<=Math.max(.011,Math.abs(b)*.006);
+function parseAns(s){s=String(s).trim().replace(/^[a-zA-Zα-ωΑ-Ω²χρ ]+=\s*/,'').replace(',','.');if(/^<\s*\.?0*\.?001$/.test(s.replace(/\s/g,''))||/^<\s*0?\.001$/.test(s))return{lt:true,v:.0009};const v=parseFloat(s);return isFinite(v)?{v}:null}
+/* checks one item; returns {ok, msg, mis} */
+function checkItem(st,q,part,raw){const D=st.D;let R;try{R=run(D,q.spec,q.alpha||.05)}catch(e){return{ok:false,msg:'This question could not be checked on your data.'}}if(R.error)return{ok:false,msg:R.error};const k=q.spec.kind;
+ if(part==='test'){let ok=raw===k||(['ind','indS'].includes(k)&&['ind','indS'].includes(raw));let rk=null;try{const rr=recommend(D,q.goal,q.o);rk=rr.kind}catch(e){}if(!ok&&raw===rk)ok=true;if(ok)return{ok:true,msg:'Right. '+KIND[raw]+' fits.'};
+  const why={paired:'Paired tests are for the same people measured twice. Here the groups are different people.',wil:'The Wilcoxon signed-rank test is for the same people measured twice.',ind:'A t-test compares exactly two groups on a number.',anova:'ANOVA is for three or more groups.',kw:'Kruskal-Wallis is for three or more groups.',mw:'Mann-Whitney compares two independent groups on a number. Check whether this question has two groups and whether the normality checks fail.',chisq:'Chi-square links two categories, but this question is about a number.',fisher:"Fisher's test is for a 2 × 2 table of counts.",pearson:'A correlation links two numbers. Look at what kind of variables this question uses.',spearman:'A correlation links two numbers. Look at what kind of variables this question uses.',ols:'Linear regression predicts a number from several predictors.',logit:'Logistic regression predicts a yes-or-no outcome.',one:'A one-sample test compares one mean with a fixed value.'};
+  return{ok:false,msg:'Not this one. '+(why[raw]||'Think about how many groups there are, whether they are the same people, and whether the outcome is a number or a category.'),mis:'test:'+raw}}
+ if(part==='decision'){const key=keyFor(q,R,part);if(raw===key)return{ok:true,msg:key==='reject'?'Right: p is below α, so reject the null hypothesis.':'Right: p is not below α, so you do not reject the null hypothesis.'};return{ok:false,msg:'Compare the p-value with α = '+(q.alpha||.05)+'. Reject only when p is smaller.',mis:'decision'}}
+ if(part==='apa'){const txt=String(raw);if(txt.trim().length<20)return{ok:false,msg:'Write a full sentence, with the statistic and the p-value.'};const want=[];const sv=R.stats[(STATKEY[k]||[])[0]],pv=pOf(R);const nums=(txt.match(/-?\d*\.?\d+/g)||[]).map(Number);
+  const hasStat=sv==null||nums.some(n=>close2(Math.abs(n),Math.abs(sv)));const pOK=pv==null||(pv<.001?/<\s*\.?0*\.?001/.test(txt):nums.some(n=>Math.abs(n-pv)<=.0015));
+  if(!hasStat)want.push('the '+(STATKEY[k]||['',''])[1]+' value from your data');if(!pOK)want.push('the p-value from your data');
+  if(want.length)return{ok:false,msg:'Almost. Your sentence needs '+want.join(' and ')+'. Model: run the test in the lab and use the "Write-up" box as a guide.',mis:'apa'};return{ok:true,msg:'Good. Your sentence reports the right numbers. A model answer: '+plainText(R.apa)}}
+ const key=keyFor(q,R,part);const a=parseAns(raw);if(!a)return{ok:false,msg:'Type a number, like 2.31.'};
+ if(part==='p'){if(key<.001?a.lt||a.v<.001:!a.lt&&Math.abs(a.v-key)<=.0015)return{ok:true,msg:'Right: p '+fp(key)+'.'};
+  if(!a.lt&&Math.abs(a.v-key/2)<=.0015)return{ok:false,msg:'That looks like a one-tailed p-value. Report the two-tailed value.',mis:'onetail'};
+  if(!a.lt){const al=altValue(st,q,'p').find(x=>Math.abs(a.v-x.v)<=.0015);if(al)return{ok:false,msg:al.msg,mis:al.mis}}return{ok:false,msg:'Not quite. Check that you ran the test on the right variables and read the p column.',mis:'p'}}
+ if(close2(a.v,key))return{ok:true,msg:'Right: '+f2(key)+'.'};
+ if(close2(Math.abs(a.v),Math.abs(key)))return{ok:false,msg:'The size is right but the sign is not. The sign depends on which group or measure comes first: here it is '+(q.spec.g?'the first '+q.spec.g+' group in the table minus the second':q.spec.a?q.spec.a+' minus '+q.spec.b:'as shown in the lab')+'.',mis:'sign'};
+ const al=altValue(st,q,part).find(x=>close2(Math.abs(a.v),Math.abs(x.v)));if(al)return{ok:false,msg:al.msg,mis:al.mis};
+ return{ok:false,msg:'Not quite. Check the variables and round to 2 decimals.',mis:part}}
+/* the most common wrong routes, so feedback can name the mistake */
+function altValue(st,q,part){const k=q.spec.kind;const tries=[],out=[];
+ if(k==='ind'||k==='indS'){const o={...q.spec,kind:k==='ind'?'indS':'ind'};tries.push([o,k==='ind'?"That is the Student t-test result, which assumes equal spreads. This question uses Welch's t-test.":"That is Welch's result. This question uses Student's t-test with equal spreads.",k==='ind'?'student':'welch'])}
+ if(k==='anova')tries.push([null,'That is the Welch ANOVA result. Check which one the Levene test points to.','welchanova']);
+ if(st.base&&st.per)tries.push(['base','That answer matches the original class data, not your own copy. Use the dataset loaded for you in this lab.','classdata']);
+ for(const[spec,msg,mis]of tries){let R;try{R=spec==='base'?run(st.base,q.spec,q.alpha):run(st.D,spec||q.spec,q.alpha)}catch(e){continue}if(!R||R.error)continue;
+  let v;if(spec===null)v=part==='stat'?R.stats.welchF:part==='p'?R.stats.welchP:null;else v=part==='p'?pOf(R):part==='stat'?R.stats[STATKEY[(spec==='base'?q.spec:spec).kind][0]]:part==='effect'?R.stats[(EFFKEY[(spec==='base'?q.spec:spec).kind]||[])[0]]:null;
+  if(v!=null)out.push({v,msg,mis})}return out}
+/* ----- teacher: building ----- */
+function newDraft(D){return{title:'Statistics practice',data:dataForCode(D),dname:D.name,per:true,alpha:.05,qs:[],id:Math.random().toString(36).slice(2,10),key:Math.random().toString(36).slice(2,14)}}
+function saveDraft(){store.set('draft',S.draft)}
+function addQuestionModal(R){const D=S.D;const sameData=S.draft&&JSON.stringify(S.draft.data)===JSON.stringify(dataForCode(D));const parts=partsFor(R.kind);
+ modal('<h3>Add to a class assignment</h3><p class="note" style="margin:6px 0 4px">Students will run this themselves on their own copy of '+esc(D.name)+'. Pick what they must report. Answers are checked against each student\'s own numbers.</p>'+
+ (S.draft&&!sameData?'<div class="ck warn" style="margin:10px 0"><i>!</i><span>Your current assignment uses different data ('+esc(S.draft.dname)+'). Adding this question starts a new assignment with '+esc(D.name)+'.</span></div>':'')+
+ '<label class="f" for="qp">Question students will see</label><input id="qp" type="text" value="'+esc(promptFor(R.spec))+'">'+
+ '<label class="f">Students must give</label>'+parts.map(p=>'<label class="cbx"><input type="checkbox" data-part="'+p+'" '+(['test','stat','p','decision'].includes(p)?'checked':'')+'><span>'+PARTS[p]+'</span></label>').join('')+
+ '<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm acc" id="qadd" style="flex:none">Add question</button></div>',(m,close)=>{$('#qadd',m).onclick=()=>{const ps=$$('[data-part]',m).filter(c=>c.checked).map(c=>c.dataset.part);if(!ps.length){toast('Pick at least one thing to report');return}
+  if(!S.draft||!sameData)S.draft=newDraft(D);S.draft.qs.push({id:'q'+Math.random().toString(36).slice(2,7),prompt:$('#qp',m).value.trim()||promptFor(R.spec),spec:R.spec,goal:S.goal,o:JSON.parse(JSON.stringify(S.o)),parts:ps});saveDraft();close();
+  modal('<h3>Question added</h3><p style="margin:8px 0">Your assignment now has '+plural(S.draft.qs.length,'question')+'. Add more from the lab, or open the assignment to share it.</p><div class="row"><button class="btn sm line" data-close style="flex:none">Add more</button><button class="btn sm acc" data-go="teach" data-close style="flex:none">Open the assignment</button></div>')}})}
+function useTemplate(){const D=fromSample('sleep');S.D=D;S.draft=newDraft(D);S.draft.title='Sleep, phones and exam scores';
+ S.draft.qs=[{id:'q1',prompt:'Do students with a phone on their desk score differently on the exam?',spec:{kind:'ind',y:'exam_score',g:'phone_on_desk'},goal:'compare',o:{y:'exam_score',g:'phone_on_desk'},parts:['test','stat','p','effect','decision']},
+  {id:'q2',prompt:'Is the number of hours slept linked to exam score?',spec:{kind:'pearson',x:'sleep_hours',y:'exam_score'},goal:'relate',o:{x:'sleep_hours',y:'exam_score'},parts:['test','stat','p','apa']},
+  {id:'q3',prompt:'Does the pass rate differ between first, second and third years?',spec:{kind:'chisq',a:'year',b:'result'},goal:'assoc',o:{a:'year',b:'result'},parts:['test','stat','p','decision']},
+  {id:'q4',prompt:'Predict exam_score from sleep_hours, study_hours and coffee_cups. How much of the variation do they explain?',spec:{kind:'ols',y:'exam_score',xs:['sleep_hours','study_hours','coffee_cups']},goal:'predict',o:{y:'exam_score',xs:['sleep_hours','study_hours','coffee_cups']},parts:['stat','p']}];saveDraft()}
+function teachHTML(){const d=S.draft;return`<div class="wrap"><div style="padding:30px 0 0"><div class="eyebrow">For teachers</div><h2 style="margin-top:6px">Class assignment</h2><p class="lede" style="margin-top:8px">Questions come from analyses you run in the lab. Every student gets their own copy of the data, and every answer is checked against it.</p></div>
+<div class="teach"><section class="pane"><div class="hd"><h3>${d?'Questions':'Start an assignment'}</h3>${d?'<button class="btn sm line" data-go="lab">Add from the lab</button>':''}</div><div class="bd">
+${d?`<label class="f" for="ttl">Title</label><input id="ttl" type="text" value="${esc(d.title)}">
+<div class="row" style="margin-top:6px"><div><label class="f">Data</label><div>${esc(d.dname)}</div></div><div><label class="f" for="talpha">α for decisions</label><select id="talpha">${[.05,.01,.1].map(a=>'<option'+(a===d.alpha?' selected':'')+'>'+a+'</option>').join('')}</select></div></div>
+<label class="sw" style="margin:14px 0 6px"><input type="checkbox" id="tper" ${d.per?'checked':''}> Give each student their own resampled copy of the data</label>
+<div class="qlist" style="margin-top:14px">${d.qs.length?d.qs.map((q,i)=>`<div class="item"><span class="mono" style="color:var(--ink3)">${i+1}</span><div class="t"><span contenteditable="true" data-qp="${i}">${esc(q.prompt)}</span><small>${esc(KIND[q.spec.kind])} · ${q.parts.map(p=>PARTS[p]).join(', ')}</small></div><button class="btn xs ghost" data-up="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button class="btn xs ghost" data-del="${i}" aria-label="Remove">✕</button></div>`).join(''):'<div class="empty">No questions yet. Run an analysis in the lab and press "Add to assignment".</div>'}</div>
+<div class="row" style="margin-top:12px"><button class="btn sm ghost" id="tclear" style="flex:none">Start over</button></div>`
+:`<p>Two ways to begin:</p><div class="goals" style="margin-top:12px"><button class="goal" id="ttpl">${ICON.describe}<div><b>Use a ready-made assignment</b><span>Four questions on sleep, phones and exam scores: t-test, correlation, chi-square and regression.</span></div></button><button class="goal" data-go="lab">${ICON.compare}<div><b>Build from your own data</b><span>Load data in the lab, run an analysis, press "Add to assignment".</span></div></button></div>`}
+</div></section>
+<aside class="pane sticky"><div class="hd"><h3>Share and track</h3></div><div class="bd">
+${d&&d.qs.length?`<p class="note">Students open the lab, choose "Open a code", paste this, and type their name.</p><button class="btn acc" id="tmake" style="width:100%;margin-top:12px">Create the student code</button><div id="tcode"></div>
+<div class="row" style="margin-top:12px"><button class="btn sm line" id="tprev">Preview as a student</button><button class="btn sm line" id="tdash">Class results</button></div>`:'<p class="note">Add at least one question to share the assignment.</p>'}
+${S.mine.length?'<h4 style="font:500 13px Geist Mono;text-transform:uppercase;color:var(--ink3);margin:22px 0 8px">Your assignments</h4>'+S.mine.slice(-6).reverse().map(m=>'<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><span style="flex:1">'+esc(m.title)+'</span><button class="btn xs line" data-mine="'+esc(m.id)+'" style="flex:none">Results</button></div>').join(''):''}
+<p class="note" style="margin-top:16px">Have an assignment code from another device? <button class="btn xs ghost" id="topen">Open it here</button></p>
+</div></aside></div></div>`}
+function teachAfter(){const d=S.draft;const t=$('#ttpl');if(t)t.onclick=()=>{useTemplate();render()};
+ if(d){$('#ttl').oninput=e=>{d.title=e.target.value;saveDraft()};$('#talpha').onchange=e=>{d.alpha=+e.target.value;saveDraft()};$('#tper').onchange=e=>{d.per=e.target.checked;saveDraft()};
+  $$('[data-qp]').forEach(el=>el.onblur=()=>{d.qs[+el.dataset.qp].prompt=el.textContent.trim();saveDraft()});$$('[data-del]').forEach(b=>b.onclick=()=>{d.qs.splice(+b.dataset.del,1);saveDraft();render()});
+  $$('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;[d.qs[i-1],d.qs[i]]=[d.qs[i],d.qs[i-1]];saveDraft();render()});$('#tclear').onclick=()=>{if(confirm('Remove this assignment draft?')){S.draft=null;store.set('draft',null);render()}}}
+ const mk=$('#tmake');if(mk)mk.onclick=async()=>{const a=assignmentObj();const code=await packCode(a,'SAS');remember(a,code);$('#tcode').innerHTML='<div class="code" style="margin-top:12px">'+esc(code)+'</div><div class="copyrow"><button class="btn sm acc" id="tcp">Copy code</button><button class="btn sm line" id="tsv">Save as file</button></div><p class="note" style="margin-top:8px">Keep this code. You need it to see class results on another device.</p>';
+  $('#tcp').onclick=()=>copy(code,'Assignment code copied');$('#tsv').onclick=()=>save(a.title.replace(/[^\w -]/g,'').slice(0,40)+' - Statsmith assignment.txt','Open Statsmith in your browser, go to the Lab, choose "Open a code", and paste this code:\n\n'+code+'\n','text/plain')};
+ const pv=$('#tprev');if(pv)pv.onclick=()=>startAssignment(assignmentObj(),'Preview');const db=$('#tdash');if(db)db.onclick=()=>openDash(assignmentObj());
+ $$('[data-mine]').forEach(b=>b.onclick=async()=>{const m=S.mine.find(x=>x.id===b.dataset.mine);try{const{obj}=await unpackCode(m.code);openDash(obj)}catch(e){toast(e.message)}});
+ const to=$('#topen');if(to)to.onclick=()=>modal('<h3>Open an assignment</h3><textarea id="oc" style="min-height:90px" placeholder="SAS1…"></textarea><p class="note" id="oe" style="color:var(--bad)"></p><div class="row" style="justify-content:flex-end"><button class="btn sm acc" id="og" style="flex:none">See class results</button></div>',(m,close)=>{$('#og',m).onclick=async()=>{try{const{kind,obj}=await unpackCode($('#oc',m).value);if(kind!=='SAS')throw new Error('That is not an assignment code.');close();openDash(obj)}catch(e){$('#oe',m).textContent=e.message}}})}
+function assignmentObj(){const d=S.draft;return{v:1,id:d.id,key:d.key,title:d.title,data:d.data,dname:d.dname,per:d.per,alpha:d.alpha,qs:d.qs.map(q=>({...q,alpha:d.alpha}))}}
+function remember(a,code){S.mine=S.mine.filter(m=>m.id!==a.id).concat([{id:a.id,title:a.title,code}]);store.set('mine',S.mine)}
+/* ----- student ----- */
+function startDemoAssignment(){useTemplate();startAssignment(assignmentObj(),'Demo')}
+function startAssignment(a,mode){const base=dataFromCode(a.data);S.stu={a,mode:mode||null,base,per:a.per,name:'',D:base,ans:{},cur:0};S.D=base;S.goal=null;S.o={};S.R=null;S.rec=null;S.view='lab';render();window.scrollTo(0,0)}
+function itemsOf(a){const out=[];a.qs.forEach((q,i)=>q.parts.forEach(p=>out.push({id:q.id+':'+p,q,qi:i,part:p})));return out}
+function setName(nm){const st=S.stu;st.name=nm.trim();st.seed=hashStr(st.a.id+':'+st.name.toLowerCase().replace(/\s+/g,' '));st.D=st.per?resample(st.base,st.seed):st.base;st.D.name=st.base.name+(st.per?' (your copy)':'');
+ const saved=store.get('stu_'+st.a.id+'_'+st.seed,null);st.ans=saved?saved.ans:{};S.D=st.D;resetAnalysis();S.goal=null;render()}
+function persistStu(){const st=S.stu;store.set('stu_'+st.a.id+'_'+st.seed,{ans:st.ans})}
+function drawQuestions(){const el=$('#qpane');const st=S.stu;if(!el)return;
+ if(!st.name){el.innerHTML='<p style="font:400 23px Instrument Serif,serif">'+esc(st.a.title)+'</p><p class="note" style="margin:6px 0 12px">'+plural(st.a.qs.length,'question')+' on '+esc(st.base.name)+'.'+(st.per?' Your name picks your own copy of the data, so use the same name each time.':'')+'</p><label class="f" for="sn">Your name</label><input id="sn" type="text" autocomplete="name" placeholder="First and last name"><button class="btn acc" id="sgo" style="width:100%;margin-top:10px">Start</button>'+(st.mode?'<p class="note" style="margin-top:10px">'+esc(st.mode)+' mode. <button class="btn xs ghost" id="sx">Leave</button></p>':'');
+  const go2=()=>{const v=$('#sn').value.trim();if(v.length<2){toast('Type your name');return}setName(v)};$('#sgo').onclick=go2;$('#sn').onkeydown=e=>{if(e.key==='Enter')go2()};const sx=$('#sx');if(sx)sx.onclick=leaveStudent;return}
+ const items=itemsOf(st.a);const done=items.filter(it=>st.ans[it.id]&&st.ans[it.id].ok).length;let h='<div class="row" style="justify-content:space-between"><b style="flex:1">'+esc(st.a.title)+'</b><span class="note" style="flex:none">'+esc(st.name)+'</span></div><div class="progress" aria-label="Progress"><i style="width:'+(done/items.length*100)+'%"></i></div><p class="note">'+done+' of '+items.length+' answered correctly</p>';
+ st.a.qs.forEach((q,qi)=>{h+='<div class="q'+(q.parts.every(p=>st.ans[q.id+':'+p]&&st.ans[q.id+':'+p].ok)?' done':'')+'" style="margin-top:12px"><div class="qn">QUESTION '+(qi+1)+'</div><p class="qt">'+esc(q.prompt)+'</p>';
+  q.parts.forEach(p=>{const id=q.id+':'+p,an=st.ans[id]||{};h+='<div style="margin-top:10px" data-item="'+esc(id)+'"><label class="f" style="margin-top:0">'+esc(partLabel(q,p))+'</label>';
+   if(p==='test'){const opts=FAM[q.spec.kind].slice();const r=rng(st.seed+qi);opts.sort(()=>r()-.5);h+='<div class="opts">'+opts.map(o=>'<label><input type="radio" name="r_'+esc(id)+'" value="'+o+'"'+(an.v===o?' checked':'')+(an.ok?' disabled':'')+'> '+esc(KIND[o])+'</label>').join('')+'</div>'}
+   else if(p==='decision')h+='<div class="opts">'+[['reject','Reject the null hypothesis'],['keep','Do not reject the null hypothesis']].map(o=>'<label><input type="radio" name="r_'+esc(id)+'" value="'+o[0]+'"'+(an.v===o[0]?' checked':'')+(an.ok?' disabled':'')+'> '+o[1]+'</label>').join('')+'</div>';
+   else if(p==='apa')h+='<textarea data-in style="min-height:80px;font:14px/1.5 Geist,sans-serif"'+(an.ok?' disabled':'')+'>'+esc(an.v||'')+'</textarea>';
+   else h+='<input type="text" inputmode="decimal" data-in value="'+esc(an.v||'')+'"'+(an.ok?' disabled':'')+'>';
+   h+=(an.ok?'':'<button class="btn xs line" data-chk style="margin-top:6px">Check</button>')+(an.msg?'<div class="fb '+(an.ok?'ok':'no')+'">'+esc(an.msg)+'</div>':'')+'</div>'});h+='</div>'});
+ h+='<div style="margin-top:14px">'+(done===items.length?'<p class="pill ok" style="margin-bottom:8px">All done</p>':'')+'<button class="btn '+(done===items.length?'acc':'line')+'" id="sfin" style="width:100%">'+(done===items.length?'Get my completion code':'Hand in what I have')+'</button><p class="note" style="margin-top:8px">Answers are saved on this device. <button class="btn xs ghost" id="sx">Leave the assignment</button></p></div>';
+ el.innerHTML=h;
+ $$('[data-item]',el).forEach(box=>{const id=box.dataset.item;const it=items.find(x=>x.id===id);const b=$('[data-chk]',box);if(!b)return;b.onclick=()=>{let v;const r=$('input[type=radio]:checked',box);if(it.part==='test'||it.part==='decision'){if(!r){toast('Pick an answer');return}v=r.value}else{v=$('[data-in]',box).value;if(!String(v).trim()){toast('Type an answer');return}}
+  const res=checkItem(st,it.q,it.part,v);const prev=st.ans[id]||{tries:0};st.ans[id]={v,ok:res.ok,tries:prev.tries+1,msg:res.msg,mis:prev.mis||(!res.ok?res.mis||'other':null)};persistStu();drawQuestions();const nb=$('[data-item="'+id+'"]');if(nb&&!res.ok){const f=$('[data-in]',nb);if(f)f.focus()}}});
+ $('#sfin').onclick=finishStudent;$('#sx').onclick=leaveStudent}
+function leaveStudent(){S.stu=null;S.D=fromSample('sleep');resetAnalysis();S.goal=null;go('home')}
+async function finishStudent(){const st=S.stu;const items=itemsOf(st.a);const r={};items.forEach(it=>{const a=st.ans[it.id];r[it.id]=a?[a.ok?1:0,a.tries,a.mis||'']:[0,0,'']});
+ const body=[st.a.id,st.name,st.seed,r];const sub={a:st.a.id,n:st.name,s:st.seed,r,t:Date.now(),h:hashStr(st.a.key+JSON.stringify(body)).toString(36)};const code=await packCode(sub,'SC');
+ const score=Object.values(r).filter(x=>x[0]).length;let live='';const sent=await liveSubmit(sub);if(sent)live='<p class="pill ok" style="margin-top:10px">Also sent to your teacher\'s class view</p>';
+ modal('<h3>Your completion code</h3><p style="margin:6px 0 10px">'+score+' of '+items.length+' correct. Copy this code and send it to your teacher, for example on your class page.</p><div class="code">'+esc(code)+'</div>'+live+'<div class="copyrow"><button class="btn sm acc" data-cp>Copy code</button></div>',m=>{$('[data-cp]',m).onclick=()=>copy(code,'Completion code copied')})}
+/* optional live hand-in when the page runs inside Claude with shared storage */
+async function liveDB(){try{if(!(window.claude&&claude.use))return null;const db=await Promise.race([claude.use('db'),new Promise(r=>setTimeout(()=>r(null),4000))]);const user=db?await claude.use('user'):null;return db&&user?{db,user}:null}catch(e){return null}}
+async function liveSubmit(sub){try{const L=await liveDB();if(!L)return false;const uid=await L.user.id();if(!uid)return false;const mine=store.get('live_'+uid,{});mine[sub.a]=sub;store.set('live_'+uid,mine);await L.db.doc('subs/'+uid).set(mine);return true}catch(e){return false}}
+async function liveFetch(aid){try{const L=await liveDB();if(!L)return null;const snap=await L.db.collection('subs').get();return snap.docs.map(d=>d.data()[aid]).filter(Boolean)}catch(e){return null}}
+/* ----- teacher: class results ----- */
+function openDash(a){remember(a,S.mine.find(m=>m.id===a.id)?.code||'');S.dash={a,subs:store.get('subs_'+a.id,[])};go('dash')}
+async function addCodes(text){const d=S.dash;const parts=String(text).split(/\s+/).filter(x=>/^SC[01]\./.test(x));let added=0,bad=0,other=0;
+ for(const c of parts){try{const{obj}=await unpackCode(c);if(obj.a!==d.a.id){other++;continue}obj.ok=hashStr(d.a.key+JSON.stringify([obj.a,obj.n,obj.s,obj.r])).toString(36)===obj.h&&obj.s===hashStr(d.a.id+':'+obj.n.toLowerCase().replace(/\s+/g,' '));
+  d.subs=d.subs.filter(s=>s.n.toLowerCase()!==obj.n.toLowerCase()||s.t>obj.t);if(!d.subs.some(s=>s.n.toLowerCase()===obj.n.toLowerCase()))d.subs.push(obj);added++}catch(e){bad++}}
+ store.set('subs_'+d.a.id,d.subs);return{added,bad,other}}
+function dashHTML(){const d=S.dash;if(!d)return'<div class="wrap"><p style="padding:40px 0">No assignment open.</p></div>';const a=d.a,items=itemsOf(a),subs=d.subs.slice().sort((x,y)=>x.n.localeCompare(y.n));
+ const firstOK=items.map(it=>subs.filter(s=>s.r[it.id]&&s.r[it.id][0]&&s.r[it.id][1]===1).length),anyOK=items.map(it=>subs.filter(s=>s.r[it.id]&&s.r[it.id][0]).length);
+ let insight='';if(subs.length){let wi=0;items.forEach((_,i)=>{if(firstOK[i]<firstOK[wi])wi=i});const it=items[wi];const mc={};subs.forEach(s=>{const m=s.r[it.id]&&s.r[it.id][2];if(m)mc[m]=(mc[m]||0)+1});const top=Object.entries(mc).sort((x,y)=>y[1]-x[1])[0];
+  const MIS={student:"used Student's t-test instead of Welch's",welch:"used Welch's t-test instead of Student's",sign:'got the sign backwards',onetail:'reported a one-tailed p-value',classdata:'used the original class data instead of their own copy',decision:'compared p with α the wrong way',apa:'left numbers out of the APA sentence',welchanova:'mixed up the ANOVA and the Welch ANOVA',p:'read the wrong p-value',stat:'reported the wrong statistic',effect:'reported the wrong effect size'};
+  const mis=top?top[0].startsWith('test:')?'chose '+KIND[top[0].slice(5)]:MIS[top[0]]||'made other mistakes':'';insight='Hardest: question '+(it.qi+1)+', '+PARTS[it.part].toLowerCase().replace('?','')+'. '+firstOK[wi]+' of '+subs.length+' got it on the first try.'+(top?' The most common mistake: '+top[1]+' '+(top[1]===1?'student':'students')+' '+mis+'.':'')}
+ const flagged=subs.filter(s=>!s.ok).length,copied=subs.filter(s=>Object.values(s.r).some(x=>x[2]==='classdata')).length;
+ return`<div class="wrap" style="padding:28px 0 80px"><div class="eyebrow">Class results</div><h2 style="margin-top:6px">${esc(a.title)}</h2><p class="note" style="margin-top:6px">${plural(a.qs.length,'question')} · ${plural(items.length,'answer')} each · ${esc(a.dname)}${a.per?' · each student has their own copy':''}</p>
+<div class="kpis"><div class="kpi"><b>${subs.length}</b><p>students handed in</p></div><div class="kpi"><b>${subs.length?Math.round(subs.reduce((s,x)=>s+Object.values(x.r).filter(v=>v[0]).length,0)/subs.length/items.length*100)+'%':'–'}</b><p>of answers correct on average</p></div><div class="kpi"><b>${subs.length?Math.round(firstOK.reduce((s,x)=>s+x,0)/subs.length/items.length*100)+'%':'–'}</b><p>right on the first try</p></div></div>
+${insight?'<div class="apa" style="margin-top:20px">'+esc(insight)+'</div>':''}
+<div class="pane" style="margin-top:20px"><div class="hd"><h3>Add completion codes</h3><button class="btn sm line" id="dlive">Load live hand-ins</button></div><div class="bd"><textarea id="dcodes" placeholder="Paste one or more completion codes (SC1…). Spaces and new lines are fine."></textarea><div class="row" style="margin-top:10px"><span class="note" id="dmsg" style="flex:1"></span><button class="btn sm acc" id="dadd" style="flex:none">Add to gradebook</button></div></div></div>
+${subs.length?`<div class="pane" style="margin-top:20px"><div class="hd"><h3>Right on the first try, by answer</h3></div><div class="bd"><div class="legend"><span><i style="background:${PAL[0]}"></i>First try</span><span><i style="background:${PAL[1]}"></i>After more tries</span></div><div class="chart">${dashChart(items,firstOK,anyOK,subs.length)}</div></div></div>
+<div class="pane" style="margin-top:20px"><div class="hd"><h3>Gradebook</h3><button class="btn sm line" id="dcsv">Save as CSV</button></div><div class="bd" style="overflow-x:auto"><table class="gb"><thead><tr><th>Student</th>${items.map(it=>'<th title="'+esc(it.q.prompt)+'">Q'+(it.qi+1)+'<br>'+esc(PARTS[it.part].replace(/^The |\?$/g,'').replace('Which test fits','test'))+'</th>').join('')}<th>Score</th><th>Notes</th></tr></thead><tbody>
+${subs.map(s=>'<tr><td>'+esc(s.n)+'</td>'+items.map(it=>{const r=s.r[it.id];if(!r||!r[1])return'<td><span class="mk d" title="Not answered">–</span></td>';return'<td><span class="mk '+(r[0]?r[1]===1?'a':'b':'c')+'" title="'+(r[0]?'Right after '+plural(r[1],'try'):'Not right after '+plural(r[1],'try'))+'">'+(r[0]?r[1]===1?'✓':r[1]:'✗')+'</span></td>'}).join('')+'<td>'+Object.values(s.r).filter(v=>v[0]).length+'/'+items.length+'</td><td style="text-align:left;font-size:13px">'+[s.ok?'':'<span class="pill bad">Code edited</span>',Object.values(s.r).some(x=>x[2]==='classdata')?'<span class="pill warn">Used class data</span>':''].join(' ')+'</td></tr>').join('')}
+</tbody></table><p class="note" style="margin-top:10px">✓ right on the first try · a number: right after that many tries · ✗ not right · – not answered${flagged?' · '+flagged+' code'+(flagged>1?'s were':' was')+' changed after it was made':''}${copied?' · '+copied+' student'+(copied>1?'s':'')+' tried an answer from the original class data':''}</p></div></div>`:''}
+<p style="margin-top:20px"><button class="btn sm ghost" data-go="teach">Back to the assignment</button></p></div>`}
+function dashChart(items,first,any,n){const W=560,rowH=26,L=150,h=items.length*rowH+30;const xs=v=>L+(W-L-20)*v/Math.max(1,n);let s='';[0,.25,.5,.75,1].forEach(f=>{const x=L+(W-L-20)*f;s+='<line x1="'+x+'" x2="'+x+'" y1="4" y2="'+(items.length*rowH+4)+'" stroke="#e7e7e7"/><text x="'+x+'" y="'+(items.length*rowH+20)+'" text-anchor="middle" font-size="11.5" fill="#666">'+Math.round(f*100)+'%</text>'});
+ items.forEach((it,i)=>{const y=6+i*rowH;s+='<text x="'+(L-8)+'" y="'+(y+14)+'" text-anchor="end" font-size="12" fill="#191919">Q'+(it.qi+1)+' '+esc(PARTS[it.part].replace(/^The |\?$/g,'').replace('Which test fits','test'))+'</text>';const w1=xs(first[i])-L,w2=xs(any[i])-xs(first[i]);
+  if(w1>0)s+='<rect x="'+L+'" y="'+y+'" width="'+w1+'" height="16" rx="4" fill="'+PAL[0]+'" data-tip="'+first[i]+' of '+n+' right on the first try"/>';if(w2>0)s+='<rect x="'+(L+w1+(w1>0?2:0))+'" y="'+y+'" width="'+Math.max(1,w2-(w1>0?2:0))+'" height="16" rx="4" fill="'+PAL[1]+'" data-tip="'+(any[i]-first[i])+' more right after retrying"/>'});
+ return'<svg viewBox="0 0 '+W+' '+h+'" role="img" aria-label="Share right by answer" font-family="Geist,system-ui,sans-serif">'+s+'</svg>'}
+function dashAfter(){const d=S.dash;if(!d)return;$('#dadd').onclick=async()=>{const r=await addCodes($('#dcodes').value);$('#dmsg').textContent=r.added?plural(r.added,'code')+' added.':'No codes for this assignment found.';if(r.other)$('#dmsg').textContent+=' '+r.other+' belonged to another assignment.';if(r.bad)$('#dmsg').textContent+=' '+plural(r.bad,'code')+' could not be read. Ask '+(r.bad>1?'those students':'that student')+' to copy it again.';if(r.added)setTimeout(render,500)};
+ $('#dlive').onclick=async()=>{$('#dmsg').textContent='Looking for live hand-ins…';const subs=await liveFetch(d.a.id);if(!subs){$('#dmsg').textContent='Live hand-ins are not available here. Paste completion codes instead.';return}const codes=await Promise.all(subs.map(s=>packCode(s,'SC')));const r=await addCodes(codes.join(' '));$('#dmsg').textContent=plural(r.added,'hand-in')+' loaded.';if(r.added)setTimeout(render,500)};
+ const c=$('#dcsv');if(c)c.onclick=()=>{const items=itemsOf(d.a);const rows=[['student'].concat(items.map(it=>'Q'+(it.qi+1)+' '+it.part),['score','first_try','code_ok'])].concat(d.subs.map(s=>[s.n].concat(items.map(it=>s.r[it.id]&&s.r[it.id][0]?1:0),[Object.values(s.r).filter(v=>v[0]).length,Object.values(s.r).filter(v=>v[0]&&v[1]===1).length,s.ok?'yes':'no'])));
+  save(d.a.title.replace(/[^\w -]/g,'').slice(0,40)+' grades.csv',rows.map(r=>r.map(x=>/[",\n]/.test(String(x))?'"'+String(x).replace(/"/g,'""')+'"':x).join(',')).join('\n'),'text/csv')}}
+/* boot */
+(async()=>{render();const h=location.hash.slice(1);if(/^(SA|SAS)[01]\./.test(h)){try{await openCode(h)}catch(e){toast(e.message)}}})();
+</script></body></html>
