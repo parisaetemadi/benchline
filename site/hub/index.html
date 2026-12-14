@@ -111,7 +111,7 @@ footer{color:var(--mute);font-size:14px}
   <p class="lead">Subscription websites where today's paid tools are weak and a chatbot can't do the job. Open any built one and click around: every button works.</p>
   <div class="legend"><span><i class="dot" style="background:var(--mag)"></i>Clickable website ready</span><span><i class="dot" style="background:var(--ink)"></i>Researched, website next</span><span><i class="dot" style="background:var(--brown)"></i>Researched and skipped</span></div>
  </div>
- <div class="map"><svg id="map" viewBox="0 0 600 400" role="img" aria-label="Ideas plotted by competitor weakness and how hard they are for AI to replace"></svg></div>
+ <div class="map"><svg id="map" viewBox="0 0 900 460" role="img" aria-label="Ideas plotted by competitor weakness and how hard they are for AI to replace"></svg></div>
 </div></section>
 <section class="band"><div class="wrap">
  <h2 style="margin-bottom:20px">The ideas</h2>
@@ -165,16 +165,28 @@ document.getElementById('cards').innerHTML=IDEAS.map(d=>`<article class="card ${
  </article>`).join('');
 document.getElementById('skipped').innerHTML=SKIP.map(d=>`<div class="sk"><b>${esc(d.name)}</b><span>${esc(d.why)}</span></div>`).join('');
 const svg=document.getElementById('map');
-const X=v=>70+v/10*500,Y=v=>350-v/10*310;
-const rings=[[8.5,8.5,190],[8.5,8.5,130],[8.5,8.5,70]];
-let g=`<rect x="0" y="0" width="600" height="400" rx="12" fill="var(--land)"/>`;
-g+=rings.map(([x,y,r],i)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="none" stroke="var(--brown)" stroke-opacity="${.25+i*.15}" stroke-width="1.5" stroke-dasharray="${i===2?'':'4 5'}"/>`).join('');
-g+=`<text x="${X(8.5)}" y="${Y(8.5)-80}" text-anchor="middle" fill="var(--brown)" font-size="13" font-weight="800">Best spot</text>`;
-g+=`<line x1="70" y1="350" x2="575" y2="350" stroke="var(--ink)" stroke-width="1.5"/><line x1="70" y1="350" x2="70" y2="30" stroke="var(--ink)" stroke-width="1.5"/>`;
-g+=`<text x="322" y="385" text-anchor="middle" fill="var(--mute)" font-size="14">Competitors weaker →</text><text x="22" y="190" text-anchor="middle" fill="var(--mute)" font-size="14" transform="rotate(-90 22 190)">Harder for AI to replace →</text>`;
-const pin=(d,c,lbl)=>{const x=X(d.weak),y=Y(d.ai);return `<g><circle cx="${x}" cy="${y}" r="9" fill="${c}" stroke="var(--land)" stroke-width="3"/><text x="${x+(x>420?-14:14)}" y="${y+5}" text-anchor="${x>420?'end':'start'}" fill="var(--ink)" font-size="${lbl?15:13}" font-weight="${lbl?800:600}">${esc(d.name)}</text></g>`};
-g+=SKIP.map(d=>pin(d,'var(--brown)',false)).join('');
-g+=IDEAS.map(d=>pin(d,d.status==='live'?'var(--mag)':'var(--ink)',true)).join('');
+const PL=70,PR=860,PT=24,PB=380;
+const X=v=>PL+(v-2)/7.5*(PR-PL-40),Y=v=>PB-(v)/10*(PB-PT-10);
+const pts=[...SKIP.map(d=>({d,c:'var(--brown)',built:false})),...IDEAS.map(d=>({d,c:d.status==='live'?'var(--mag)':'var(--ink)',built:true}))].map(p=>({...p,x:X(p.d.weak),y:Y(p.d.ai),x0:X(p.d.weak),y0:Y(p.d.ai)}));
+// spread dots that sit on top of each other, keeping them near their true spot
+for(let it=0;it<200;it++){let moved=false;for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const a=pts[i],b=pts[j];let dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy);const min=22;if(dd<min){if(dd<.01){dx=Math.cos(i+j);dy=Math.sin(i+j);dd=1}const push=(min-dd)/2;a.x-=dx/dd*push;a.y-=dy/dd*push;b.x+=dx/dd*push;b.y+=dy/dd*push;moved=true}}
+ pts.forEach(p=>{p.x+=(p.x0-p.x)*.02;p.y+=(p.y0-p.y)*.02});if(!moved)break}
+// place each name beside its dot where it fits, trying several spots; built ideas go first
+const W=(p)=>p.d.name.length*(p.built?9.6:7.5)+8,HH=p=>p.built?17:15;
+const boxes=[],hit=(b)=>boxes.some(o=>b.x<o.x+o.w&&b.x+b.w>o.x&&b.y<o.y+o.h&&b.y+b.h>o.y)||pts.some(q=>q.x+9>b.x&&q.x-9<b.x+b.w&&q.y+9>b.y&&q.y-9<b.y+b.h)||b.x<PL+4||b.x+b.w>885||b.y<4||b.y+b.h>PB-4;
+[...pts].sort((a,b)=>b.built-a.built||a.y-b.y).forEach(p=>{const w=W(p),h=HH(p);let done=false;
+ for(const r of [13,30,50,72])for(const[ax,ay]of[[1,0],[-1,0],[0,-1],[0,1],[1,-1],[-1,-1],[1,1],[-1,1]]){if(done)break;
+  const x=ax>0?p.x+r:ax<0?p.x-r-w:p.x-w/2,y=ay<0?p.y-r-h+4:ay>0?p.y+r-4:p.y-h/2;const b={x,y,w,h};if(!hit(b)){boxes.push(b);p.lb=b;p.anchor=r>13||(ax!==0&&ay!==0);done=true}}
+ if(!done){p.lb={x:p.x+13,y:p.y-h/2,w,h};boxes.push(p.lb)}});
+let g=`<defs><clipPath id="plotclip"><rect x="${PL}" y="0" width="${PR-PL+40}" height="${PB}"/></clipPath></defs>`;
+const cx=X(8.5),cy=Y(8.5);
+g+=`<g clip-path="url(#plotclip)">`+[[190,.25],[130,.4],[70,.55]].map(([r,o],i)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--brown)" stroke-opacity="${o}" stroke-width="1.5" stroke-dasharray="${i===2?'':'4 5'}"/>`).join('')+`</g>`;
+g+=`<text x="${cx}" y="${cy-48}" text-anchor="middle" fill="var(--brown)" font-size="13" font-weight="800">Best spot</text>`;
+g+=`<line x1="${PL}" y1="${PB}" x2="${PR}" y2="${PB}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${PL}" y1="${PB}" x2="${PL}" y2="${PT-10}" stroke="var(--ink)" stroke-width="1.5"/>`;
+g+=`<text x="${(PL+PR)/2}" y="${PB+36}" text-anchor="middle" fill="var(--mute)" font-size="14">Competitors weaker →</text><text x="24" y="${(PT+PB)/2}" text-anchor="middle" fill="var(--mute)" font-size="14" transform="rotate(-90 24 ${(PT+PB)/2})">Harder for AI to replace →</text>`;
+g+=pts.filter(p=>p.anchor).map(p=>{const b=p.lb,tx=Math.max(b.x,Math.min(p.x,b.x+b.w)),ty=Math.max(b.y,Math.min(p.y,b.y+b.h));return`<line x1="${p.x}" y1="${p.y}" x2="${tx}" y2="${ty}" stroke="${p.c}" stroke-opacity=".6" stroke-width="1.2"/>`}).join('');
+g+=pts.map(p=>`<g><title>${esc(p.d.name)}: competitors weaker ${p.d.weak}/10, hard for AI ${p.d.ai}/10${p.built?'':'. Skipped: '+esc(p.d.why)}</title><circle cx="${p.x}" cy="${p.y}" r="8" fill="${p.c}" stroke="var(--land)" stroke-width="2.5"/><text x="${p.lb.x+2}" y="${p.lb.y+p.lb.h-4}" fill="${p.built?'var(--ink)':'var(--mute)'}" font-size="${p.built?15:13}" font-weight="${p.built?800:500}">${esc(p.d.name)}</text></g>`).join('');
+g+=`<g font-size="13" fill="var(--mute)"><circle cx="${PL+10}" cy="${PB+62}" r="6" fill="var(--mag)"/><text x="${PL+22}" y="${PB+67}">Built</text><circle cx="${PL+80}" cy="${PB+62}" r="6" fill="var(--brown)"/><text x="${PL+92}" y="${PB+67}">Looked at and skipped</text></g>`;
 svg.innerHTML=g;
 // ---- Business numbers ----
 const FIXED=[['Cloudflare Workers Paid',5],['Resend email Pro',20],['Domain (about $15 a year)',1.25]];

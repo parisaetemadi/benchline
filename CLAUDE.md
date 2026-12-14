@@ -3,6 +3,19 @@
 Standing instructions from the owner. Read this first; don't re-confirm them in chat.
 Copied from the token-saving rules in parisaetemadi/options/CLAUDE.md, plus this repo's own notes.
 
+## Building websites (owner's standing instructions)
+- **Research first.** Before any design, feature or pricing choice, study the best existing products in that space. "Even for design or anything, always research the best ones out there."
+- **Hard to copy, done extremely well.** "It should be something good and not easily replaceable by AI, so it should be extremely well done." Top effort: "nowhere to better or perfect."
+- **Think big and smart.** "Build something way more complicated and harder so people easily cannot make the same." Skip simple tools (sign-up sheets, booking, scheduling); other websites already include them.
+- **Users first.** It doesn't have to be a subscription: "getting users is very important", and selling it can come later.
+- **Website ideas page.** Every idea gets a short summary and a link on the main page; the link opens the full, polished website.
+- **Numbers for every site.** On the Website ideas page: market size, margins, competitors, marketing channels and how much marketing can be automated. "All visuals, graphs and quantitative."
+- **Work non-stop.** "If I'm not answering your question, I'm not on my laptop. Don't wait, continue and do more research and build more." Pick the sensible option, say which, keep going.
+- **Use the credit.** "We have credit so use it": spend the Claude Duet credit on deeper research and bigger builds.
+- **Wait for her yes** before anything that costs money, signs her up for something, or makes a site public.
+- **Code lives here** (parisaetemadi/test). Merges happen on GitHub.
+- **Replies:** short and simple, with tables and visuals.
+
 ## Git
 - Work on a branch, open a PR, turn on auto-merge (owner's setting for this repo).
 - **Never watch a PR.** Don't call `subscribe_pr_activity`; every wake event replays the whole conversation.
@@ -36,7 +49,8 @@ Copied from the token-saving rules in parisaetemadi/options/CLAUDE.md, plus this
 - **Max 2-3 sentences. Direct, on point, no fluff.** No preamble, no recap.
 - **Show it as a visual, not more text** when something is worth showing. Nothing to show: answer and stop.
 
-## This repo (Pitch In)
-- Cloudflare Worker (`src/index.js`) + D1 (`schema.sql`), views in `src/views.js`. No framework.
+## This repo
+- `site/<name>/index.html`: one self-contained page per website idea (Clearset, StudyMatch, BenchBook, ReviewPath, Milepost, Rostra) and `site/hub` for the Website ideas page.
+- Pitch In: Cloudflare Worker (`src/index.js`) + D1 (`schema.sql`), views in `src/views.js`. No framework.
 - Local: `npm i && npm run db:local && npm run dev`, then `npm test` (smoke test of every flow).
 - Before any design/feature/pricing choice, study the best products in the niche first (owner's rule).
