@@ -303,7 +303,7 @@ V.s=id=>{
  return `<div class="wrap app"><p class="small">${u.role==='student'?'':'<a href="#cohort">← Students</a>'}</p>
  <div class="apphead"><div><p class="eyebrow">${esc(p.name)} · supervised by ${esc(PEOPLE[s.sup].name)}</p><h1 style="font-size:clamp(30px,4vw,44px)">${esc(s.name)}</h1>
  <p class="muted" style="margin-top:6px">Started ${fmt(s.start)} · month ${mi} of ${p.limit}${lv?` · <span class="pill">${esc(lv.type)} since ${fmt(lv.from)}</span>`:''}${probation(s)?' · <span class="pill bad">Unsatisfactory meeting, follow-up in 3 months</span>':''}</p></div>
- ${staff?`<div class="row-act"><button class="btn ghost" data-act="leave" data-id="${s.id}">${lv?'End leave':'Add leave'}</button><button class="btn" data-act="meeting" data-id="${s.id}">Record committee meeting</button></div>`:''}</div>
+ ${staff?`<div class="row-act">${!s.done.defence?`<a class="btn ghost" href="#def-${s.id}">${s.def&&s.def.slot?"Defence plan":"Plan the defence"}</a>`:""}<button class="btn ghost" data-act="leave" data-id="${s.id}">${lv?'End leave':'Add leave'}</button><button class="btn" data-act="meeting" data-id="${s.id}">Record committee meeting</button></div>`:''}</div>
  <div class="card" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>Time in the program</span><span>${mi} of ${p.limit} months${s.leaves.length?', leave not counted':''}</span></div><div class="bar2" role="img" aria-label="${mi} of ${p.limit} months used"><i style="width:${pct}%"></i>${leavePct>0?`<span class="lv" style="left:${pct}%;width:${Math.min(100-pct,leavePct)}%"></span>`:''}</div></div>
  <div class="two"><div class="card"><h3>Milestones</h3><ul class="tl" style="margin-top:8px">${p.ms.map(m=>{const x=msState(s,m[0]);const cls=x.st==='done'?'done':x.st==='over'?'over':x.st==='soon'?'soon':'';
   return `<li><span class="dot ${cls}"></span><span><b>${esc(m[1])}</b><span class="s">${m[0]==='meet'?(nm.last?`Last: ${fmt(nm.last.date)}, ${nm.last.out==='sat'?'satisfactory':nm.last.out==='cond'?'conditional':'unsatisfactory'}${nm.last.note?' ('+esc(nm.last.note)+')':''}. `:'No meeting yet. ')+(s.done.defence?'':'Next due '+fmt(nm.due)):x.st==='done'?'Done '+fmt(s.done[m[0]]):`Due ${fmt(x.date)}, month ${m[2]} of the program${s.leaves.length?' plus leave':''}`}</span></span>
@@ -328,6 +328,44 @@ V.reminders=()=>{
  return `<div class="wrap app"><div class="apphead"><div><p class="eyebrow">This week</p><h1 style="font-size:clamp(30px,4vw,44px)">Reminders to send</h1><p class="muted">${Object.keys(by).length} students have something late or due in the next 30 days.</p></div><button class="btn" data-act="copyall" ${items.length?'':'disabled'}>Copy all emails</button></div>
  ${Object.values(by).length?Object.values(by).map(g=>`<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><h3><a href="#s-${g[0].s.id}" style="color:inherit">${esc(g[0].s.name)}</a></h3><p class="small muted">${g.map(i=>`${esc(i.m[1])} <span class="pill ${i.x.st==='over'?'bad':'warn'}">${esc(i.x.label)}</span>`).join(' · ')}</p></div><button class="btn sm ghost" data-act="preview" data-id="${g[0].s.id}">See the email</button></div></div>`).join(''):'<div class="card empty">Nothing is due. Nice.</div>'}</div>`;
 };
+// ---------- defence planner ----------
+const DEF_STEPS=[['Thesis sent to the examiners',-42],['Defence request form to the graduate office',-28],['Public announcement posted',-14],['Examiners\' reports due',-7]];
+const TIMES=[9,13,15];
+const hash=str=>{let h=7;for(const c of str)h=(h*31+c.charCodeAt(0))>>>0;return h};
+function members(s){const d=s.def||{};return [[PEOPLE[s.sup].name,'Supervisor'],[s.prog==='phd'?'Dr. Ana Ruiz':'Dr. Ana Ruiz','Committee member'],['Dr. Ben Hale','Committee member'],[d.ext&&d.ext.name?d.ext.name:'External examiner','External examiner, by video'],[s.name,'Candidate']]}
+const busyAt=(who,date,t)=>hash(who+date+t)%4===0;
+const weekdays=d=>{const out=[];let x=D(d);const back=(x.getDay()+6)%7;x=new Date(x.getTime()-back*DAY);for(let i=0;i<5;i++)out.push(iso(x.getTime()+i*DAY));return out};
+V.def=id=>{
+ const s=stu(id),u=me();if(!s)return V.s('x');
+ if(!['coord','chair'].includes(u.role)&&S.who!==s.sup)return `<div class="wrap app"><h1 style="font-size:36px">Defence plans are made by the program office</h1></div>`;
+ const d=s.def||(s.def={target:addD(T,70),ext:{name:'',uni:'',flags:[]},slot:null,outcome:null});
+ const wk=weekdays(d.target),M=members(s);const arm=d.ext.flags.length;
+ const step=(off)=>{const due=addD(d.slot?d.slot.date:d.target,off),n=diff(T,due);return {due,n}};
+ return `<div class="wrap app"><p class="small"><a href="#s-${s.id}">← ${esc(s.name)}</a></p>
+ <div class="apphead"><div><p class="eyebrow">${esc(PROG[s.prog].name)} · defence planner</p><h1 style="font-size:clamp(30px,4vw,44px)">${esc(s.name)}'s defence</h1>
+ <p class="muted" style="margin-top:6px">${d.slot?`Booked for ${fmt(d.slot.date)} at ${d.slot.t>12?d.slot.t-12:d.slot.t} ${d.slot.t>=12?'PM':'AM'}`:'Not booked yet'}${d.outcome?` · <span class="pill ${d.outcome==='fail'?'bad':'ok'}">${esc(OUT[d.outcome])}</span>`:''}</p></div></div>
+ <div class="two"><div>
+ <div class="card"><h3>Countdown</h3><p class="small muted">Worked back from ${d.slot?'the booked date':'the target date'} using your graduate office's rules.</p><ul class="tl" style="margin-top:8px">
+  ${DEF_STEPS.map(([n,o])=>{const x=step(o);const done=(d.steps||{})[n];return `<li><span class="dot ${done?'done':x.n<0?'over':x.n<=14?'soon':''}"></span><span><b>${esc(n)}</b><span class="s">${done?'Done '+fmt(done):`Due ${fmt(x.due)}, ${-o/7} weeks before`}</span></span><span>${done?'<span class="pill ok">Done</span>':`${x.n<0?`<span class="pill bad">${-x.n} d late</span>`:x.n<=14?`<span class="pill warn">In ${x.n} d</span>`:''} <button class="btn sm ghost" data-act="defstep" data-id="${s.id}" data-n="${esc(n)}">Mark done</button>`}</span></li>`}).join('')}
+ </ul></div>
+ <div class="card" style="margin-top:18px"><h3>Find a time</h3>
+  <form id="deft" data-id="${s.id}" class="row-act" style="margin:8px 0 12px;align-items:end"><label class="f" style="margin:0">Week of<input class="i" type="date" name="target" value="${d.target}" min="${T}" style="margin-top:6px"></label><button class="btn ghost sm">Show this week</button></form>
+  <div class="scroll"><table style="min-width:560px"><thead><tr><th></th>${wk.map(x=>`<th>${D(x).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</th>`).join('')}</tr></thead><tbody>
+  ${TIMES.map(t=>`<tr><th scope="row">${t>12?t-12:t} ${t>=12?'PM':'AM'}</th>${wk.map(x=>{const busy=M.filter(m=>busyAt(m[0],x,t));const booked=d.slot&&d.slot.date===x&&d.slot.t===t;const past=x<addD(T,43);
+   return `<td>${booked?'<span class="pill ok">Booked</span>':busy.length?`<span class="tiny muted">${busy.length} busy: ${busy.map(b=>esc(b[0].replace(/^Dr\. /,'').split(' ')[0])).join(', ')}</span>`:past?'<span class="tiny muted">Too soon for the 6-week rule</span>':`<button class="btn sm teal" style="background:var(--ok);color:#fff" data-act="book" data-id="${s.id}" data-d="${x}" data-t="${t}">Everyone free</button>`}</td>`}).join('')}</tr>`).join('')}
+  </tbody></table></div></div>
+ </div><div>
+ <form id="defx" data-id="${s.id}" class="card"><h3>External examiner</h3><label class="f" for="xn">Name</label><input class="i" id="xn" name="name" value="${esc(d.ext.name)}" maxlength="80"><label class="f" for="xu">University</label><input class="i" id="xu" name="uni" value="${esc(d.ext.uni)}" maxlength="80">
+  <p class="f">Arm's length check: tick anything that is true</p>
+  ${[['coauth','Published with the candidate or supervisor in the last 6 years'],['train','Was the supervisor\'s student or trainee, or trained them'],['same','Works at this university'],['money','Shares a grant or money interest with the supervisor']].map(([k,l])=>`<label class="opt" style="margin:6px 0"><input type="checkbox" name="f" value="${k}" ${d.ext.flags.includes(k)?'checked':''}><span class="small">${l}</span></label>`).join('')}
+  <p style="margin:10px 0">${d.ext.name?arm?'<span class="pill bad">Not at arm\'s length. The graduate office will likely refuse.</span>':'<span class="pill ok">At arm\'s length</span>':''}</p>
+  <button class="btn amb">Save examiner</button></form>
+ ${d.slot?`<div class="card" style="margin-top:18px"><h3>Announcement</h3><div class="mail" id="atxt">${esc(announce(s))}</div><button class="btn sm ghost" style="margin-top:10px" data-act="copyann">Copy</button></div>
+ <div class="card" style="margin-top:18px"><h3>Result</h3>${d.outcome?`<p>${esc(OUT[d.outcome])}${d.revDue?`. Revisions due ${fmt(d.revDue)}.`:''}</p>`:`<div class="row-act" style="margin-top:8px">${Object.entries(OUT).map(([k,l])=>`<button class="btn sm ghost" data-act="outcome" data-id="${s.id}" data-o="${k}">${l}</button>`).join('')}</div>`}</div>`:''}
+ </div></div></div>`;
+};
+const OUT={pass:'Passed',minor:'Passed with minor revisions',major:'Major revisions',fail:'Did not pass'};
+const announce=s=>{const d=s.def,t=d.slot.t;return `${PROG[s.prog].name} ${s.prog==='phd'?'Doctoral':'Master\'s'} Defence\n\n${s.name}\n${fmt(d.slot.date)}, ${t>12?t-12:t}:00 ${t>=12?'PM':'AM'}\n\nSupervisor: ${PEOPLE[s.sup].name}\nCommittee: Dr. Ana Ruiz, Dr. Ben Hale\nExternal examiner: ${d.ext.name||'to be confirmed'}${d.ext.uni?', '+d.ext.uni:''}\n\nThe public part of the defence is open to everyone.`};
 V.settings=()=>{
  const u=me();if(!['coord','chair'].includes(u.role))return `<div class="wrap app"><h1 style="font-size:36px">Milestone rules are set by the program office</h1><p class="muted">Switch to Dana Whitfield at the top to change them.</p></div>`;
  const p=PROG[F.prog];
@@ -352,9 +390,9 @@ V.reports=()=>{
 // ---------- render ----------
 function render(){
  const h=(location.hash||'#home').slice(1);const [r,...rest]=h.split('-');const arg=rest.join('-');let html;
- if(r==='s'&&arg)html=V.s(arg);else if(V[h]&&h!=='s')html=V[h]();else html=V.home();
+ if(r==='s'&&arg)html=V.s(arg);else if(r==='def'&&arg)html=V.def(arg);else if(V[h]&&h!=='s')html=V[h]();else html=V.home();
  $('#view').innerHTML=html;
- const navKey=V[h]&&h!=='s'?h:r==='s'?'cohort':'home';
+ const navKey=V[h]&&h!=='s'?h:(r==='s'||r==='def')?'cohort':'home';
  $$('[data-nav]').forEach(a=>a.dataset.nav===navKey?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(h==='pricing'){const s=$('#pricing-sec');s&&s.scrollIntoView()}
 }
@@ -388,6 +426,8 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
  if(f.id==='leavef'){const s=stu(f.dataset.id);const from=f.querySelector('[name=from]').value,to=f.querySelector('[name=to]').value,type=f.querySelector('[name=type]').value;
   if(!from){toast('Pick the start date');return}if(to&&to<from){toast('The end date is before the start date');return}
   s.leaves.push({from,to:to||null,type});save();closeDlg();render();toast(`${type} added. Due dates moved.`);return}
+ if(f.id==='deft'){const s=stu(f.dataset.id);const v=f.querySelector('[name=target]').value;if(!v||v<T){toast('Pick a date from today on');return}s.def.target=v;save();render();return}
+ if(f.id==='defx'){const s=stu(f.dataset.id);s.def.ext={name:f.querySelector('[name=name]').value.trim(),uni:f.querySelector('[name=uni]').value.trim(),flags:$$('#defx [name=f]:checked').map(x=>x.value)};save();render();toast(s.def.ext.flags.length?'Saved. This examiner is not at arm\'s length.':'Saved');return}
  if(f.id==='msf'){const p=PROG[F.prog];let bad=false;p.ms.forEach((m,i)=>{const n=f.querySelector(`[name=n${i}]`).value.trim();if(!n){bad=true;return}m[1]=n;const mm=f.querySelector(`[name=m${i}]`);if(mm){const v=+mm.value;if(!(v>=1&&v<=120))bad=true;else m[2]=v}});
   const lim=+f.querySelector('[name=limit]').value;if(bad||!(lim>=12&&lim<=144)){toast('Check the names and months');return}p.limit=lim;
   const meet=p.ms.find(m=>m[0]==='meet');p.ms=p.ms.filter(m=>m[0]!=='meet').sort((a,b)=>a[2]-b[2]);const at=p.ms.findIndex(m=>m[2]>12);p.ms.splice(at<0?p.ms.length:at,0,meet);save();render();toast('Rules saved. Every due date is updated.');return}
@@ -413,6 +453,10 @@ document.addEventListener('click',e=>{
   openDlg(`<h2>Add leave</h2><p class="muted">${esc(s.name)}. Due dates move by the length of the leave.</p><form id="leavef" data-id="${s.id}"><label class="f" for="l-t">Type</label><select class="i" id="l-t" name="type"><option>Parental leave</option><option>Medical leave</option><option>Personal leave</option></select>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label class="f" for="l-f">From</label><input class="i" id="l-f" type="date" name="from" value="${T}" required></div><div><label class="f" for="l-to">Until (leave empty if not known)</label><input class="i" id="l-to" type="date" name="to"></div></div>
   <div class="row-act" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn ghost" data-act="close-dlg">Cancel</button><button class="btn amb">Add leave</button></div></form>`);return}
+ if(a==='book'){s.def.slot={date:b.dataset.d,t:+b.dataset.t};s.hist.push([T,'Defence booked for '+fmt(b.dataset.d)]);save();render();toast('Booked. The countdown now follows this date.');return}
+ if(a==='defstep'){s.def.steps=s.def.steps||{};s.def.steps[b.dataset.n]=T;save();render();toast('Marked done');return}
+ if(a==='copyann'){copy($('#atxt').textContent);return}
+ if(a==='outcome'){const o=b.dataset.o,d=s.def;d.outcome=o;d.revDue=o==='minor'?addD(T,30):o==='major'?addD(T,90):null;if(o==='pass'||o==='minor'){s.done.defence=T}s.hist.push([T,'Defence: '+OUT[o]]);save();render();toast(OUT[o]+(d.revDue?'. Revisions due '+fmt(d.revDue):''));return}
  if(a==='msdel'){const p=PROG[F.prog];const m=p.ms[+b.dataset.i];if(S.students.some(s=>s.prog===F.prog&&s.done[m[0]])&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure?';toast('Some students already finished this one. Press again to remove it.');return}p.ms.splice(+b.dataset.i,1);save();render();toast('Removed '+m[1]);return}
  if(a==='msadd'){const p=PROG[F.prog];p.ms.push(['c'+Date.now().toString(36),'New milestone',Math.min(p.limit,24)]);save();render();const ins=$$('#msf input[name^=n]');ins.at(-1).focus();ins.at(-1).select();return}
  if(a==='import'){openDlg(`<h2>Import a student list</h2><p class="muted small">Paste from a spreadsheet: one student a line, with name, program, start date and supervisor.</p><form id="impf"><textarea class="i" name="list" rows="7" aria-label="Student list" placeholder="Name, Program, Start, Supervisor&#10;Ava Chen, PhD, 2026-09-01, Roy&#10;Omar Diaz, MSc, 2026-09-01, Lind"></textarea><p class="tiny muted" id="impprev"></p>
