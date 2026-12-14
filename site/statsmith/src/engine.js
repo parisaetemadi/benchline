@@ -174,5 +174,14 @@ function sampleSize(o,target){/* smallest n (per group for ind/anova/prop2, tota
  let lo=Math.max(lo0,Math.floor(hi/2));while(hi-lo>1){const m=Math.floor((lo+hi)/2);if(power({...o,n:m})>=target)hi=m;else lo=m}return hi}
 function minEffect(o,target){let lo=1e-4,hi=5;if(o.kind==='corr')hi=.9999;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(power({...o,es:m})>=target)hi=m;else lo=m}return hi}
 
-return{pnct,pncfUpper,pncchisqUpper,power,sampleSize,minEffect,lgamma,ibeta,igamma,pnorm,qnorm,dnorm,pt,qt,pf,pfUpper,qf,pchisq,pchisqUpper,qchisq,ptukey,qtukey,ptTail2,num,mean,sd,variance,quantile,ranks,describe,shapiro,levene,ttestOne,ttestPaired,ttestInd,anova1,mannWhitney,wilcoxonSigned,kruskal,pearson,spearman,crosstab,chisqIndep,chisqGOF,fisher22,ols,logistic,natural}})();
+/* ---------- Proportion z-tests (AP Statistics style) ---------- */
+function propZ1(x,n,p0,alt,conf){alt=alt||'two';conf=conf||.95;const ph=x/n,se0=Math.sqrt(p0*(1-p0)/n),z=(ph-p0)/se0;
+ const p=alt==='two'?2*(1-pnorm(Math.abs(z))):alt==='greater'?1-pnorm(z):pnorm(z);const zc=qnorm(1-(1-conf)/2),se=Math.sqrt(ph*(1-ph)/n);
+ const w=wilson(x,n,conf);return{x,n,ph,p0,z,p,ciLo:ph-zc*se,ciHi:ph+zc*se,wLo:w[0],wHi:w[1],h:2*Math.asin(Math.sqrt(ph))-2*Math.asin(Math.sqrt(p0)),large:n*p0>=10&&n*(1-p0)>=10}}
+function wilson(x,n,conf){const z=qnorm(1-(1-conf)/2),ph=x/n,d=1+z*z/n,c=(ph+z*z/(2*n))/d,h=z*Math.sqrt(ph*(1-ph)/n+z*z/(4*n*n))/d;return[c-h,c+h]}
+function propZ2(x1,n1,x2,n2,alt,conf){alt=alt||'two';conf=conf||.95;const p1=x1/n1,p2=x2/n2,pp=(x1+x2)/(n1+n2),se0=Math.sqrt(pp*(1-pp)*(1/n1+1/n2)),z=(p1-p2)/se0;
+ const p=alt==='two'?2*(1-pnorm(Math.abs(z))):alt==='greater'?1-pnorm(z):pnorm(z);const zc=qnorm(1-(1-conf)/2),se=Math.sqrt(p1*(1-p1)/n1+p2*(1-p2)/n2);
+ return{x1,n1,x2,n2,p1,p2,pp,diff:p1-p2,z,p,ciLo:p1-p2-zc*se,ciHi:p1-p2+zc*se,h:2*Math.asin(Math.sqrt(p1))-2*Math.asin(Math.sqrt(p2)),large:[x1,n1-x1,x2,n2-x2].every(c=>c>=10)}}
+
+return{propZ1,propZ2,wilson,pnct,pncfUpper,pncchisqUpper,power,sampleSize,minEffect,lgamma,ibeta,igamma,pnorm,qnorm,dnorm,pt,qt,pf,pfUpper,qf,pchisq,pchisqUpper,qchisq,ptukey,qtukey,ptTail2,num,mean,sd,variance,quantile,ranks,describe,shapiro,levene,ttestOne,ttestPaired,ttestInd,anova1,mannWhitney,wilcoxonSigned,kruskal,pearson,spearman,crosstab,chisqIndep,chisqGOF,fisher22,ols,logistic,natural}})();
 if(typeof module!=='undefined')module.exports=ST;

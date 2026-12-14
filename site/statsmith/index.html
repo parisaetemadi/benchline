@@ -306,7 +306,16 @@ function sampleSize(o,target){/* smallest n (per group for ind/anova/prop2, tota
  let lo=Math.max(lo0,Math.floor(hi/2));while(hi-lo>1){const m=Math.floor((lo+hi)/2);if(power({...o,n:m})>=target)hi=m;else lo=m}return hi}
 function minEffect(o,target){let lo=1e-4,hi=5;if(o.kind==='corr')hi=.9999;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(power({...o,es:m})>=target)hi=m;else lo=m}return hi}
 
-return{pnct,pncfUpper,pncchisqUpper,power,sampleSize,minEffect,lgamma,ibeta,igamma,pnorm,qnorm,dnorm,pt,qt,pf,pfUpper,qf,pchisq,pchisqUpper,qchisq,ptukey,qtukey,ptTail2,num,mean,sd,variance,quantile,ranks,describe,shapiro,levene,ttestOne,ttestPaired,ttestInd,anova1,mannWhitney,wilcoxonSigned,kruskal,pearson,spearman,crosstab,chisqIndep,chisqGOF,fisher22,ols,logistic,natural}})();
+/* ---------- Proportion z-tests (AP Statistics style) ---------- */
+function propZ1(x,n,p0,alt,conf){alt=alt||'two';conf=conf||.95;const ph=x/n,se0=Math.sqrt(p0*(1-p0)/n),z=(ph-p0)/se0;
+ const p=alt==='two'?2*(1-pnorm(Math.abs(z))):alt==='greater'?1-pnorm(z):pnorm(z);const zc=qnorm(1-(1-conf)/2),se=Math.sqrt(ph*(1-ph)/n);
+ const w=wilson(x,n,conf);return{x,n,ph,p0,z,p,ciLo:ph-zc*se,ciHi:ph+zc*se,wLo:w[0],wHi:w[1],h:2*Math.asin(Math.sqrt(ph))-2*Math.asin(Math.sqrt(p0)),large:n*p0>=10&&n*(1-p0)>=10}}
+function wilson(x,n,conf){const z=qnorm(1-(1-conf)/2),ph=x/n,d=1+z*z/n,c=(ph+z*z/(2*n))/d,h=z*Math.sqrt(ph*(1-ph)/n+z*z/(4*n*n))/d;return[c-h,c+h]}
+function propZ2(x1,n1,x2,n2,alt,conf){alt=alt||'two';conf=conf||.95;const p1=x1/n1,p2=x2/n2,pp=(x1+x2)/(n1+n2),se0=Math.sqrt(pp*(1-pp)*(1/n1+1/n2)),z=(p1-p2)/se0;
+ const p=alt==='two'?2*(1-pnorm(Math.abs(z))):alt==='greater'?1-pnorm(z):pnorm(z);const zc=qnorm(1-(1-conf)/2),se=Math.sqrt(p1*(1-p1)/n1+p2*(1-p2)/n2);
+ return{x1,n1,x2,n2,p1,p2,pp,diff:p1-p2,z,p,ciLo:p1-p2-zc*se,ciHi:p1-p2+zc*se,h:2*Math.asin(Math.sqrt(p1))-2*Math.asin(Math.sqrt(p2)),large:[x1,n1-x1,x2,n2-x2].every(c=>c>=10)}}
+
+return{propZ1,propZ2,wilson,pnct,pncfUpper,pncchisqUpper,power,sampleSize,minEffect,lgamma,ibeta,igamma,pnorm,qnorm,dnorm,pt,qt,pf,pfUpper,qf,pchisq,pchisqUpper,qchisq,ptukey,qtukey,ptTail2,num,mean,sd,variance,quantile,ranks,describe,shapiro,levene,ttestOne,ttestPaired,ttestInd,anova1,mannWhitney,wilcoxonSigned,kruskal,pearson,spearman,crosstab,chisqIndep,chisqGOF,fisher22,ols,logistic,natural}})();
 
 
 /* ================= Statsmith UI ================= */
@@ -370,7 +379,7 @@ const fp=p=>p<.001?'< .001':'= '+noLead(p.toFixed(3));
 const fpT=p=>p<.001?'< .001':noLead(p.toFixed(3));
 const fr=x=>noLead(f2(x));
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
-const KIND={describe:'Describe one variable',freq:'Frequencies',one:'One-sample t-test',ind:"Welch's t-test",indS:"Student's t-test",paired:'Paired t-test',anova:'One-way ANOVA',mw:'Mann-Whitney U test',wil:'Wilcoxon signed-rank test',kw:'Kruskal-Wallis test',pearson:'Pearson correlation',spearman:'Spearman correlation',chisq:'Chi-square test of independence',fisher:"Fisher's exact test",gof:'Chi-square goodness of fit',ols:'Linear regression',logit:'Logistic regression'};
+const KIND={describe:'Describe one variable',freq:'Frequencies',one:'One-sample t-test',ind:"Welch's t-test",indS:"Student's t-test",paired:'Paired t-test',anova:'One-way ANOVA',mw:'Mann-Whitney U test',wil:'Wilcoxon signed-rank test',kw:'Kruskal-Wallis test',pearson:'Pearson correlation',spearman:'Spearman correlation',chisq:'Chi-square test of independence',fisher:"Fisher's exact test",gof:'Chi-square goodness of fit',prop1:'One-proportion z-test',prop2:'Two-proportion z-test',ols:'Linear regression',logit:'Logistic regression'};
 const sig=(p,a)=>p<a;
 const sizeWord={d:x=>{x=Math.abs(x);return x<.2?'negligible':x<.5?'small':x<.8?'medium':'large'},r:x=>{x=Math.abs(x);return x<.1?'negligible':x<.3?'small':x<.5?'medium':'large'},eta:x=>x<.01?'negligible':x<.06?'small':x<.14?'medium':'large',V:(x,df)=>{const s=[.1,.3,.5].map(v=>v/Math.sqrt(Math.max(1,df)));return x<s[0]?'negligible':x<s[1]?'small':x<s[2]?'medium':'large'}};
 function pairsNum(D,a,b){const A=colVals(D,a),B=colVals(D,b),x=[],y=[];for(let i=0;i<A.length;i++)if(isNum(A[i])&&isNum(B[i])){x.push(+A[i]);y.push(+B[i])}return[x,y]}
@@ -381,7 +390,8 @@ function outliers(v){const q1=ST.quantile(v,.25),q3=ST.quantile(v,.75),i=q3-q1;r
 
 /* choose the test for a goal + variables */
 function recommend(D,goal,o){
- if(goal==='describe'){const t=D.cols.find(c=>c.name===o.y).type;if(t==='cat')return{kind:'freq',y:o.y,why:['⟨b⟩'+(o.y)+'⟨/b⟩ is a category, so the summary is counts and percentages.']};
+ if(goal==='describe'){const t=D.cols.find(c=>c.name===o.y).type;if(t==='cat'){const p0=+o.p0;if(o.p0!==''&&o.p0!=null&&p0>0&&p0<1&&o.lev)return{kind:'prop1',y:o.y,lev:o.lev,p0,why:['⟨b⟩'+(o.y)+'⟨/b⟩ is a category and you gave a share to test against ('+p0+'), so this is a one-proportion z-test, the AP Statistics 1-PropZTest.'],alt:{kind:'freq',y:o.y}};
+   return{kind:'freq',y:o.y,why:['⟨b⟩'+(o.y)+'⟨/b⟩ is a category, so the summary is counts and percentages.','To test one share against a value, type it in "Test the share against".']}}
   return o.mu!==''&&o.mu!=null&&isFinite(o.mu)?{kind:'one',y:o.y,mu:+o.mu,why:['You gave a value to compare against ('+o.mu+'), so this is a one-sample t-test.']}:{kind:'describe',y:o.y,why:['A full summary with a normality check.']}}
  if(goal==='compare'){if(o.paired){const[a,b]=pairsNum(D,o.a,o.b);const d=a.map((x,i)=>x-b[i]);const n=normOK(d);
    return n.ok?{kind:'paired',a:o.a,b:o.b,why:['The same people were measured twice, so the scores are paired.','The differences look close enough to normal'+(n.big?' (and with 30+ pairs the test is robust anyway)':'')+'.'],alt:{kind:'wil',a:o.a,b:o.b}}
@@ -399,7 +409,7 @@ function recommend(D,goal,o){
  if(goal==='assoc'){const[a,b]=catPairs(D,o.a,o.b);const t=ST.chisqIndep(a,b);if(t.R.length<2||t.C.length<2)return{error:'Each variable needs at least two categories.'};
   if(t.R.length*t.C.length>80)return{error:'Too many categories for a readable table. Pick variables with fewer levels.'};
   const low=t.lowCells/t.cells;return t.R.length===2&&t.C.length===2&&t.lowCells>0?{kind:'fisher',a:o.a,b:o.b,why:['Both variables are categories.','It is a 2 × 2 table with an expected count below 5, so Fisher\'s exact test replaces chi-square.'],alt:{kind:'chisq',a:o.a,b:o.b}}
-   :{kind:'chisq',a:o.a,b:o.b,why:['Both variables are categories, so the question is whether they are linked.',low>.2?'Note: '+Math.round(low*100)+'% of cells expect fewer than 5, so treat the p-value with care or merge categories.':'Every cell has enough expected counts.']}}
+   :{kind:'chisq',a:o.a,b:o.b,...(t.R.length===2&&t.C.length===2?{alt:{kind:'prop2',a:o.a,b:o.b}}:{}),why:['Both variables are categories, so the question is whether they are linked.',low>.2?'Note: '+Math.round(low*100)+'% of cells expect fewer than 5, so treat the p-value with care or merge categories.':'Every cell has enough expected counts.']}}
  if(goal==='predict'){const yt=D.cols.find(c=>c.name===o.y).type;const lv=new Set(colVals(D,o.y).filter(v=>v!=='')).size;if(!o.xs||!o.xs.length)return{error:'Pick at least one predictor.'};
   if(yt==='cat'){if(lv!==2)return{error:'"'+o.y+'" has '+lv+' categories. Logistic regression here needs exactly two.'};return{kind:'logit',y:o.y,xs:o.xs,why:['⟨b⟩'+(o.y)+'⟨/b⟩ has two outcomes, so logistic regression models the odds of one of them.']}}
   return{kind:'ols',y:o.y,xs:o.xs,why:['⟨b⟩'+(o.y)+'⟨/b⟩ is a number, so linear regression estimates how much it changes with each predictor, holding the others fixed.']}}
@@ -423,6 +433,26 @@ function run(D,spec,alpha){alpha=alpha||.05;const k=spec.kind;const R={spec,kind
   R.plain.push(yes(g.p)?'The categories are not equally common.':'The counts are close enough to equal that the difference could be chance.');
   R.checks.push({s:Math.min(...g.E)>=5?'ok':'warn',t:'Expected count per category is '+f2(g.E[0],1)+(Math.min(...g.E)>=5?', at least 5.':', below 5, so the test is rough.')});
   R.charts.push(CH.bars(g.cats,g.O,spec.y));return R}
+ if(k==='prop1'){const v=colVals(D,spec.y).filter(x=>x!==''&&x!=null);const x=v.filter(z=>z===spec.lev).length,n=v.length;const t=ST.propZ1(x,n,spec.p0);
+  R.stats={z:t.z,p:t.p,ph:t.ph,h:t.h};
+  R.tables.push({cap:'One-proportion z-test: share of "'+spec.lev+'" in '+spec.y,head:['Count','N','p̂','p₀','z','p','95% CI (Wald)','95% CI (Wilson)'],rows:[[x,n,fr(t.ph),fr(spec.p0),f2(t.z),fpT(t.p),fr(t.ciLo)+', '+fr(t.ciHi),fr(t.wLo)+', '+fr(t.wHi)]]});
+  R.apa='A one-proportion z-test '+(yes(t.p)?'showed':'did not show')+' that the share of '+spec.y+' = '+spec.lev+' (p̂ = '+fr(t.ph)+', n = '+n+') differs from '+fr(spec.p0)+', z = '+f2(t.z)+', p '+fp(t.p)+', 95% CI ['+fr(t.ciLo)+', '+fr(t.ciHi)+'].';
+  R.plain.push(Math.round(t.ph*100)+'% are "'+spec.lev+'" ('+x+' of '+n+'), against the '+Math.round(spec.p0*100)+'% you tested. '+(yes(t.p)?'That gap is bigger than chance would explain.':'Chance could explain a gap this size.'));
+  R.plain.push('The 95% confidence interval runs from '+Math.round(t.ciLo*100)+'% to '+Math.round(t.ciHi*100)+'%.');
+  R.checks.push({s:t.large?'ok':'warn',t:'Large counts: n × p₀ = '+f2(n*spec.p0,1)+' and n × (1 − p₀) = '+f2(n*(1-spec.p0),1)+(t.large?', both at least 10.':'. One is below 10, so the normal approximation is rough.')});
+  R.checks.push({s:'info',t:'Random sample, and under 10% of the population if sampled without replacement: check these from how the data were collected.'});
+  R.charts.push(CH.bars([spec.lev,'Other'],[x,n-x],spec.y));return R}
+ if(k==='prop2'){const[a,b]=catPairs(D,spec.a,spec.b);const T=ST.chisqIndep(a,b);if(T.R.length!==2||T.C.length!==2){R.apa='This test needs two groups and two outcomes.';return R}
+  const lev=T.C[0];const x1=T.O[0][0],n1=T.rs[0],x2=T.O[1][0],n2=T.rs[1];const t=ST.propZ2(x1,n1,x2,n2);
+  R.stats={z:t.z,p:t.p,diff:t.diff,h:t.h};
+  R.tables.push({cap:'Share of '+spec.b+' = "'+lev+'" in each group of '+spec.a,head:['Group','Count','N','Share'],rows:[[T.R[0],x1,n1,fr(t.p1)],[T.R[1],x2,n2,fr(t.p2)]]});
+  R.tables.push({cap:'Two-proportion z-test (pooled)',head:['Difference','z','p','95% CI of difference','Pooled p̂'],rows:[[fr(t.diff),f2(t.z),fpT(t.p),fr(t.ciLo)+', '+fr(t.ciHi),fr(t.pp)]]});
+  R.apa='A two-proportion z-test '+(yes(t.p)?'showed':'did not show')+' a difference in the share of '+spec.b+' = '+lev+' between '+spec.a+' = '+T.R[0]+' ('+fr(t.p1)+', n = '+n1+') and '+T.R[1]+' ('+fr(t.p2)+', n = '+n2+'), z = '+f2(t.z)+', p '+fp(t.p)+', 95% CI of the difference ['+fr(t.ciLo)+', '+fr(t.ciHi)+'].';
+  R.plain.push(Math.round(t.p1*100)+'% of '+T.R[0]+' and '+Math.round(t.p2*100)+'% of '+T.R[1]+' are "'+lev+'", a gap of '+Math.round(Math.abs(t.diff)*100)+' points. '+(yes(t.p)?'That is more than chance would explain.':'Chance could explain a gap this size.'));
+  R.plain.push('This gives the same p-value as the chi-square test on the same table, because z² = χ² ('+f2(t.z*t.z)+').');
+  R.checks.push({s:t.large?'ok':'warn',t:t.large?'Large counts: every success and failure count is at least 10.':'Some success or failure counts are below 10, so the normal approximation is rough. Fisher\'s exact test is safer.'});
+  R.checks.push({s:'info',t:'The two groups should be independent random samples or randomly assigned groups.'});
+  R.charts.push(CH.bars([String(T.R[0]),String(T.R[1])],[+(t.p1*100).toFixed(1),+(t.p2*100).toFixed(1)],'% "'+lev+'"'));return R}
  if(k==='one'){const v=ST.num(colVals(D,spec.y));const t=ST.ttestOne(v,spec.mu);R.stats={t:t.t,df:t.df,p:t.p,d:t.d,mean:t.mean};
   R.tables.push({cap:'One-sample t-test, '+spec.y+' against '+spec.mu,head:['N','M','SD','t','df','p','Mean diff.','95% CI','d'],rows:[[t.n,f2(t.mean),f2(t.sd),f2(t.t),t.df,fpT(t.p),f2(t.diff),f2(t.ciLo)+', '+f2(t.ciHi),f2(t.d)]]});
   R.apa='The mean of '+spec.y+' (M = '+f2(t.mean)+', SD = '+f2(t.sd)+') was '+(yes(t.p)?'significantly '+(t.diff>0?'higher':'lower')+' than':'not significantly different from')+' '+spec.mu+', t('+t.df+') = '+f2(t.t)+', p '+fp(t.p)+', d = '+f2(t.d)+'.';
@@ -643,7 +673,7 @@ function homeHTML(){return`
  <div class="feat">
   <div><h3>It explains itself</h3><p>Every result comes with what it means in everyday words, how big the effect is, and what the confidence interval says.</p></div>
   <div><h3>Assumption checks with a fix</h3><p>When a check fails, Statsmith says which test to use instead and switches with one click.</p></div>
-  <div><h3>Plan the sample size first</h3><p>Plan a study tells you how many people you need, draws the power curve and writes the methods sentence. All 88 reference results match SciPy and statsmodels.</p></div>
+  <div><h3>Plan the sample size first</h3><p>Plan a study tells you how many people you need, draws the power curve and writes the methods sentence. All 101 reference results match SciPy and statsmodels.</p></div>
   <div><h3>Assignments that grade themselves</h3><p>Teachers pick the questions. Students get instant feedback that names the mistake, not just "wrong".</p></div>
   <div><h3>Everyone gets their own numbers</h3><p>Each student works on a resampled copy of the class data, so one answer cannot be passed around.</p></div>
   <div><h3>See where the class is stuck</h3><p>The class view shows which question tripped people up and the most common mistake on it.</p></div>
@@ -668,7 +698,7 @@ function homeHTML(){return`
  <details class="faq"><summary>Is it really free?</summary><p>Yes. The lab and class assignments are free. Statsmith runs on your device, so it costs almost nothing to serve.</p></details>
  <details class="faq"><summary>Where does my data go?</summary><p>Nowhere. Every calculation runs in your browser. Data only leaves your device when you copy a code or save a file yourself.</p></details>
  <details class="faq"><summary>Which tests does it run?</summary><p>Descriptives, Shapiro-Wilk, one-sample, Welch and Student t-tests, paired t-test, one-way and Welch ANOVA with Tukey, Levene, Mann-Whitney, Wilcoxon signed-rank, Kruskal-Wallis, Pearson and Spearman correlation, chi-square (independence and goodness of fit), Fisher's exact test, linear regression and logistic regression.</p></details>
- <details class="faq"><summary>How accurate is it?</summary><p>Each test was checked against SciPy and statsmodels on the same data: 72 reference results, plus 16 sample-size and power results, including exact p-values, Tukey p-values and regression standard errors, all match. Like R, it uses exact Mann-Whitney and Wilcoxon p-values for small samples without ties.</p></details>
+ <details class="faq"><summary>How accurate is it?</summary><p>Each test was checked against SciPy and statsmodels on the same data: 72 reference results, plus 16 sample-size and power results and 13 proportion-test results, including exact p-values, Tukey p-values and regression standard errors, all match. Like R, it uses exact Mann-Whitney and Wilcoxon p-values for small samples without ties.</p></details>
  <details class="faq"><summary>Can students just ask a chatbot?</summary><p>They can ask a chatbot to explain, which is fine. But each student's data is a different resample, and answers are checked against their own copy. An answer worked out on the class data is flagged in the teacher's view, and the full APA sentence check needs their own numbers.</p></details>
  <details class="faq"><summary>Do students need an account?</summary><p>No. Students open the assignment, type their name and work. When they finish, they copy a completion code and send it to you, for example through your class page. You paste the codes into the class view.</p></details>
  <details class="faq"><summary>Can I use my own data?</summary><p>Yes. Paste from Excel or Google Sheets, or open a CSV. Columns are typed as numbers or categories automatically, and you can switch any of them.</p></details>
@@ -712,11 +742,15 @@ function drawVars(){const el=$('#vars');if(!el)return;const D=S.D,o=S.o;const nu
   h+=o.paired?'<div class="row">'+'<div>'+sel('va','First measure',nums,o.a)+'</div><div>'+sel('vb','Second measure',nums,o.b)+'</div></div>':'<div class="row"><div>'+sel('vy','Number to compare',nums,o.y)+'</div><div>'+sel('vg','Groups',cats,o.g)+'</div></div>'}
  if(S.goal==='relate')h+='<div class="row"><div>'+sel('vx','First number (x)',nums,o.x)+'</div><div>'+sel('vy','Second number (y)',nums,o.y)+'</div></div>';
  if(S.goal==='assoc')h+='<div class="row"><div>'+sel('va','First category',cats,o.a)+'</div><div>'+sel('vb','Second category',cats,o.b)+'</div></div>';
- if(S.goal==='describe')h+='<div class="row"><div>'+sel('vy','Variable',all,o.y)+'</div><div><label class="f" for="vmu">Compare the mean to (optional)</label><input id="vmu" type="number" step="any" value="'+esc(o.mu||'')+'" placeholder="e.g. 70"></div></div>';
+ if(S.goal==='describe'){const yc=D.cols.find(c=>c.name===o.y);if(yc&&yc.type==='cat'){const lv=[...new Set(colVals(D,o.y).filter(v=>v!==''&&v!=null))].sort();if(!lv.includes(o.lev))o.lev=lv[0];
+  h+='<div class="row"><div>'+sel('vy','Variable',all,o.y)+'</div><div>'+sel('vlev','Share of',lv,o.lev,'Choose…')+'</div><div><label class="f" for="vp0">Test the share against (optional)</label><input id="vp0" type="number" step="any" min="0" max="1" value="'+esc(o.p0||'')+'" placeholder="e.g. 0.5"></div></div>'}
+  else h+='<div class="row"><div>'+sel('vy','Variable',all,o.y)+'</div><div><label class="f" for="vmu">Compare the mean to (optional)</label><input id="vmu" type="number" step="any" value="'+esc(o.mu||'')+'" placeholder="e.g. 70"></div></div>'}
  if(S.goal==='predict'){h+=sel('vy','Outcome',all,o.y)+'<label class="f">Predictors</label><div class="row" style="gap:6px">'+all.filter(c=>c!==o.y).map(c=>'<label class="sw" style="flex:none;min-width:0;border:1px solid var(--line);border-radius:8px;padding:5px 9px"><input type="checkbox" data-x="'+esc(c)+'"'+((o.xs||[]).includes(c)?' checked':'')+'> '+esc(c)+'</label>').join('')+'</div>'}
  el.innerHTML=h;
  $$('[data-pair]',el).forEach(b=>b.onclick=()=>{o.paired=b.dataset.pair==='1';drawVars();autoRun()});
- [['va','a'],['vb','b'],['vy','y'],['vg','g'],['vx','x']].forEach(([id,k])=>{const s=$('#'+id,el);if(s)s.onchange=()=>{o[k]=s.value;if(S.goal==='predict'&&o.xs)o.xs=o.xs.filter(x=>x!==o.y);if(S.goal==='predict')drawVars();autoRun()}});
+ [['va','a'],['vb','b'],['vy','y'],['vg','g'],['vx','x']].forEach(([id,k])=>{const s=$('#'+id,el);if(s)s.onchange=()=>{o[k]=s.value;if(S.goal==='predict'&&o.xs)o.xs=o.xs.filter(x=>x!==o.y);if(S.goal==='predict'||(S.goal==='describe'&&k==='y'))drawVars();autoRun()}});
+ const lvS=$('#vlev',el);if(lvS)lvS.onchange=()=>{o.lev=lvS.value;autoRun()};
+ const p0=$('#vp0',el);if(p0)p0.oninput=()=>{o.p0=p0.value;p0.classList.toggle('bad',p0.value!==''&&!(+p0.value>0&&+p0.value<1));clearTimeout(p0.t);p0.t=setTimeout(autoRun,350)};
  const mu=$('#vmu',el);if(mu)mu.oninput=()=>{o.mu=mu.value;clearTimeout(mu.t);mu.t=setTimeout(autoRun,350)};
  $$('[data-x]',el).forEach(c=>c.onchange=()=>{o.xs=$$('[data-x]',el).filter(x=>x.checked).map(x=>x.dataset.x);autoRun()})}
 function ready(){const o=S.o;switch(S.goal){case'compare':return o.paired?o.a&&o.b&&o.a!==o.b:o.y&&o.g;case'relate':return o.x&&o.y&&o.x!==o.y;case'assoc':return o.a&&o.b&&o.a!==o.b;case'describe':return!!o.y;case'predict':return o.y&&o.xs&&o.xs.length}return false}
@@ -734,7 +768,7 @@ function drawResult(){const el=$('#result');if(!el)return;const R=S.R,rec=S.rec;
  h+='<h4>In plain words</h4><div class="plain">'+R.plain.map(p=>'<p>'+rich(p)+'</p>').join('')+'</div>';
  R.charts.filter(Boolean).forEach(c=>{h+='<h4>'+esc(c.title||'Chart')+'</h4>'+(c.legend?'<div class="legend">'+c.legend.map(l=>'<span><i style="background:'+l[0]+'"></i>'+esc(l[1])+'</span>').join('')+'</div>':'')+'<div class="chart">'+c.svg+'</div>'+(c.note?'<p class="note">'+esc(c.note)+'</p>':'')});
  h+='<h4>Tables</h4>'+R.tables.map(tableHTML).join('');
- if(R.checks.length)h+='<h4>Assumption checks</h4><div class="checks">'+R.checks.map(c=>'<div class="ck '+c.s+'"><i>'+(c.s==='ok'?'✓':'!')+'</i><span>'+rich(c.t)+'</span></div>').join('')+'</div>';
+ if(R.checks.length)h+='<h4>Assumption checks</h4><div class="checks">'+R.checks.map(c=>'<div class="ck '+c.s+'"><i>'+(c.s==='ok'?'✓':c.s==='info'?'i':'!')+'</i><span>'+rich(c.t)+'</span></div>').join('')+'</div>';
  el.innerHTML=h+'</div>';
  const a=$('#alt');if(a)a.onclick=()=>{S.chosen=isRec?{...rec.alt}:null;S.chosenFor=JSON.stringify(S.o)+S.goal;runShow(S.chosen||rec)};
  const a2=$('#alt2');if(a2)a2.onclick=()=>{S.chosen=extra;S.chosenFor=JSON.stringify(S.o)+S.goal;runShow(extra)};
@@ -865,6 +899,7 @@ function planFromResult(R){const st=R.stats||{},k=R.kind;const P={...P0,src:'an 
  else if(k==='paired'&&st.d)Object.assign(P,{k:'paired',es:Math.abs(st.d)});
  else if(k==='one'&&st.d)Object.assign(P,{k:'one',es:Math.abs(st.d)});
  else if(k==='anova'&&st.eta2!=null)Object.assign(P,{k:'anova',es:Math.sqrt(st.eta2/(1-st.eta2)),k3:st.df1+1});
+ else if(k==='prop2'&&st.h!=null)Object.assign(P,{k:'prop2',es:Math.abs(st.h)});
  else if(k==='pearson'&&st.r!=null)Object.assign(P,{k:'corr',es:Math.min(.99,Math.abs(st.r))});
  else if(k==='ols'&&st.r2!=null)Object.assign(P,{k:'reg',es:st.r2/(1-st.r2),p:Math.max(1,(R.spec&&R.spec.xs||[]).length)});
  else if(k==='chisq'&&st.V!=null){const df=st.df||1;Object.assign(P,{k:'chisq',es:st.V*Math.sqrt(Math.min(2,df+1)-1||1),rows:2,cols:df+1})}
@@ -874,13 +909,13 @@ function planHash(h){const P={...P0};h.slice(3).split('&').forEach(kv=>{const[k,
  ['es','alpha','pw','n','tails','k3','p','rows','cols','ratio'].forEach(k=>{if(!isFinite(P[k]))P[k]=P0[k]});if(!['n','power','es'].includes(P.solve))P.solve='n';S.plan=P;go('plan')}
 
 /* ================= Class mode ================= */
-const STATKEY={one:['t','t'],ind:['t','t'],indS:['t','t'],paired:['t','t'],anova:['F','F'],kw:['H','H'],mw:['U','U'],wil:['V','V'],pearson:['r','r'],spearman:['rho','ρ'],chisq:['x2','χ²'],freq:['x2','χ²'],fisher:['or','the odds ratio'],ols:['r2','R²'],logit:['lr','the likelihood-ratio χ²'],describe:['mean','the mean']};
+const STATKEY={one:['t','t'],ind:['t','t'],indS:['t','t'],paired:['t','t'],anova:['F','F'],kw:['H','H'],mw:['U','U'],wil:['V','V'],pearson:['r','r'],spearman:['rho','ρ'],chisq:['x2','χ²'],freq:['x2','χ²'],fisher:['or','the odds ratio'],ols:['r2','R²'],logit:['lr','the likelihood-ratio χ²'],describe:['mean','the mean'],prop1:['z','z'],prop2:['z','z']};
 const EFFKEY={one:['d',"Cohen's d"],ind:['d',"Cohen's d"],indS:['d',"Cohen's d"],paired:['d','dz'],anova:['eta2','η²'],kw:['eps2','ε²'],mw:['r','the rank-biserial r'],wil:['r','the rank-biserial r'],chisq:['V',"Cramér's V"]};
-const FAM={ind:['ind','mw','paired','anova'],indS:['ind','mw','paired','anova'],mw:['mw','ind','wil','kw'],anova:['anova','kw','ind','chisq'],kw:['kw','anova','mw','chisq'],paired:['paired','wil','ind','mw'],wil:['wil','paired','mw','ind'],pearson:['pearson','spearman','chisq','ind'],spearman:['spearman','pearson','chisq','mw'],chisq:['chisq','fisher','ind','pearson'],fisher:['fisher','chisq','ind','mw'],ols:['ols','logit','pearson','anova'],logit:['logit','ols','chisq','ind'],one:['one','ind','paired','chisq'],freq:['freq','chisq','one','ind'],describe:['describe','one','ind','freq']};
+const FAM={ind:['ind','mw','paired','anova'],indS:['ind','mw','paired','anova'],mw:['mw','ind','wil','kw'],anova:['anova','kw','ind','chisq'],kw:['kw','anova','mw','chisq'],paired:['paired','wil','ind','mw'],wil:['wil','paired','mw','ind'],pearson:['pearson','spearman','chisq','ind'],spearman:['spearman','pearson','chisq','mw'],chisq:['chisq','fisher','ind','pearson'],fisher:['fisher','chisq','ind','mw'],ols:['ols','logit','pearson','anova'],logit:['logit','ols','chisq','ind'],one:['one','ind','paired','chisq'],freq:['freq','chisq','one','ind'],describe:['describe','one','ind','freq'],prop1:['prop1','freq','one','prop2'],prop2:['prop2','chisq','fisher','ind']};
 const PARTS={test:'Which test fits?',stat:'The test statistic',p:'The p-value',effect:'The effect size',decision:'The decision',apa:'The APA write-up'};
 function partsFor(kind){const p=[];if(!['describe','freq'].includes(kind))p.push('test');if(STATKEY[kind])p.push('stat');if(kind!=='describe')p.push('p');if(EFFKEY[kind])p.push('effect');if(kind!=='describe')p.push('decision');p.push('apa');return p}
 const pOf=R=>R.kind==='anova'&&/^A Welch/.test(R.apa)?R.stats.welchP:R.stats.p;
-function promptFor(spec){switch(spec.kind){case'ind':case'indS':case'mw':case'anova':case'kw':return'Compare '+spec.y+' across the '+spec.g+' groups.';case'paired':case'wil':return'Compare '+spec.a+' with '+spec.b+' for the same people.';case'pearson':case'spearman':return'Is '+spec.x+' related to '+spec.y+'?';case'chisq':case'fisher':return'Is '+spec.a+' linked to '+spec.b+'?';case'ols':case'logit':return'Predict '+spec.y+' from '+spec.xs.join(', ')+'.';case'one':return'Is the mean of '+spec.y+' different from '+spec.mu+'?';default:return'Describe '+spec.y+'.'}}
+function promptFor(spec){switch(spec.kind){case'ind':case'indS':case'mw':case'anova':case'kw':return'Compare '+spec.y+' across the '+spec.g+' groups.';case'paired':case'wil':return'Compare '+spec.a+' with '+spec.b+' for the same people.';case'pearson':case'spearman':return'Is '+spec.x+' related to '+spec.y+'?';case'chisq':case'fisher':return'Is '+spec.a+' linked to '+spec.b+'?';case'ols':case'logit':return'Predict '+spec.y+' from '+spec.xs.join(', ')+'.';case'one':return'Is the mean of '+spec.y+' different from '+spec.mu+'?';case'prop1':return'Is the share of '+spec.y+' = '+spec.lev+' different from '+spec.p0+'?';case'prop2':return'Is the share of '+spec.b+' different between the '+spec.a+' groups?';default:return'Describe '+spec.y+'.'}}
 function partLabel(q,part){const k=q.spec.kind;if(part==='stat')return'What is '+STATKEY[k][1]+'? (2 decimals)';if(part==='effect')return'What is '+EFFKEY[k][1]+'? (2 decimals)';if(part==='p')return'What is the p-value? (3 decimals, or type <.001)';if(part==='decision')return'At α = '+(q.alpha||.05)+', what do you decide?';if(part==='apa')return'Write the result as one APA sentence.';return'Which test fits this question?'}
 function keyFor(q,R,part){const k=q.spec.kind;if(part==='stat')return R.stats[STATKEY[k][0]];if(part==='effect')return R.stats[EFFKEY[k][0]];if(part==='p')return pOf(R);if(part==='decision')return pOf(R)<(q.alpha||.05)?'reject':'keep';return null}
 const close2=(a,b)=>Math.abs(a-b)<=Math.max(.011,Math.abs(b)*.006);
@@ -888,7 +923,7 @@ function parseAns(s){s=String(s).trim().replace(/^[a-zA-Zα-ωΑ-Ω²χρ ]+=\s*
 /* checks one item; returns {ok, msg, mis} */
 function checkItem(st,q,part,raw){const D=st.D;let R;try{R=run(D,q.spec,q.alpha||.05)}catch(e){return{ok:false,msg:'This question could not be checked on your data.'}}if(R.error)return{ok:false,msg:R.error};const k=q.spec.kind;
  if(part==='test'){let ok=raw===k||(['ind','indS'].includes(k)&&['ind','indS'].includes(raw));let rk=null;try{const rr=recommend(D,q.goal,q.o);rk=rr.kind}catch(e){}if(!ok&&raw===rk)ok=true;if(ok)return{ok:true,msg:'Right. '+KIND[raw]+' fits.'};
-  const why={paired:'Paired tests are for the same people measured twice. Here the groups are different people.',wil:'The Wilcoxon signed-rank test is for the same people measured twice.',ind:'A t-test compares exactly two groups on a number.',anova:'ANOVA is for three or more groups.',kw:'Kruskal-Wallis is for three or more groups.',mw:'Mann-Whitney compares two independent groups on a number. Check whether this question has two groups and whether the normality checks fail.',chisq:'Chi-square links two categories, but this question is about a number.',fisher:"Fisher's test is for a 2 × 2 table of counts.",pearson:'A correlation links two numbers. Look at what kind of variables this question uses.',spearman:'A correlation links two numbers. Look at what kind of variables this question uses.',ols:'Linear regression predicts a number from several predictors.',logit:'Logistic regression predicts a yes-or-no outcome.',one:'A one-sample test compares one mean with a fixed value.'};
+  const why={paired:'Paired tests are for the same people measured twice. Here the groups are different people.',wil:'The Wilcoxon signed-rank test is for the same people measured twice.',ind:'A t-test compares exactly two groups on a number.',anova:'ANOVA is for three or more groups.',kw:'Kruskal-Wallis is for three or more groups.',mw:'Mann-Whitney compares two independent groups on a number. Check whether this question has two groups and whether the normality checks fail.',chisq:'Chi-square links two categories, but this question is about a number.',fisher:"Fisher's test is for a 2 × 2 table of counts.",prop1:'A one-proportion z-test compares one share with a set value.',prop2:'A two-proportion z-test compares a yes/no share between two groups.',freq:'Counting categories describes the data but does not test this question.',pearson:'A correlation links two numbers. Look at what kind of variables this question uses.',spearman:'A correlation links two numbers. Look at what kind of variables this question uses.',ols:'Linear regression predicts a number from several predictors.',logit:'Logistic regression predicts a yes-or-no outcome.',one:'A one-sample test compares one mean with a fixed value.'};
   return{ok:false,msg:'Not this one. '+(why[raw]||'Think about how many groups there are, whether they are the same people, and whether the outcome is a number or a category.'),mis:'test:'+raw}}
  if(part==='decision'){const key=keyFor(q,R,part);if(raw===key)return{ok:true,msg:key==='reject'?'Right: p is below α, so reject the null hypothesis.':'Right: p is not below α, so you do not reject the null hypothesis.'};return{ok:false,msg:'Compare the p-value with α = '+(q.alpha||.05)+'. Reject only when p is smaller.',mis:'decision'}}
  if(part==='apa'){const txt=String(raw);if(txt.trim().length<20)return{ok:false,msg:'Write a full sentence, with the statistic and the p-value.'};const want=[];const sv=R.stats[(STATKEY[k]||[])[0]],pv=pOf(R);const nums=(txt.match(/-?\d*\.?\d+/g)||[]).map(Number);

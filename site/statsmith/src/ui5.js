@@ -34,11 +34,15 @@ function drawVars(){const el=$('#vars');if(!el)return;const D=S.D,o=S.o;const nu
   h+=o.paired?'<div class="row">'+'<div>'+sel('va','First measure',nums,o.a)+'</div><div>'+sel('vb','Second measure',nums,o.b)+'</div></div>':'<div class="row"><div>'+sel('vy','Number to compare',nums,o.y)+'</div><div>'+sel('vg','Groups',cats,o.g)+'</div></div>'}
  if(S.goal==='relate')h+='<div class="row"><div>'+sel('vx','First number (x)',nums,o.x)+'</div><div>'+sel('vy','Second number (y)',nums,o.y)+'</div></div>';
  if(S.goal==='assoc')h+='<div class="row"><div>'+sel('va','First category',cats,o.a)+'</div><div>'+sel('vb','Second category',cats,o.b)+'</div></div>';
- if(S.goal==='describe')h+='<div class="row"><div>'+sel('vy','Variable',all,o.y)+'</div><div><label class="f" for="vmu">Compare the mean to (optional)</label><input id="vmu" type="number" step="any" value="'+esc(o.mu||'')+'" placeholder="e.g. 70"></div></div>';
+ if(S.goal==='describe'){const yc=D.cols.find(c=>c.name===o.y);if(yc&&yc.type==='cat'){const lv=[...new Set(colVals(D,o.y).filter(v=>v!==''&&v!=null))].sort();if(!lv.includes(o.lev))o.lev=lv[0];
+  h+='<div class="row"><div>'+sel('vy','Variable',all,o.y)+'</div><div>'+sel('vlev','Share of',lv,o.lev,'Choose…')+'</div><div><label class="f" for="vp0">Test the share against (optional)</label><input id="vp0" type="number" step="any" min="0" max="1" value="'+esc(o.p0||'')+'" placeholder="e.g. 0.5"></div></div>'}
+  else h+='<div class="row"><div>'+sel('vy','Variable',all,o.y)+'</div><div><label class="f" for="vmu">Compare the mean to (optional)</label><input id="vmu" type="number" step="any" value="'+esc(o.mu||'')+'" placeholder="e.g. 70"></div></div>'}
  if(S.goal==='predict'){h+=sel('vy','Outcome',all,o.y)+'<label class="f">Predictors</label><div class="row" style="gap:6px">'+all.filter(c=>c!==o.y).map(c=>'<label class="sw" style="flex:none;min-width:0;border:1px solid var(--line);border-radius:8px;padding:5px 9px"><input type="checkbox" data-x="'+esc(c)+'"'+((o.xs||[]).includes(c)?' checked':'')+'> '+esc(c)+'</label>').join('')+'</div>'}
  el.innerHTML=h;
  $$('[data-pair]',el).forEach(b=>b.onclick=()=>{o.paired=b.dataset.pair==='1';drawVars();autoRun()});
- [['va','a'],['vb','b'],['vy','y'],['vg','g'],['vx','x']].forEach(([id,k])=>{const s=$('#'+id,el);if(s)s.onchange=()=>{o[k]=s.value;if(S.goal==='predict'&&o.xs)o.xs=o.xs.filter(x=>x!==o.y);if(S.goal==='predict')drawVars();autoRun()}});
+ [['va','a'],['vb','b'],['vy','y'],['vg','g'],['vx','x']].forEach(([id,k])=>{const s=$('#'+id,el);if(s)s.onchange=()=>{o[k]=s.value;if(S.goal==='predict'&&o.xs)o.xs=o.xs.filter(x=>x!==o.y);if(S.goal==='predict'||(S.goal==='describe'&&k==='y'))drawVars();autoRun()}});
+ const lvS=$('#vlev',el);if(lvS)lvS.onchange=()=>{o.lev=lvS.value;autoRun()};
+ const p0=$('#vp0',el);if(p0)p0.oninput=()=>{o.p0=p0.value;p0.classList.toggle('bad',p0.value!==''&&!(+p0.value>0&&+p0.value<1));clearTimeout(p0.t);p0.t=setTimeout(autoRun,350)};
  const mu=$('#vmu',el);if(mu)mu.oninput=()=>{o.mu=mu.value;clearTimeout(mu.t);mu.t=setTimeout(autoRun,350)};
  $$('[data-x]',el).forEach(c=>c.onchange=()=>{o.xs=$$('[data-x]',el).filter(x=>x.checked).map(x=>x.dataset.x);autoRun()})}
 function ready(){const o=S.o;switch(S.goal){case'compare':return o.paired?o.a&&o.b&&o.a!==o.b:o.y&&o.g;case'relate':return o.x&&o.y&&o.x!==o.y;case'assoc':return o.a&&o.b&&o.a!==o.b;case'describe':return!!o.y;case'predict':return o.y&&o.xs&&o.xs.length}return false}
@@ -56,7 +60,7 @@ function drawResult(){const el=$('#result');if(!el)return;const R=S.R,rec=S.rec;
  h+='<h4>In plain words</h4><div class="plain">'+R.plain.map(p=>'<p>'+rich(p)+'</p>').join('')+'</div>';
  R.charts.filter(Boolean).forEach(c=>{h+='<h4>'+esc(c.title||'Chart')+'</h4>'+(c.legend?'<div class="legend">'+c.legend.map(l=>'<span><i style="background:'+l[0]+'"></i>'+esc(l[1])+'</span>').join('')+'</div>':'')+'<div class="chart">'+c.svg+'</div>'+(c.note?'<p class="note">'+esc(c.note)+'</p>':'')});
  h+='<h4>Tables</h4>'+R.tables.map(tableHTML).join('');
- if(R.checks.length)h+='<h4>Assumption checks</h4><div class="checks">'+R.checks.map(c=>'<div class="ck '+c.s+'"><i>'+(c.s==='ok'?'✓':'!')+'</i><span>'+rich(c.t)+'</span></div>').join('')+'</div>';
+ if(R.checks.length)h+='<h4>Assumption checks</h4><div class="checks">'+R.checks.map(c=>'<div class="ck '+c.s+'"><i>'+(c.s==='ok'?'✓':c.s==='info'?'i':'!')+'</i><span>'+rich(c.t)+'</span></div>').join('')+'</div>';
  el.innerHTML=h+'</div>';
  const a=$('#alt');if(a)a.onclick=()=>{S.chosen=isRec?{...rec.alt}:null;S.chosenFor=JSON.stringify(S.o)+S.goal;runShow(S.chosen||rec)};
  const a2=$('#alt2');if(a2)a2.onclick=()=>{S.chosen=extra;S.chosenFor=JSON.stringify(S.o)+S.goal;runShow(extra)};

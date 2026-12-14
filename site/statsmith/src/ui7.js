@@ -104,6 +104,7 @@ function planFromResult(R){const st=R.stats||{},k=R.kind;const P={...P0,src:'an 
  else if(k==='paired'&&st.d)Object.assign(P,{k:'paired',es:Math.abs(st.d)});
  else if(k==='one'&&st.d)Object.assign(P,{k:'one',es:Math.abs(st.d)});
  else if(k==='anova'&&st.eta2!=null)Object.assign(P,{k:'anova',es:Math.sqrt(st.eta2/(1-st.eta2)),k3:st.df1+1});
+ else if(k==='prop2'&&st.h!=null)Object.assign(P,{k:'prop2',es:Math.abs(st.h)});
  else if(k==='pearson'&&st.r!=null)Object.assign(P,{k:'corr',es:Math.min(.99,Math.abs(st.r))});
  else if(k==='ols'&&st.r2!=null)Object.assign(P,{k:'reg',es:st.r2/(1-st.r2),p:Math.max(1,(R.spec&&R.spec.xs||[]).length)});
  else if(k==='chisq'&&st.V!=null){const df=st.df||1;Object.assign(P,{k:'chisq',es:st.V*Math.sqrt(Math.min(2,df+1)-1||1),rows:2,cols:df+1})}
