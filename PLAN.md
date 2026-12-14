@@ -40,3 +40,6 @@ Sources: Capterra pricing pages (SignUpGenius, SignUp.com, My Music Staff, When 
 | Free | $0 | 3 sheets, 50 sign-ups each, waitlists, calendar, no ads |
 | Pro | $5/mo or $40/yr | Unlimited, email reminders, branding, CSV |
 | Team | $12/mo | Pro + 5 organizers, shared contacts, hours report |
+
+## Clickable previews
+- `site/hub`: main page listing every idea. `site/pitchin`, `site/studymatch`: single-file clickable websites (data saved in the browser).
