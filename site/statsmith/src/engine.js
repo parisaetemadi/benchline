@@ -137,5 +137,42 @@ function logistic(y,preds,positive){/* IRLS; y categorical with 2 levels */const
  const sep=coef.some(c=>Math.abs(c.b)>15||c.se>1e3);
  return{n,cols,coef,ll,ll0,lr,df,pLR:pchisqUpper(lr,df),mcfadden:1-ll/ll0,nagelkerke:(1-Math.exp(2*(ll0-ll)/n))/(1-Math.exp(2*ll0/n)),aic:-2*ll+2*p,table:{tp,tn,fp,fn,acc:(tp+tn)/n},pos,neg:lv.find(l=>l!==pos),conv,sep,iters}}
 
-return{lgamma,ibeta,igamma,pnorm,qnorm,dnorm,pt,qt,pf,pfUpper,qf,pchisq,pchisqUpper,qchisq,ptukey,qtukey,ptTail2,num,mean,sd,variance,quantile,ranks,describe,shapiro,levene,ttestOne,ttestPaired,ttestInd,anova1,mannWhitney,wilcoxonSigned,kruskal,pearson,spearman,crosstab,chisqIndep,chisqGOF,fisher22,ols,logistic,natural}})();
+/* ---------- Power analysis (noncentral t, F, chi-square) ---------- */
+function poisW(lam,j){return Math.exp(-lam+j*Math.log(Math.max(lam,1e-300))-lgamma(j+1))}
+function pnct(t,df,d){/* P(T'<=t), Poisson series (Guenther / AS 243 form) */
+ if(t<0)return 1-pnct(-t,df,-d);
+ const x=t*t/(t*t+df),h=d*d/2;let s=pnorm(-d);if(t===0)return s;
+ const jmax=Math.ceil(h+12*Math.sqrt(h+1)+60);
+ for(let j=0;j<=jmax;j++){const lp=-h+j*Math.log(Math.max(h,1e-300))-lgamma(j+1);const lq=-h+j*Math.log(Math.max(h,1e-300))-lgamma(j+1.5);
+  const pj=Math.exp(lp),qj=d*Math.exp(lq)/Math.SQRT2;
+  s+=0.5*(pj*ibeta(x,j+0.5,df/2)+qj*ibeta(x,j+1,df/2));
+  if(j>h&&pj<1e-15&&Math.abs(qj)<1e-15)break}
+ return Math.min(1,Math.max(0,s))}
+function pncfUpper(f,d1,d2,lam){if(f<=0)return 1;const x=d1*f/(d1*f+d2),h=lam/2;let s=0;const jmax=Math.ceil(h+12*Math.sqrt(h+1)+60);
+ for(let j=0;j<=jmax;j++){const w=poisW(h,j);s+=w*(1-ibeta(x,d1/2+j,d2/2));if(j>h&&w<1e-16)break}return Math.min(1,Math.max(0,s))}
+function pncchisqUpper(x,df,lam){const h=lam/2;let s=0;const jmax=Math.ceil(h+12*Math.sqrt(h+1)+60);
+ for(let j=0;j<=jmax;j++){const w=poisW(h,j);s+=w*pchisqUpper(x,df+2*j);if(j>h&&w<1e-16)break}return Math.min(1,Math.max(0,s))}
+/* power for a design at total size n. kind: ind (d, n per group, ratio n2/n1), paired (dz), one (d), anova (f, k groups), reg (f2, p predictors), chisq (w, df), prop2 (h, n per group), corr (r) */
+function power(o){const a=o.alpha??.05,tails=o.tails??2;
+ if(o.kind==='ind'||o.kind==='paired'||o.kind==='one'){let df,dl;
+  if(o.kind==='ind'){const n1=o.n,n2=o.n*(o.ratio??1);df=n1+n2-2;dl=o.es*Math.sqrt(n1*n2/(n1+n2))}else{df=o.n-1;dl=o.es*Math.sqrt(o.n)}
+  if(df<1)return 0;
+  if(tails===2){const tc=qt(1-a/2,df);return 1-pnct(tc,df,dl)+pnct(-tc,df,dl)}
+  const tc=qt(1-a,df);return 1-pnct(tc,df,dl)}
+ if(o.kind==='anova'){const N=o.n*o.k,d1=o.k-1,d2=N-o.k;if(d2<1)return 0;return pncfUpper(qf(1-a,d1,d2),d1,d2,o.es*o.es*N)}
+ if(o.kind==='reg'){const d1=o.p,d2=o.n-o.p-1;if(d2<1)return 0;return pncfUpper(qf(1-a,d1,d2),d1,d2,o.es*o.n)}
+ if(o.kind==='chisq'){return pncchisqUpper(qchisq(1-a,o.df),o.df,o.es*o.es*o.n)}
+ if(o.kind==='prop2'){const s=o.es*Math.sqrt(o.n*(o.n*(o.ratio??1))/(o.n+o.n*(o.ratio??1)));
+  if(tails===2){const z=qnorm(1-a/2);return pnorm(s-z)+pnorm(-s-z)}return pnorm(s-qnorm(1-a))}
+ if(o.kind==='corr'){if(o.n<4)return 0;const z=Math.atanh(o.es)*Math.sqrt(o.n-3);
+  if(tails===2){const c=qnorm(1-a/2);return pnorm(z-c)+pnorm(-z-c)}return pnorm(z-qnorm(1-a))}
+ return NaN}
+function sampleSize(o,target){/* smallest n (per group for ind/anova/prop2, total otherwise) with power>=target */
+ const lo0={ind:2,paired:2,one:2,anova:2,reg:o.p+2,chisq:1,prop2:1,corr:4}[o.kind]||2;
+ if(power({...o,n:lo0})>=target)return lo0;let hi=lo0;
+ while(power({...o,n:hi})<target){hi*=2;if(hi>2e6)return Infinity}
+ let lo=Math.max(lo0,Math.floor(hi/2));while(hi-lo>1){const m=Math.floor((lo+hi)/2);if(power({...o,n:m})>=target)hi=m;else lo=m}return hi}
+function minEffect(o,target){let lo=1e-4,hi=5;if(o.kind==='corr')hi=.9999;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(power({...o,es:m})>=target)hi=m;else lo=m}return hi}
+
+return{pnct,pncfUpper,pncchisqUpper,power,sampleSize,minEffect,lgamma,ibeta,igamma,pnorm,qnorm,dnorm,pt,qt,pf,pfUpper,qf,pchisq,pchisqUpper,qchisq,ptukey,qtukey,ptTail2,num,mean,sd,variance,quantile,ranks,describe,shapiro,levene,ttestOne,ttestPaired,ttestInd,anova1,mannWhitney,wilcoxonSigned,kruskal,pearson,spearman,crosstab,chisqIndep,chisqGOF,fisher22,ols,logistic,natural}})();
 if(typeof module!=='undefined')module.exports=ST;

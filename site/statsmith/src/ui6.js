@@ -141,4 +141,4 @@ function dashAfter(){const d=S.dash;if(!d)return;$('#dadd').onclick=async()=>{co
  const c=$('#dcsv');if(c)c.onclick=()=>{const items=itemsOf(d.a);const rows=[['student'].concat(items.map(it=>'Q'+(it.qi+1)+' '+it.part),['score','first_try','code_ok'])].concat(d.subs.map(s=>[s.n].concat(items.map(it=>s.r[it.id]&&s.r[it.id][0]?1:0),[Object.values(s.r).filter(v=>v[0]).length,Object.values(s.r).filter(v=>v[0]&&v[1]===1).length,s.ok?'yes':'no'])));
   save(d.a.title.replace(/[^\w -]/g,'').slice(0,40)+' grades.csv',rows.map(r=>r.map(x=>/[",\n]/.test(String(x))?'"'+String(x).replace(/"/g,'""')+'"':x).join(',')).join('\n'),'text/csv')}}
 /* boot */
-(async()=>{render();const h=location.hash.slice(1);if(/^(SA|SAS)[01]\./.test(h)){try{await openCode(h)}catch(e){toast(e.message)}}})();
+(async()=>{render();const h=location.hash.slice(1);if(/^PL/.test(h)){planHash('#'+h);return}if(/^(SA|SAS)[01]\./.test(h)){try{await openCode(h)}catch(e){toast(e.message)}}})();
