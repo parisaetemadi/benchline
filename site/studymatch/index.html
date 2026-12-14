@@ -99,14 +99,20 @@ nav a:hover,nav a[aria-current=page]{background:rgba(255,255,255,.12)}
 .note{font-size:13px;color:var(--mute)}
 .banner{border-radius:14px;padding:12px 16px;font-weight:600;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);margin:14px 0}
 .banner.no{background:color-mix(in srgb,var(--coral) 14%,transparent);color:var(--coral)}
-.kan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kan{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media(max-width:1100px){.kan{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:860px){.kan{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .col{background:var(--soft);border-radius:16px;padding:12px;display:grid;gap:8px;align-content:start}
 .col h3{font-size:15px;display:flex;justify-content:space-between}
 .pc{background:var(--card);border-radius:12px;padding:10px 12px;box-shadow:0 0 0 1px var(--line);font-size:14px;display:grid;gap:6px}
 .pc b{font-size:15px}
 .pc .row{display:flex;gap:6px;flex-wrap:wrap}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:16px 0}
+@media(max-width:860px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.flag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:#ffe2d9;color:#8a2c12;width:max-content}
+.seg{display:inline-flex;border-radius:99px;box-shadow:0 0 0 1px var(--line);overflow:hidden;width:max-content}.seg button{border:0;background:none;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;color:inherit}.seg button[aria-pressed=true]{background:var(--ink,#0f2326);color:#fff}
+.panels{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-top:18px}@media(max-width:860px){.panels{grid-template-columns:1fr}}
+.panel{background:var(--soft);border-radius:16px;padding:14px 16px}.panel h3{font-size:16px;margin:0 0 8px}.panel ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}.panel li{display:flex;justify-content:space-between;gap:10px}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stat{background:var(--soft);border-radius:14px;padding:14px}
 .stat b{display:block;font:700 28px Outfit,sans-serif}
@@ -152,12 +158,13 @@ const STUDIES=[
  {id:'food',icon:'apple',t:'Taste tests for low-sugar snacks',lab:'Nutrition Lab, Bow River University',area:'University District',km:7.1,mode:'In person',min:40,pay:25,ages:[18,60],about:'Taste and rate 6 snack samples. Not suitable for people with food allergies.',q:[['Do you have any food allergies?','no'],['Are you between 18 and 60?','yes']],slots:[day(2,15),day(3,15),day(6,15)]}
 ];
 const KEY='studymatch.v1';
-const seedLab=()=>({study:'mem',people:[
- {id:'a1',name:'Jordan M.',stage:'new',at:'2h ago'},{id:'a2',name:'Priya S.',stage:'new',at:'5h ago'},{id:'a3',name:'Sam T.',stage:'eligible',at:'1d ago'},
- {id:'a4',name:'Alex R.',stage:'booked',when:STUDIES[0].slots[0]},{id:'a5',name:'Mina K.',stage:'booked',when:STUDIES[0].slots[2]},
- {id:'a6',name:'Chris D.',stage:'done',paid:true},{id:'a7',name:'Lee W.',stage:'done',paid:false}]});
+const seedLab=()=>({v:2,study:'mem',course:'PSYC 201',log:[{at:Date.now()-36e5,m:'Chris D. paid $30 by e-transfer'},{at:Date.now()-2*36e5,m:'Noah P. missed the session'}],people:[
+ {id:'a1',name:'Jordan M.',stage:'new',at:'2h ago',comp:'credit'},{id:'a2',name:'Priya S.',stage:'new',at:'5h ago',comp:'pay'},{id:'a3',name:'Sam T.',stage:'eligible',at:'1d ago',comp:'credit'},
+ {id:'a4',name:'Alex R.',stage:'booked',when:STUDIES[0].slots[0],comp:'pay'},{id:'a5',name:'Mina K.',stage:'booked',when:STUDIES[0].slots[2],comp:'credit'},
+ {id:'a6',name:'Chris D.',stage:'done',paid:true,comp:'pay'},{id:'a7',name:'Lee W.',stage:'done',paid:false,comp:'pay'},{id:'a9',name:'Ana G.',stage:'done',paid:false,comp:'credit'},
+ {id:'a8',name:'Noah P.',stage:'noshow',ns:2,when:day(-1,10),comp:'pay'}]});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
-S.booked??=[];S.lab??=seedLab();
+S.booked??=[];if(!S.lab||S.lab.v!==2)S.lab=seedLab();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const fmt=t=>new Date(t).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
@@ -188,14 +195,14 @@ function home(){
   <div class="step"><i>3</i><div><h3>Book and get paid</h3><p>Pick a time, get reminders, and see when your payment is on its way.</p></div></div></div></div>
  <div id="labs"><h2>For research labs</h2><div class="steps" style="margin-top:20px">
   <div class="step"><i>1</i><div><h3>Post in minutes</h3><p>Paste your ethics-approved ad. We turn eligibility into a short quiz.</p></div></div>
-  <div class="step"><i>2</i><div><h3>Only see people who fit</h3><p>Screened applicants land in a pipeline: new, eligible, booked, done.</p></div></div>
-  <div class="step"><i>3</i><div><h3>Fewer no-shows</h3><p>Automatic reminders, one-tap reschedule, and a payment checklist for every session.</p></div></div></div>
+  <div class="step"><i>2</i><div><h3>Only see people who fit</h3><p>Screened applicants land in a pipeline: new, eligible, booked, done, no-show. Pick pay or course credit per person.</p></div></div>
+  <div class="step"><i>3</i><div><h3>Fewer no-shows</h3><p>Reminders 24 and 2 hours before, a no-show rate you can see, batch pay and credit, and a CSV for your ethics report.</p></div></div></div>
   <a class="btn" href="#dash" style="margin-top:22px">See the lab dashboard</a></div>
  </div></section>
  <section class="band" style="background:var(--soft)"><div class="wrap cmp">
  <h2 style="margin-bottom:8px">Why labs switch</h2><p class="note" style="font-size:17px;margin-bottom:18px">Today, in-person studies run on flyers, campus-only pools and online panels built for surveys.</p>
  <div class="r h"><span></span><span>StudyMatch</span><span>Campus pools (SONA)</span><span>Prolific</span><span>University listing pages</span></div>
- ${[['In-person studies','Yes','Students only','No','Yes'],['Reaches the whole city','Yes','No','Online only','Yes'],['Auto-matching and alerts','Yes','No','Yes','No'],['Booking and reminders','Yes','Yes','No','No'],['Cost','$39/mo per lab','Yearly campus quote','33% fee on pay','Free, no tools']].map(r=>`<div class="r"><span>${r[0]}</span>${r.slice(1).map((c,i)=>`<span class="${i===0?'us':(c==='No'?'no':'')}">${c}</span>`).join('')}</div>`).join('')}
+ ${[['In-person studies','Yes','Students only','No','Yes'],['Reaches the whole city','Yes','No','Online only','Yes'],['Auto-matching and alerts','Yes','No','Yes','No'],['Booking and reminders','Yes','Yes','No','No'],['Pay or course credit, per person','Yes','Yes','Pay only','No'],['Cost','$39/mo per lab','Yearly campus quote','33% fee on pay','Free, no tools']].map(r=>`<div class="r"><span>${r[0]}</span>${r.slice(1).map((c,i)=>`<span class="${i===0?'us':(c==='No'?'no':'')}">${c}</span>`).join('')}</div>`).join('')}
  <p class="note" style="margin-top:12px">Prolific's 33% academic fee from its help centre; SONA prices are quoted per school. December 2026.</p>
  </div></section>
  <section class="band coralband"><div class="wrap">
@@ -237,19 +244,34 @@ function study(s){
  <button class="btn" data-act="book" data-id="${s.id}" style="margin-top:14px" ${pick?'':'disabled'}>Book this time</button></div>`:''}`}
  </div></section>`;
 }
-const STAGES=[['new','New'],['eligible','Eligible'],['booked','Booked'],['done','Done']];
+const STAGES=[['new','New'],['eligible','Eligible'],['booked','Booked'],['done','Done'],['noshow','No-show']];
+const compTxt=(p,s,L)=>p.comp==='credit'?'1 credit, '+L.course:'$'+s.pay;
+const logIt=m=>{S.lab.log.unshift({at:Date.now(),m});S.lab.log=S.lab.log.slice(0,30)};
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+function labCSV(){const L=S.lab,s=STUDIES.find(x=>x.id===L.study);const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const rows=[['Name','Stage','Session','Compensation','Status','Missed sessions']].concat(L.people.map(p=>[p.name,p.stage,p.when?new Date(p.when).toISOString():'',compTxt(p,s,L),p.stage==='done'?(p.paid?(p.comp==='credit'?'Credit granted':'Paid'):(p.comp==='credit'?'Credit due':'Payment due')):'',p.ns||0]));
+ return rows.map(r=>r.map(q).join(',')).join('\n')}
+async function saveFile(name,data){try{if(window.claude?.use){await claude.use('downloads').save({filename:name,data});return}}catch(e){}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function dash(){
  const L=S.lab,s=STUDIES.find(x=>x.id===L.study);
  const by=k=>L.people.filter(p=>p.stage===k);
- const unpaid=by('done').filter(p=>!p.paid).length;
+ const due=by('done').filter(p=>!p.paid),unpaid=due.length,dueCash=due.filter(p=>p.comp!=='credit').length*s.pay;
+ const missed=L.people.reduce((a,p)=>a+(p.ns||0),0),held=by('done').length+missed,nsRate=held?Math.round(missed/held*100):0;
+ const H=36e5,rem=by('booked').flatMap(p=>[[p,p.when-24*H,'24 h before'],[p,p.when-2*H,'2 h before']]).sort((a,b)=>a[1]-b[1]);
  return `<section class="band"><div class="wrap">
  <div class="crumb"><span>Cognition Lab</span><span>›</span><span>Lab dashboard</span></div>
  <h1 style="font-size:clamp(30px,5vw,44px)">${esc(s.t)}</h1>
- <div class="stats"><div class="stat"><b>${L.people.length}</b><span>applicants</span></div><div class="stat"><b>${by('booked').length}</b><span>sessions booked</span></div><div class="stat"><b>${by('done').length}</b><span>completed of 40 needed</span></div><div class="stat"><b>${unpaid}</b><span>${unpaid===1?'person':'people'} to pay</span></div></div>
+ <div class="stats"><div class="stat"><b>${L.people.length}</b><span>applicants</span></div><div class="stat"><b>${by('booked').length}</b><span>sessions booked</span></div><div class="stat"><b>${by('done').length}</b><span>completed of 40 needed</span></div><div class="stat"><b>${unpaid}</b><span>to pay or credit${dueCash?' ($'+dueCash+')':''}</span></div><div class="stat"><b>${nsRate}%</b><span>no-show rate</span></div></div>
  <div class="kan">${STAGES.map(([k,l],si)=>`<div class="col"><h3>${l}<span class="note">${by(k).length}</span></h3>
- ${by(k).map(p=>`<div class="pc"><b>${esc(p.name)}</b><span class="note">${k==='booked'?esc(fmt(p.when)):k==='done'?(p.paid?'Paid $'+s.pay:'Payment due $'+s.pay):'Applied '+esc(p.at||'just now')}</span>
- <div class="row">${k==='new'?`<button class="btn sm" data-mv="${p.id}" data-to="eligible">Eligible</button><button class="btn sm ghost" data-rm="${p.id}">Decline</button>`:''}${k==='eligible'?`<button class="btn sm" data-mv="${p.id}" data-to="booked">Book first open time</button>`:''}${k==='booked'?`<button class="btn sm" data-mv="${p.id}" data-to="done">Mark done</button><button class="btn sm ghost" data-act="remind" data-n="${esc(p.name)}">Remind</button>`:''}${k==='done'&&!p.paid?`<button class="btn sm" data-pay="${p.id}">Mark paid</button>`:''}</div></div>`).join('')||'<span class="note">Nobody here</span>'}</div>`).join('')}</div>
- <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn line" data-act="reset">Reset sample data</button></div>
+ ${by(k).map(p=>`<div class="pc"><b>${esc(p.name)}</b><span class="note">${k==='booked'?esc(fmt(p.when)):k==='noshow'?'Missed '+esc(fmt(p.when)):k==='done'?(p.paid?(p.comp==='credit'?'Granted ':'Paid ')+esc(compTxt(p,s,L)):(p.comp==='credit'?'Credit due: ':'Payment due: ')+esc(compTxt(p,s,L))):'Applied '+esc(p.at||'just now')}</span>
+ ${p.ns>=2?`<span class="flag">Missed ${p.ns} sessions</span>`:p.ns===1&&k!=='noshow'?`<span class="flag">Missed 1 before</span>`:''}
+ ${k==='new'||k==='eligible'?`<span class="seg" role="group" aria-label="Compensation for ${esc(p.name)}"><button data-comp="${p.id}" data-v="pay" aria-pressed="${p.comp!=='credit'}">$${s.pay}</button><button data-comp="${p.id}" data-v="credit" aria-pressed="${p.comp==='credit'}">Course credit</button></span>`:''}
+ <div class="row">${k==='new'?`<button class="btn sm" data-mv="${p.id}" data-to="eligible">Eligible</button><button class="btn sm ghost" data-rm="${p.id}">Decline</button>`:''}${k==='eligible'?`<button class="btn sm" data-mv="${p.id}" data-to="booked">Book first open time</button>`:''}${k==='booked'?`<button class="btn sm" data-mv="${p.id}" data-to="done">Mark done</button><button class="btn sm ghost" data-mv="${p.id}" data-to="noshow">No-show</button><button class="btn sm ghost" data-act="remind" data-n="${esc(p.name)}">Remind</button>`:''}${k==='done'&&!p.paid?`<button class="btn sm" data-pay="${p.id}">${p.comp==='credit'?'Grant credit':'Mark paid'}</button>`:''}${k==='noshow'?(p.ns>=2?`<button class="btn sm ghost" data-rm="${p.id}">Remove</button>`:`<button class="btn sm" data-mv="${p.id}" data-to="eligible">Offer a new time</button>`):''}</div></div>`).join('')||'<span class="note">Nobody here</span>'}</div>`).join('')}</div>
+ <div class="panels"><div class="panel"><h3>Automatic reminders</h3><p class="note" style="margin:0 0 8px">Every booked person gets a text and email 24 hours and 2 hours before. A reply of C cancels and frees the time.</p>
+ <ul>${rem.map(([p,t,l])=>`<li><span>${esc(p.name)} · ${l}</span><span class="note">${t<Date.now()?'Sent':esc(fmt(t))}</span></li>`).join('')||'<li class="note">No sessions booked</li>'}</ul></div>
+ <div class="panel"><h3>Activity</h3><ul>${L.log.slice(0,8).map(x=>`<li><span>${esc(x.m)}</span><span class="note">${ago(x.at)}</span></li>`).join('')||'<li class="note">Nothing yet</li>'}</ul></div></div>
+ <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">${unpaid?`<button class="btn" data-act="payall">Pay and credit all ${unpaid}</button>`:''}<button class="btn line" data-act="csv">Export CSV</button><button class="btn line" data-act="reset">Reset sample data</button></div>
  <p class="note" style="margin-top:10px">Sample lab data for this preview.</p>
  </div></section>`;
 }
@@ -265,17 +287,25 @@ function render(){
 }
 let keep=false;const re=()=>{const y=scrollY;keep=true;render();scrollTo(0,y)};
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-act],[data-mode],[data-q],[data-t],[data-mv],[data-rm],[data-pay]');if(!t)return;
+ const t=e.target.closest('[data-act],[data-mode],[data-q],[data-t],[data-mv],[data-rm],[data-pay],[data-comp]');if(!t)return;
  const a=t.dataset.act;
  if(t.dataset.mode){F.mode=t.dataset.mode;re()}
  if(t.dataset.q){quiz[t.dataset.q]=t.dataset.v;pick=null;re()}
  if(t.dataset.t){pick=+t.dataset.t;re()}
  if(a==='book'&&pick){const s=STUDIES.find(x=>x.id===t.dataset.id);S.booked.push({id:s.id,when:pick});save();pick=null;re();toast(`Booked: ${s.t}. Check your email for the address.`)}
  if(a==='unbook'){S.booked=S.booked.filter(b=>b.id!==t.dataset.id);save();re();toast('Your booking is cancelled')}
- if(t.dataset.mv){const p=S.lab.people.find(x=>x.id===t.dataset.mv);p.stage=t.dataset.to;if(p.stage==='booked'){const s=STUDIES.find(x=>x.id===S.lab.study);const taken=S.lab.people.filter(x=>x.when).map(x=>x.when);p.when=s.slots.find(x=>!taken.includes(x))||s.slots.at(-1)}if(p.stage==='done')p.paid=false;save();re();toast(`${p.name} moved to ${t.dataset.to}`)}
+ if(t.dataset.mv){const p=S.lab.people.find(x=>x.id===t.dataset.mv),to=t.dataset.to;const lbl=Object.fromEntries(STAGES)[to];
+  if(to==='booked'){const s=STUDIES.find(x=>x.id===S.lab.study);const taken=S.lab.people.filter(x=>x.when&&x.stage==='booked').map(x=>x.when);p.when=s.slots.find(x=>!taken.includes(x))||s.slots.at(-1);logIt(`${p.name} booked for ${fmt(p.when)}`)}
+  if(to==='noshow'){p.ns=(p.ns||0)+1;logIt(`${p.name} missed the session`)}
+  if(to==='done'){p.paid=false;logIt(`${p.name} finished the session`)}
+  if(to==='eligible'&&p.stage==='noshow')logIt(`${p.name} was offered a new time`);
+  p.stage=to;save();re();toast(to==='noshow'?`${p.name} marked as a no-show. Their time is open again.`:`${p.name} moved to ${lbl}`)}
+ if(t.dataset.comp){const p=S.lab.people.find(x=>x.id===t.dataset.comp);p.comp=t.dataset.v;save();re()}
  if(t.dataset.rm){const p=S.lab.people.find(x=>x.id===t.dataset.rm);S.lab.people=S.lab.people.filter(x=>x.id!==t.dataset.rm);save();re();toast(`${p.name} declined with a kind note`)}
- if(t.dataset.pay){const p=S.lab.people.find(x=>x.id===t.dataset.pay);p.paid=true;save();re();toast(`${p.name} marked paid`)}
- if(a==='remind')toast(`Reminder sent to ${t.dataset.n}`);
+ if(t.dataset.pay){const p=S.lab.people.find(x=>x.id===t.dataset.pay),s=STUDIES.find(x=>x.id===S.lab.study);p.paid=true;logIt(p.comp==='credit'?`${p.name} got ${compTxt(p,s,S.lab)}`:`${p.name} paid $${s.pay} by e-transfer`);save();re();toast(p.comp==='credit'?`Credit granted to ${p.name}`:`${p.name} marked paid`)}
+ if(a==='payall'){const s=STUDIES.find(x=>x.id===S.lab.study);const due=S.lab.people.filter(p=>p.stage==='done'&&!p.paid);const cash=due.filter(p=>p.comp!=='credit').length*s.pay;due.forEach(p=>p.paid=true);logIt(`Paid $${cash} and granted ${due.filter(p=>p.comp==='credit').length} credits in one batch`);save();re();toast(`${due.length} people paid or credited`)}
+ if(a==='csv'){saveFile('participants.csv',labCSV());toast('Participant list saved as a CSV file')}
+ if(a==='remind'){logIt(`Reminder sent to ${t.dataset.n}`);save();re();toast(`Reminder sent to ${t.dataset.n}`)}
  if(a==='trial')toast('Lab sign-ups open soon. This preview is free to explore.');
  if(a==='reset'){S.lab=seedLab();S.booked=[];save();re();toast('Sample data reset')}
 });
