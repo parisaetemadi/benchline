@@ -282,6 +282,13 @@ function weekGrid(t){
  const cell=(d,h)=>{const b=`${d} ${h}-${h+1}`;if(teach.some(s=>clash(s.time,b)))return 'teach';if(t.busy.some(x=>clash(x,b)))return 'busy';return ''};
  return `<div class="week" role="img" aria-label="Weekly calendar: striped cells are classes, teal cells are teaching"><span></span>${DAYS.map(d=>`<span class="h">${d}</span>`).join('')}${hours.map(h=>`<span class="t">${h>12?h-12:h}</span>${DAYS.map(d=>`<span class="c ${cell(d,h)}"></span>`).join('')}`).join('')}</div>`;
 }
+function prefForm(t){
+ const hours=[8,9,10,11,12,13,14,15,16,17];const busy=(d,h)=>t.busy.some(x=>clash(x,`${d} ${h}-${h+1}`));
+ return `<form id="pref" class="card" style="margin-top:18px"><h3>Your schedule and choices</h3><p class="tiny muted" style="margin:4px 0 10px">Tick the hours you have your own classes or research commitments, then rank the courses you'd like. The office sees this when it matches.</p>
+ <div class="week" style="grid-template-columns:44px repeat(5,minmax(0,1fr))"><span></span>${DAYS.map(d=>`<span class="h">${d}</span>`).join('')}${hours.map(h=>`<span class="t">${h>12?h-12:h}</span>${DAYS.map(d=>`<label style="display:grid;place-items:center;height:26px;border-radius:4px;background:var(--soft);cursor:pointer"><input type="checkbox" name="b" value="${d} ${h}" ${busy(d,h)?'checked':''} aria-label="${d} ${h>12?h-12:h} ${h>=12?'PM':'AM'}"></label>`).join('')}`).join('')}</div>
+ ${[0,1,2].map(i=>`<label class="f" for="p${i}">Choice ${i+1}</label><select class="i" id="p${i}" name="p${i}"><option value="">None</option>${t.quals.map(c=>`<option value="${c}" ${t.prefs[i]===c?'selected':''}>${esc(c)} ${esc(course(c)?.name||'')}</option>`).join('')}</select>`).join('')}
+ <button class="btn teal" style="margin-top:14px">Save my schedule and choices</button></form>`;
+}
 V.ta=id=>{
  const t=ta(id);if(!t)return `<div class="wrap app"><h1>Not found</h1></div>`;
  const u=me(),self=S.who===id;
@@ -292,7 +299,7 @@ V.ta=id=>{
   ${mine.length?mine.map(s=>{const c=course(s.course);return `<div class="slot"><div><b>${esc(s.course)} ${esc(s.label)}</b><div class="w">${esc(c.name)} · ${esc(c.inst)}</div></div><div class="small">${s.time?fmtB(s.time):'No set time'} · ${s.hours} hours</div><div class="row-act">${stPill(s)}${self&&s.status==='offered'?`<button class="btn sm teal" data-act="accept" data-id="${s.id}">Accept</button><button class="btn sm ghost" data-act="decline" data-id="${s.id}">Decline</button>`:''}</div></div>`}).join(''):`<p class="empty">${self?'No offers yet. You\'ll get an email when one is ready.':'Nothing assigned yet.'}</p>`}
   <p class="small" style="margin-top:12px">${hoursOf(id)} of ${t.owed||70} hours</p><div class="meter"><i style="width:${Math.min(100,hoursOf(id)/(t.owed||70)*100)}%"></i></div></div>
  <div><div class="card"><h3>Week</h3><p class="tiny muted" style="margin:4px 0 10px">Striped: ${self?'your':'their'} classes. Teal: teaching.</p>${weekGrid(t)}</div>
- <div class="card" style="margin-top:18px"><h3>Course choices</h3>${t.prefs.map((p,i)=>`<div class="pref"><b>${i+1}</b>${esc(p)} ${esc(course(p)?.name||'')}</div>`).join('')}
+ ${self&&!S.slots.some(x=>x.ta===id&&["offered","accepted"].includes(x.status))?prefForm(t):""}<div class="card" style="margin-top:18px"><h3>Course choices</h3>${t.prefs.map((p,i)=>`<div class="pref"><b>${i+1}</b>${esc(p)} ${esc(course(p)?.name||'')}</div>`).join('')}
  <p class="tiny muted" style="margin-top:8px">Qualified for: ${t.quals.map(esc).join(', ')}${t.past.length?` · TA'd before: ${t.past.map(esc).join(', ')}`:''}</p></div></div></div></div>`;
 };
 const offerMail=s=>{const t=ta(s.ta),c=course(s.course);return `To: ${t.name}\nSubject: Teaching assistant offer, ${s.course} ${s.label}, Winter 2027\n\nHi ${t.name.split(' ')[0]},\n\nI'm pleased to offer you a teaching assistant position for Winter 2027:\n\n- Course: ${s.course} ${c.name} (${c.inst})\n- Position: ${s.label}${s.time?', '+fmtB(s.time):''}\n- Hours: ${s.hours} for the term, at $${S.rate.toFixed(2)} an hour\n\nPlease accept or decline in Rostra within 5 days.\n\nThanks,\n${PEOPLE.rita.name}\nGraduate administrator, Department of Psychology`};
@@ -331,6 +338,15 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.pick){const
  if(!id){s.ta=null;s.status=null;s.lock=false;s.why='';save();render();return}
  const r=why(s,ta(id),s);s.ta=id;s.status='draft';s.lock=true;s.why=r.length?'Your pick. Warning: '+r.join(', '):'Your pick, locked: '+(score(s,ta(id)).notes.join(', ')||'free and qualified');save();render();toast(r.length?'Assigned, with a warning: '+r[0]:'Assigned and locked')}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id==='pref'){const t=ta(S.who);const marks=$$('#pref [name=b]:checked').map(x=>x.value);
+  // merge ticked hours into blocks per day
+  const busy=[];DAYS.forEach(d=>{const hs=marks.filter(m=>m.startsWith(d)).map(m=>+m.split(' ')[1]).sort((a,b)=>a-b);let st=null,prev=null;hs.forEach(h=>{if(st===null){st=h;prev=h}else if(h===prev+1)prev=h;else{busy.push(`${d} ${st}-${prev+1}`);st=h;prev=h}});if(st!==null)busy.push(`${d} ${st}-${prev+1}`)});
+  const prefs=[0,1,2].map(i=>f.querySelector(`[name=p${i}]`).value).filter(Boolean);
+  if(new Set(prefs).size!==prefs.length){toast('Pick each course only once');return}
+  t.busy=busy;t.prefs=prefs.length?prefs:t.prefs;
+  // anything already matched that now clashes goes back to open
+  let freed=0;S.slots.forEach(x=>{if(x.ta===t.id&&x.status==='draft'&&x.time&&busy.some(b=>clash(b,x.time))){x.ta=null;x.status=null;x.lock=false;x.why='';freed++}});
+  save();render();toast(freed?`Saved. ${freed} match${freed>1?'es':''} with a clash went back to the office.`:'Saved. The office will use this when it matches.');return}
  if(f.id==='payf'){const r=+f.querySelector('[name=rate]').value,b=+f.querySelector('[name=budget]').value;if(!(r>=15&&r<=200)||!(b>=0)){toast('Check the rate and budget');return}S.rate=r;S.budget=b;save();render();toast('Saved');return}
  if(f.id==='reqf'){const s=slot(f.dataset.id);s.req=f.querySelector('[name=ta]').value||null;save();closeDlg();render();toast(s.req?'Request saved. The next match will favour them.':'Request removed');return}
  if(f.id==='taf'){const name=f.querySelector('[name=name]').value.trim();const owed=+f.querySelector('[name=owed]').value;const quals=$$('#taf [name=q]:checked').map(x=>x.value);
