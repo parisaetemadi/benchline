@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReviewPath: ethics review for small research offices</title>
+<meta name="claude:search" content="ReviewPath, a clickable website for running a research ethics board (IRB or REB) at a small college or hospital: researchers submit with a guided form that suggests exempt, expedited or full board review, the office triages and assigns reviewers with conflict checks, reviewers fill the approval criteria checklist, the board meets with a live quorum counter and vote recording, and letters, renewals and reports come out automatically. Includes pricing and a comparison with Cayuse, Kuali, Mentor IRB and email plus Word forms. Academic design in navy, paper and oxblood with serif headings.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#fbf9f4,#12161d);--card:light-dark(#ffffff,#1a2029);--ink:light-dark(#14213d,#e8ecf3);--mute:light-dark(#5b6478,#a3adbf);--line:light-dark(#e3ddd0,#2b3442);--soft:light-dark(#f2eee4,#222a35);--ox:light-dark(#8a1c2b,#ff8a96);--ok:light-dark(#1d7a46,#5fd396);--warn:light-dark(#9a5b00,#ffc062);--bad:light-dark(#b42318,#ff8a7a);--navy:#14213d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Public Sans",ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:700;margin:0;line-height:1.08;letter-spacing:-.01em}
+h1{font-size:clamp(36px,6vw,64px)}h2{font-size:clamp(26px,3.6vw,38px)}h3{font-size:22px}
+p{margin:0}a{color:var(--ox)}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;min-height:62px;flex-wrap:wrap;padding:6px 0}
+.logo{font-family:Newsreader,serif;font-weight:700;font-size:24px;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:8px}
+.logo i{width:22px;height:22px;border-radius:50%;border:3px solid var(--ox);position:relative;display:inline-block}
+.logo i:after{content:"";position:absolute;left:4px;top:1px;width:5px;height:10px;border:solid var(--ox);border-width:0 3px 3px 0;transform:rotate(40deg)}
+nav.main{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav.main a{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+nav.main a[aria-current=page]{background:var(--soft)}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.who select{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 8px;min-height:36px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--ink);color:var(--paper);font-weight:800;text-decoration:none;cursor:pointer}
+.btn.ox{background:var(--ox);color:#fff}.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--ox);outline-offset:2px}
+section.band{padding:clamp(36px,6vw,80px) 0}
+.hero{background:var(--navy);color:#f3efe6}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center}
+@media(max-width:900px){.hero .grid{grid-template-columns:minmax(0,1fr)}}
+.hero p.lead{font-size:20px;color:#c9cfdc;margin:18px 0 26px;max-width:32em}
+.hero .btn{background:#f3efe6;color:var(--navy)}.hero .btn.ghost{background:transparent;color:#f3efe6;box-shadow:inset 0 0 0 1.5px #44506b}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ox)}
+.hero .eyebrow{color:#ff9aa5}
+.path{background:#1c2b4c;border-radius:18px;padding:22px;display:grid;gap:10px}
+.step{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;background:#22355c;border-radius:12px;padding:12px 14px}
+.step b{display:block}.step span{font-size:14px;color:#b7c0d3}
+.step .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#f3efe6;color:var(--navy);font-weight:800}
+.step .t{font-size:13px;font-weight:800;color:#7ee2a8}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:860px){.cols3{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.muted{color:var(--mute)}.small{font-size:14px}.tiny{font-size:13px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-size:13px;color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}
+td.y{color:var(--ok);font-weight:800}td.n{color:var(--mute)}
+.price{font-family:Newsreader,serif;font-size:46px;font-weight:700}.price small{font-family:"Public Sans";font-size:15px;color:var(--mute);font-weight:400}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:1000px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan.hl{border:2px solid var(--ox)}
+ul.ticks{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;font-size:15px}
+ul.ticks li{padding-left:24px;position:relative}ul.ticks li:before{content:"✓";position:absolute;left:0;color:var(--ox);font-weight:800}
+.toggle{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px;margin:10px 0 20px}
+.toggle button{border:0;background:transparent;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer;min-height:40px}
+.toggle button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+details{border-bottom:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:700}details p{margin-top:8px;color:var(--mute)}
+.app{padding:28px 0 60px}
+.apphead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpis .card b{display:block;font-family:Newsreader,serif;font-size:34px;line-height:1}
+.kpis .card span{font-size:14px;color:var(--mute)}
+.pill{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap;background:var(--soft);color:var(--ink)}
+.pill.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.pill.ox{background:color-mix(in srgb,var(--ox) 14%,transparent);color:var(--ox)}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.list a.row{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 6px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.list a.row:first-child{border-top:0}
+.list a.row:hover{background:var(--soft)}
+.list .id{font-family:ui-monospace,monospace;font-size:13px;color:var(--mute)}
+.list .t{font-weight:700}.list .s{font-size:13px;color:var(--mute)}
+@media(max-width:560px){.list a.row{grid-template-columns:minmax(0,1fr) auto}.list .id{display:none}}
+label.f{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+input.i,select.i,textarea.i{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;min-height:44px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);cursor:pointer}
+.opt input{margin-top:4px;width:18px;height:18px;accent-color:var(--ox)}
+.opt:has(input:checked){border-color:var(--ox);box-shadow:0 0 0 1px var(--ox)}
+.suggest{border-radius:16px;padding:18px;background:var(--navy);color:#f3efe6;position:sticky;top:80px}
+.suggest .lvl{font-family:Newsreader,serif;font-size:32px;font-weight:700;margin:6px 0}
+.suggest ul{margin:10px 0 0;padding-left:18px;color:#c9cfdc;font-size:14px}
+.tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);margin-left:8px}
+.tl li{position:relative;padding:0 0 14px 18px;font-size:14px}
+.tl li:before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--ox)}
+.tl li b{display:block;font-size:15px}
+.cmt{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--card)}
+.cmt.done{opacity:.6}
+.cmt .by{font-size:13px;color:var(--mute)}
+.cmt .reply{margin-top:8px;padding:8px 10px;border-left:3px solid var(--ok);background:var(--soft);border-radius:0 8px 8px 0;font-size:14px}
+.crit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:8px 12px;min-height:40px;cursor:pointer;font-weight:700;font-size:14px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true].y{background:var(--ok);color:#fff}.seg button[aria-pressed=true].q{background:var(--warn);color:#fff}.seg button[aria-pressed=true].n{background:var(--bad);color:#fff}
+.quorum{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.qmeter{flex:1;min-width:200px;height:14px;border-radius:7px;background:var(--soft);overflow:hidden;position:relative}
+.qmeter i{display:block;height:100%;background:var(--ok);border-radius:0 7px 7px 0}
+.qmeter .need{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--ink)}
+.mem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.vote{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.vote div{background:var(--soft);border-radius:10px;padding:10px;text-align:center}.vote b{display:block;font-family:Newsreader,serif;font-size:28px}
+.bars .r{display:grid;grid-template-columns:140px minmax(0,1fr) 60px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bars .t{height:14px;background:var(--soft);border-radius:0 4px 4px 0}.bars .t i{display:block;height:100%;background:var(--ox);border-radius:0 4px 4px 0}
+.letter{font-family:Newsreader,Georgia,serif;font-size:17px;line-height:1.6;background:#fffdf8;color:#1d2433;border:1px solid var(--line);border-radius:6px;padding:32px;white-space:pre-wrap;max-height:60vh;overflow:auto}
+dialog{border:0;border-radius:18px;padding:0;max-width:720px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,15,30,.55)}
+.dlg{padding:22px;display:grid;gap:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:calc(100% - 32px)}
+#toast.on{opacity:1}
+.empty{padding:20px;text-align:center;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+ <a class="logo" href="#home"><i></i>ReviewPath</a>
+ <nav class="main" aria-label="Main">
+  <a href="#home" data-nav="home">Product</a>
+  <a href="#dash" data-nav="dash">Dashboard</a>
+  <a href="#new" data-nav="new">Submit</a>
+  <a href="#meeting" data-nav="meeting">Board meeting</a>
+  <a href="#reports" data-nav="reports">Reports</a>
+  <a href="#pricing" data-nav="pricing">Pricing</a>
+ </nav>
+ <label class="who">Preview as <select id="who" aria-label="Preview as"></select></label>
+</div></header>
+<main id="view"></main>
+<footer><div class="wrap">ReviewPath demo. Everything you do here is saved only in this browser. Rules quoted from the US Common Rule (45 CFR 46); in Canada the same steps follow TCPS 2. <button class="btn ghost sm" id="reset">Reset demo</button></div></footer>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5,today=new Date();today.setHours(0,0,0,0);
+const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const ago=n=>iso(today.getTime()-n*DAY),ahead=n=>iso(today.getTime()+n*DAY);
+const fmt=s=>s?new Date(s+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+const days=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/DAY);
+const PEOPLE={
+ lena:{name:'Lena Morales',role:'admin',title:'Ethics office coordinator',sci:true,aff:true},
+ grace:{name:'Dr. Grace Kim',role:'chair',title:'Board chair, Psychology',sci:true,aff:true},
+ tom:{name:'Prof. Tom Reyes',role:'member',title:'Board member, Nursing',sci:true,aff:true},
+ ruth:{name:'Ruth Alder',role:'member',title:'Board member, community (non-scientist, unaffiliated)',sci:false,aff:false},
+ omar:{name:'Dr. Omar Haddad',role:'member',title:'Board member, Biology',sci:true,aff:true},
+ ines:{name:'Ines Novak',role:'member',title:'Board member, Library (non-scientist)',sci:false,aff:true},
+ amara:{name:'Dr. Amara Osei',role:'researcher',title:'Researcher, Kinesiology',sci:true,aff:true},
+ jay:{name:'Jay Patel',role:'researcher',title:'Grad student, Education',sci:true,aff:true}
+};
+const BOARD=['grace','tom','ruth','omar','ines'];
+const LVL={exempt:'Exempt',expedited:'Expedited',full:'Full board',nhsr:'Not human subjects research'};
+const ST={draft:['Draft',''],submitted:['Submitted','ox'],review:['In review','warn'],mods:['Changes requested','warn'],agenda:['On meeting agenda','ox'],approved:['Approved','ok'],exempted:['Exempt determination','ok'],closed:['Closed','']};
+function seed(){
+ return {who:'lena',seq:31,plan:'mo',meeting:{date:ahead(9),present:{grace:1,tom:1,ruth:1,omar:0,ines:1},votes:{}},
+ protocols:[
+  {id:'2026-024',title:'Sleep and reaction time in varsity athletes',pi:'amara',level:'expedited',cat:'Expedited category 4 (non-invasive measures) and 7 (surveys)',status:'review',submitted:ago(6),reviewers:['tom'],pop:['adults'],risk:'Minimal',docs:[['Protocol',2,ago(6)],['Consent form',2,ago(6)],['Sleep diary',1,ago(6)]],comments:[{by:'tom',at:ago(2),text:'Consent form: say how long the actigraphy watch is worn each day.',done:false,reply:''}],hist:[[ago(6),'amara','Submitted'],[ago(5),'lena','Triaged as expedited, assigned to Prof. Tom Reyes']],checklist:{}},
+  {id:'2026-027',title:'Teacher feedback styles in grade 4 classrooms',pi:'jay',level:'exempt',cat:'Exempt category 1 (normal educational practices)',status:'submitted',submitted:ago(1),reviewers:[],pop:['minors'],risk:'Minimal',docs:[['Protocol',1,ago(1)],['Parent letter',1,ago(1)]],comments:[],hist:[[ago(1),'jay','Submitted']],checklist:{}},
+  {id:'2026-019',title:'Iron supplements and fatigue in female runners',pi:'amara',level:'full',cat:'Full board (dietary supplement trial with blood draws)',status:'agenda',submitted:ago(21),reviewers:['omar','tom'],pop:['adults'],risk:'More than minimal',docs:[['Protocol',3,ago(4)],['Consent form',3,ago(4)],['Investigator brochure',1,ago(21)]],comments:[{by:'omar',at:ago(12),text:'Add stopping rules for low ferritin results.',done:true,reply:'Added in protocol v3, section 7.2.'}],hist:[[ago(21),'amara','Submitted'],[ago(20),'lena','Triaged as full board'],[ago(12),'omar','Changes requested'],[ago(4),'amara','Revised (v3)'],[ago(3),'lena','Placed on the next meeting agenda']],checklist:{},conflict:'tom'},
+  {id:'2025-088',title:'Community garden use and wellbeing',pi:'jay',level:'full',cat:'Full board',status:'approved',submitted:ago(380),approved:ago(352),expires:ahead(13),reviewers:['ines'],pop:['adults'],risk:'Minimal',docs:[['Protocol',2,ago(355)],['Consent form',2,ago(355)]],comments:[],hist:[[ago(380),'jay','Submitted'],[ago(352),'grace','Approved at convened meeting, 4 for, 0 against']],checklist:{}},
+  {id:'2026-011',title:'Library chat logs: what students ask at night',pi:'amara',level:'exempt',cat:'Exempt category 4 (secondary use, de-identified)',status:'exempted',submitted:ago(70),approved:ago(66),reviewers:['lena'],pop:['adults'],risk:'Minimal',docs:[['Protocol',1,ago(70)]],comments:[],hist:[[ago(70),'amara','Submitted'],[ago(66),'lena','Exempt determination issued']],checklist:{}},
+  {id:'2026-006',title:'Balance training after ankle sprain',pi:'amara',level:'expedited',cat:'Expedited category 4',status:'approved',submitted:ago(120),approved:ago(104),reviewers:['tom'],pop:['adults'],risk:'Minimal',docs:[['Protocol',2,ago(106)],['Consent form',2,ago(106)]],comments:[],hist:[[ago(120),'amara','Submitted'],[ago(104),'tom','Approved (expedited)']],checklist:{}},
+  {id:'2026-002',title:'First-year belonging survey',pi:'jay',level:'exempt',cat:'Exempt category 2',status:'exempted',submitted:ago(150),approved:ago(147),reviewers:['lena'],pop:['adults'],risk:'Minimal',docs:[['Survey',1,ago(150)]],comments:[],hist:[[ago(150),'jay','Submitted'],[ago(147),'lena','Exempt determination issued']],checklist:{}},
+  {id:'2025-071',title:'Nurse shift length and medication errors',pi:'amara',level:'expedited',cat:'Expedited category 5',status:'closed',submitted:ago(400),approved:ago(381),reviewers:['tom'],pop:['adults'],risk:'Minimal',docs:[['Final report',1,ago(30)]],comments:[],hist:[[ago(400),'amara','Submitted'],[ago(381),'tom','Approved'],[ago(30),'amara','Closed']],checklist:{}}
+ ],
+ training:{amara:ahead(220),jay:ahead(-12),tom:ahead(400),grace:ahead(300),omar:ahead(160),ruth:ahead(90),ines:ahead(500),lena:ahead(700)}};
+}
+const KEY='reviewpath-v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const me=()=>PEOPLE[S.who],P=id=>S.protocols.find(p=>p.id===id),nm=k=>PEOPLE[k]?.name||k;
+const pill=s=>`<span class="pill ${ST[s][1]}">${ST[s][0]}</span>`;
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
+const log=(p,what)=>p.hist.push([iso(today),S.who,what]);
+const trainOk=k=>S.training[k]&&S.training[k]>=iso(today);
+// ---------- wizard logic (45 CFR 46.104(d) and the expedited list) ----------
+function classify(a){
+ const why=[];
+ if(a.hs==='no')return {level:'nhsr',cat:'No ethics review needed',why:['No interaction with people and no identifiable private information. You still get a letter that says so.']};
+ if(a.pop.includes('prisoners')){why.push('Research with prisoners needs a convened board (Subpart C).');return {level:'full',cat:'Full board',why}}
+ if(a.method==='invasive'){why.push('Drugs, devices, supplements or invasive procedures are more than minimal risk.');return {level:'full',cat:'Full board',why}}
+ if(a.risk==='more'){why.push('You said the risk is more than minimal.');return {level:'full',cat:'Full board',why}}
+ const kids=a.pop.includes('minors');
+ if(a.method==='blood'){why.push('Small blood draws fit expedited category 2.');return {level:'expedited',cat:'Expedited category 2 (blood samples)',why}}
+ if(a.method==='physical'){why.push('Non-invasive measures fit expedited category 4.');return {level:'expedited',cat:'Expedited category 4 (non-invasive measures)',why}}
+ if(a.method==='education'){why.push('Normal teaching practices in a usual school setting fit exempt category 1.');return {level:'exempt',cat:'Exempt category 1 (normal educational practices)',why}}
+ if(a.method==='secondary'){if(a.ident==='no'){why.push('Using records you can\'t trace back to people fits exempt category 4.');return {level:'exempt',cat:'Exempt category 4 (secondary use)',why}}why.push('Identifiable records you will keep need expedited category 5.');return {level:'expedited',cat:'Expedited category 5 (records collected for other reasons)',why}}
+ if(a.method==='intervention'){if(kids){why.push('Exempt category 3 is for adults only, so this goes to expedited category 7.');return {level:'expedited',cat:'Expedited category 7 (behavioral research)',why}}
+  if(a.ident==='yes'&&a.sensitive==='yes'){why.push('Brief, harmless tasks with adults fit category 3, but sensitive answers you can trace need a limited review.');return {level:'expedited',cat:'Exempt category 3 with limited review',why}}
+  why.push('Brief, harmless tasks with adults who agree fit exempt category 3.');return {level:'exempt',cat:'Exempt category 3 (benign behavioral intervention)',why}}
+ // surveys, interviews, observation
+ if(kids){why.push('Surveys and interviews with children aren\'t exempt under category 2, so this goes to expedited category 7.');return {level:'expedited',cat:'Expedited category 7 (surveys and interviews)',why}}
+ if(a.ident==='yes'&&a.sensitive==='yes'){why.push('Answers you can trace back that could harm people if shared need a limited review (category 2(iii)).');return {level:'expedited',cat:'Exempt category 2 with limited review',why}}
+ why.push('Surveys, interviews or observation with adults fit exempt category 2.');return {level:'exempt',cat:'Exempt category 2 (surveys, interviews, observation)',why};
+}
+const DOCS={exempt:['Short protocol','Information sheet for participants','Survey or interview questions'],expedited:['Protocol','Consent form','Recruitment material','Data security plan'],full:['Protocol','Consent form','Recruitment material','Data security plan','Risk and safety monitoring plan'],nhsr:['One-page project summary']};
+// ---------- views ----------
+const V={};
+V.home=()=>`
+<section class="hero band"><div class="wrap grid">
+ <div><p class="eyebrow">Ethics review for small research offices</p>
+ <h1>From submission to approval letter, without the email chains.</h1>
+ <p class="lead">ReviewPath runs your research ethics board: a guided form that suggests the review level, triage and reviewer assignment with conflict checks, a checklist for every approval rule, board meetings with a live quorum count, and letters and renewals that send themselves.</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#new">Try a submission</a><a class="btn ghost" href="#meeting">See a board meeting</a></div></div>
+ <div class="path" aria-label="A protocol's path">
+  ${[['Researcher submits','Guided form suggests exempt, expedited or full board','Day 0'],['Office triages','Checks training, assigns a reviewer with no conflict','Day 1'],['Reviewer checks','Every approval rule as a checklist, comments in context','Day 4'],['Researcher revises','Answers each comment; versions are kept','Day 6'],['Decision letter','Signed, dated, with the renewal date set','Day 8']].map((s,i)=>`<div class="step"><span class="n">${i+1}</span><div><b>${s[0]}</b><span>${s[1]}</span></div><span class="t">${s[2]}</span></div>`).join('')}
+  <p class="tiny" style="color:#9aa6bf">Example path for an expedited study. Your board's real times show on the Reports page.</p>
+ </div>
+</div></section>
+<section class="band"><div class="wrap">
+ <p class="eyebrow">Why offices switch</p><h2 style="margin:8px 0 22px">Built for a board of six, not a university of 60,000.</h2>
+ <div class="cols3">
+  <div class="card"><h3>Self-serve, priced in public</h3><p class="muted" style="margin-top:8px">Cayuse, Kuali and Mentor IRB all quote per institution. ReviewPath starts at $0 and you can be running this afternoon.</p></div>
+  <div class="card"><h3>The rules, built in</h3><p class="muted" style="margin-top:8px">Exempt categories, the expedited list, the approval criteria, quorum with a non-scientist present, and renewal dates all follow the Common Rule and TCPS 2.</p></div>
+  <div class="card"><h3>Every step on the record</h3><p class="muted" style="margin-top:8px">Who decided what and when, every document version, every vote and recusal. Audit-ready on the day the inspector calls.</p></div>
+ </div>
+ <h2 style="margin:48px 0 16px" id="compare">How it compares</h2>
+ <div class="card scroll"><table><thead><tr><th></th><th>ReviewPath</th><th>Cayuse IRB</th><th>Kuali Protocols</th><th>Mentor IRB</th><th>Email and Word forms</th></tr></thead><tbody>
+ ${[['Price','From $0, public','Quote only','Quote only','Quote only','Free'],['Start the same day','y','n','n','n','y'],['Suggests the review level','y','y','y','y','n'],['Quorum and votes in the meeting','y','y','y','y','n'],['Renewal reminders','y','y','y','y','n'],['Small-office setup with no IT project','y','n','n','n','y'],['Public reviews','New','4.8 of 5, 8 reviews, mostly 2017 (Capterra)','None on G2','None found','']].map(r=>`<tr><th scope="row">${r[0]}</th>${r.slice(1).map(c=>`<td class="${c==='y'?'y':c==='n'?'n':''}">${c==='y'?'✓':c==='n'?'✗':esc(c)}</td>`).join('')}</tr>`).join('')}
+ </tbody></table><p class="tiny muted">Competitor details from Capterra, G2 and vendor pages, December 2026. Cayuse reviewers mention a dated interface and limited reports.</p></div>
+</div></section>
+${pricingBlock()}
+<section class="band" style="padding-top:0"><div class="wrap"><h2 style="margin-bottom:12px">Questions</h2>
+ ${[['Does it decide for the board?','No. It suggests a review level and checks the paperwork. People on your board make every decision, as the rules require.'],['Does it work in Canada?','Yes. Switch the rule set to TCPS 2 and the forms say research ethics board, delegated review and full board.'],['Can researchers use it without training?','The form asks plain questions and explains each answer. Most submissions take under 20 minutes.'],['What about our old paper files?','Upload past approvals as closed or active protocols, and renewal dates start counting right away.'],['Where is data stored?','In Canada or the US, your choice, encrypted at rest. You can export everything at any time.']].map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}
+</div></section>`;
+function pricingBlock(){
+ const y=S.plan==='yr',pr=(m)=>y?`$${(m*10).toLocaleString()}<small>/year</small>`:`$${m}<small>/month</small>`;
+ return `<section class="band" id="pricing-sec" style="background:var(--soft)"><div class="wrap"><p class="eyebrow">Pricing</p><h2 style="margin:8px 0 4px">Plain prices, per board.</h2>
+ <p class="muted">No per-user fees. Researchers and board members are always free.</p>
+ <div class="toggle" role="group" aria-label="Billing period"><button data-plan="mo" aria-pressed="${!y}">Monthly</button><button data-plan="yr" aria-pressed="${y}">Yearly, 2 months free</button></div>
+ <div class="plans">
+  <div class="card plan"><h3>Starter</h3><div class="price">$0</div><ul class="ticks"><li>10 active protocols</li><li>Guided submission form</li><li>Decision letters</li></ul><a class="btn ghost" href="#new">Start free</a></div>
+  <div class="card plan"><h3>College</h3><div class="price">${pr(149)}</div><ul class="ticks"><li>150 active protocols</li><li>Board meetings and votes</li><li>Renewal reminders</li><li>Reports and CSV export</li></ul><button class="btn ghost" data-buy="College">Choose College</button></div>
+  <div class="card plan hl"><h3>Institution</h3><div class="price">${pr(349)}</div><ul class="ticks"><li>Unlimited protocols</li><li>Two boards</li><li>Training record checks</li><li>Audit log export</li></ul><button class="btn ox" data-buy="Institution">Choose Institution</button></div>
+  <div class="card plan"><h3>Hospital</h3><div class="price">${pr(749)}</div><ul class="ticks"><li>Everything in Institution</li><li>Reliance and single-board review</li><li>Adverse event reports</li><li>Single sign-on</li></ul><button class="btn ghost" data-buy="Hospital">Choose Hospital</button></div>
+ </div></div></section>`;
+}
+V.pricing=()=>pricingBlock();
+function protoRow(p){const ex=p.expires?days(iso(today),p.expires):null;return `<a class="row" href="#p-${p.id}"><span class="id">${p.id}</span><span><span class="t">${esc(p.title)}</span><br><span class="s">${nm(p.pi)} · ${LVL[p.level]}${ex!=null&&p.status==='approved'?` · renews in ${ex} days`:''}</span></span>${pill(p.status)}</a>`}
+V.dash=()=>{
+ const u=me(),k=S.who;let mine,title,cards;
+ if(u.role==='researcher'){mine=S.protocols.filter(p=>p.pi===k);title='My studies';
+  const need=mine.filter(p=>p.status==='mods'||p.comments.some(c=>!c.done));
+  cards=[[mine.filter(p=>['approved','exempted'].includes(p.status)).length,'approved'],[mine.filter(p=>['submitted','review','agenda'].includes(p.status)).length,'under review'],[need.length,'need your answer'],[trainOk(k)?'Valid':'Expired','ethics training']];}
+ else if(u.role==='admin'){mine=S.protocols;title='All protocols';
+  cards=[[S.protocols.filter(p=>p.status==='submitted').length,'to triage'],[S.protocols.filter(p=>['review','mods'].includes(p.status)).length,'in review'],[S.protocols.filter(p=>p.status==='agenda').length,'on next agenda'],[S.protocols.filter(p=>p.status==='approved'&&p.expires&&days(iso(today),p.expires)<=60).length,'renewals due in 60 days']];}
+ else {mine=S.protocols.filter(p=>p.reviewers.includes(k)||p.status==='agenda');title='Assigned to me and on the agenda';
+  cards=[[S.protocols.filter(p=>p.reviewers.includes(k)&&p.status==='review').length,'reviews to do'],[S.protocols.filter(p=>p.status==='agenda').length,'items at next meeting'],[fmt(S.meeting.date),'next meeting'],[trainOk(k)?'Valid':'Expired','ethics training']];}
+ const alerts=[];
+ if(u.role==='admin'){S.protocols.filter(p=>p.status==='submitted').forEach(p=>alerts.push(`<b>${p.id}</b> waits for triage since ${fmt(p.submitted)}. <a href="#p-${p.id}">Triage now</a>`));
+  S.protocols.filter(p=>p.status==='approved'&&p.expires&&days(iso(today),p.expires)<=30).forEach(p=>alerts.push(`<b>${p.id}</b> approval ends ${fmt(p.expires)}. Renewal reminder sent to ${nm(p.pi)}.`));
+  Object.keys(S.training).filter(x=>!trainOk(x)).forEach(x=>alerts.push(`${nm(x)}'s ethics training expired ${fmt(S.training[x])}. New submissions from them are held.`));}
+ if(u.role==='researcher'){if(!trainOk(k))alerts.push(`Your ethics training expired ${fmt(S.training[k])}. Upload a new certificate before you submit. <button class="btn sm ghost" data-act="train">Upload certificate</button>`);
+  mine.filter(p=>p.comments.some(c=>!c.done)).forEach(p=>alerts.push(`A reviewer left comments on <a href="#p-${p.id}">${p.id}</a>.`));}
+ if(u.role==='member'||u.role==='chair')S.protocols.filter(p=>p.reviewers.includes(k)&&p.status==='review').forEach(p=>alerts.push(`Review <a href="#rv-${p.id}">${p.id}</a>, submitted ${fmt(p.submitted)}.`));
+ return `<div class="wrap app"><div class="apphead"><div><p class="eyebrow">${esc(u.title)}</p><h1 style="font-size:clamp(30px,4vw,44px)">Good morning, ${esc(u.name.replace(/^(Dr\.|Prof\.) /,'').split(' ')[0])}</h1></div>${u.role==='researcher'?'<a class="btn ox" href="#new">New submission</a>':''}</div>
+ <div class="kpis">${cards.map(c=>`<div class="card"><b>${c[0]}</b><span>${c[1]}</span></div>`).join('')}</div>
+ <div class="two"><div class="card"><h3 style="margin-bottom:8px">${title}</h3><div class="list">${mine.length?mine.map(protoRow).join(''):'<p class="empty">Nothing here yet.</p>'}</div></div>
+ <div class="card"><h3>Needs attention</h3>${alerts.length?`<ul style="padding-left:18px;margin:10px 0 0;display:grid;gap:10px">${alerts.map(a=>`<li>${a}</li>`).join('')}</ul>`:'<p class="muted" style="margin-top:8px">All clear.</p>'}</div></div></div>`;
+};
+let W={hs:'yes',pop:['adults'],method:'survey',ident:'no',sensitive:'no',risk:'minimal',title:'',lay:''};
+V.new=()=>{
+ const u=me(),c=classify(W);
+ const radio=(name,opts)=>`<div class="opts" role="radiogroup">${opts.map(o=>`<label class="opt"><input type="radio" name="${name}" value="${o[0]}" ${W[name]===o[0]?'checked':''}><span><b>${o[1]}</b>${o[2]?`<br><span class="small muted">${o[2]}</span>`:''}</span></label>`).join('')}</div>`;
+ const pops=[['adults','Adults who can consent'],['minors','Children under 18'],['prisoners','Prisoners'],['pregnant','Pregnant people'],['impaired','Adults who may not be able to consent']];
+ const blocked=u.role==='researcher'&&!trainOk(S.who);
+ return `<div class="wrap app"><div class="apphead"><div><p class="eyebrow">New submission</p><h1 style="font-size:clamp(30px,4vw,44px)">Tell us about your study</h1><p class="muted">Plain questions. The box on the right updates as you answer.</p></div></div>
+ ${u.role!=='researcher'?`<p class="card small" style="margin-bottom:16px">You're previewing as ${esc(u.name)}. Submissions come from researchers; switch to Dr. Amara Osei at the top to submit one.</p>`:''}
+ <div class="two"><form class="card" id="wiz" novalidate>
+  <label class="f" for="w-title">Study title</label><input class="i" id="w-title" name="title" maxlength="140" value="${esc(W.title)}" placeholder="Stretching habits of office workers">
+  <label class="f" for="w-lay">What will happen, in two sentences</label><textarea class="i" id="w-lay" name="lay" rows="3" maxlength="600" placeholder="Participants fill in a 10-minute online survey about...">${esc(W.lay)}</textarea>
+  <label class="f">Will you interact with people, or use private information you can trace back to someone?</label>${radio('hs',[['yes','Yes'],['no','No','For example public data sets or records with no way to identify anyone']])}
+  <label class="f">Who takes part? Tick all that apply.</label><div class="opts">${pops.map(o=>`<label class="opt"><input type="checkbox" name="pop" value="${o[0]}" ${W.pop.includes(o[0])?'checked':''}><span><b>${o[1]}</b></span></label>`).join('')}</div>
+  <label class="f">What will you do?</label>${radio('method',[['survey','Surveys, interviews, focus groups or observation'],['education','Compare teaching methods in a normal class'],['intervention','Brief, harmless tasks such as a puzzle or a reading','Adults only for exempt review'],['secondary','Use records or data collected for other reasons'],['physical','Non-invasive measures','Heart rate, balance, a step counter, a scale'],['blood','Small blood samples by finger prick or vein'],['invasive','Drugs, devices, supplements or invasive procedures']])}
+  <label class="f">Will you keep names or anything that identifies people?</label>${radio('ident',[['no','No, or only in a separate key I destroy'],['yes','Yes']])}
+  <label class="f">Could the answers hurt someone if they got out?</label>${radio('sensitive',[['no','No'],['yes','Yes','For example drug use, immigration status, workplace complaints']])}
+  <label class="f">Is the risk more than people face in daily life?</label>${radio('risk',[['minimal','No, minimal risk'],['more','Yes, more than minimal']])}
+  <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn ox" type="submit" ${u.role!=='researcher'||blocked?'disabled':''}>Submit for review</button><button class="btn ghost" type="button" data-act="draft">Save draft</button></div>
+  ${blocked?'<p class="small" style="color:var(--bad);margin-top:8px">Your ethics training expired. Upload a new certificate on your dashboard first.</p>':''}
+ </form>
+ <aside><div class="suggest" aria-live="polite"><p class="eyebrow" style="color:#ff9aa5">Suggested review</p><div class="lvl" id="lvl">${LVL[c.level]}</div><p id="cat" style="font-weight:700">${esc(c.cat)}</p><ul id="why">${c.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+ <p style="margin-top:14px;font-weight:700">You'll need</p><ul id="docs">${DOCS[c.level].map(d=>`<li>${d}</li>`).join('')}</ul>
+ <p class="tiny" style="color:#9aa6bf;margin-top:12px">A suggestion only. The ethics office makes the final call.</p></div></aside></div></div>`;
+};
+V.p=id=>{
+ const p=P(id);if(!p)return `<div class="wrap app"><h1>Not found</h1><p><a href="#dash">Back to the dashboard</a></p></div>`;
+ const u=me(),k=S.who,adm=u.role==='admin',pi=p.pi===k,rev=p.reviewers.includes(k);
+ const acts=[];
+ if(adm&&p.status==='submitted')acts.push(`<button class="btn ox" data-act="triage" data-id="${p.id}">Triage and assign</button>`);
+ if(adm&&p.status==='mods'&&!p.comments.some(c=>!c.done))acts.push(`<button class="btn" data-act="back" data-id="${p.id}">Send back to reviewer</button>`);
+ if(adm&&p.level==='full'&&p.status==='review')acts.push(`<button class="btn" data-act="agenda" data-id="${p.id}">Put on next agenda</button>`);
+ if(rev&&p.status==='review')acts.push(`<a class="btn ox" href="#rv-${p.id}">Open review checklist</a>`);
+ if(pi&&p.status==='mods')acts.push(`<button class="btn ox" data-act="revise" data-id="${p.id}">Upload revised version</button>`);
+ if(['approved','exempted'].includes(p.status)||p.level==='nhsr')acts.push(`<button class="btn ghost" data-act="letter" data-id="${p.id}">Decision letter</button>`);
+ if(pi&&p.status==='approved')acts.push(`<button class="btn ghost" data-act="close" data-id="${p.id}">Close study</button>`);
+ if(p.status==='approved'&&p.expires&&(pi||adm))acts.push(`<button class="btn ghost" data-act="renew" data-id="${p.id}">Submit renewal</button>`);
+ return `<div class="wrap app"><p class="small"><a href="#dash">← Dashboard</a></p>
+ <div class="apphead"><div><p class="eyebrow">${p.id} · ${LVL[p.level]}</p><h1 style="font-size:clamp(28px,4vw,42px)">${esc(p.title)}</h1><p class="muted" style="margin-top:6px">${nm(p.pi)} · ${esc(p.cat)}</p></div><div>${pill(p.status)}</div></div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">${acts.join('')}</div>
+ <div class="two"><div>
+  <div class="card"><h3>Reviewer comments</h3>${p.comments.length?p.comments.map((c,i)=>`<div class="cmt ${c.done?'done':''}"><div class="by">${nm(c.by)} · ${fmt(c.at)} ${c.done?'· <span class="pill ok">Answered</span>':'· <span class="pill warn">Open</span>'}</div><p style="margin-top:4px">${esc(c.text)}</p>${c.reply?`<div class="reply"><b>${nm(p.pi)}:</b> ${esc(c.reply)}</div>`:''}${pi&&!c.done?`<form class="row" data-reply="${p.id}:${i}" style="display:flex;gap:8px;margin-top:8px"><label class="sr" for="r${i}">Your answer</label><input class="i" id="r${i}" name="r" placeholder="How you changed it" required maxlength="400"><button class="btn sm">Answer</button></form>`:''}</div>`).join(''):'<p class="muted" style="margin-top:8px">No comments yet.</p>'}
+  ${(rev||adm)&&!['approved','exempted','closed'].includes(p.status)?`<form data-comment="${p.id}" style="margin-top:12px"><label class="f" for="nc">Add a comment for the researcher</label><textarea class="i" id="nc" name="c" rows="2" required maxlength="500"></textarea><button class="btn sm" style="margin-top:8px">Add comment</button></form>`:''}</div>
+  <div class="card" style="margin-top:18px"><h3>Documents</h3><table style="margin-top:6px"><thead><tr><th>File</th><th>Version</th><th>Date</th></tr></thead><tbody>${p.docs.map(d=>`<tr><td>${esc(d[0])}</td><td>v${d[1]}</td><td>${fmt(d[2])}</td></tr>`).join('')}</tbody></table></div>
+ </div><div>
+  <div class="card"><h3>At a glance</h3><dl style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:10px 0 0;font-size:15px">
+   <dt class="muted">Submitted</dt><dd style="margin:0">${fmt(p.submitted)}</dd>
+   <dt class="muted">Reviewers</dt><dd style="margin:0">${p.reviewers.length?p.reviewers.map(nm).join(', '):'Not assigned'}</dd>
+   <dt class="muted">Participants</dt><dd style="margin:0">${p.pop.join(', ')}</dd>
+   <dt class="muted">Risk</dt><dd style="margin:0">${p.risk}</dd>
+   ${p.approved?`<dt class="muted">Decided</dt><dd style="margin:0">${fmt(p.approved)}</dd>`:''}
+   ${p.expires?`<dt class="muted">Approval ends</dt><dd style="margin:0">${fmt(p.expires)}</dd>`:''}
+   ${p.conflict?`<dt class="muted">Conflict</dt><dd style="margin:0">${nm(p.conflict)} is recused</dd>`:''}
+  </dl></div>
+  <div class="card" style="margin-top:18px"><h3 style="margin-bottom:12px">History</h3><ol class="tl">${p.hist.slice().reverse().map(h=>`<li><b>${esc(h[2])}</b>${fmt(h[0])} · ${nm(h[1])}</li>`).join('')}</ol></div>
+ </div></div></div>`;
+};
+const CRIT=[['risks','Risks are as low as they can be (46.111(a)(1))'],['balance','Risks are reasonable for the benefits and knowledge gained (a)(2)'],['select','Participants are chosen fairly (a)(3)'],['consent','Consent will be asked for properly (a)(4)'],['doc','Consent will be written down properly (a)(5)'],['safety','Data are watched for safety where needed (a)(6)'],['privacy','Privacy and confidentiality are protected (a)(7)'],['vuln','Extra protections for people at risk of pressure (b)']];
+V.rv=id=>{
+ const p=P(id);if(!p)return V.p(id);const k=S.who;
+ if(!p.reviewers.includes(k))return `<div class="wrap app"><p class="small"><a href="#p-${p.id}">← ${p.id}</a></p><h1 style="font-size:36px">Not your review</h1><p class="muted">${esc(me().name)} isn't assigned to ${p.id}. Reviewers: ${p.reviewers.map(nm).join(', ')||'none yet'}.</p></div>`;
+ const c=p.checklist[k]||{};const done=CRIT.filter(x=>c[x[0]]).length;
+ return `<div class="wrap app"><p class="small"><a href="#p-${p.id}">← ${p.id}</a></p><div class="apphead"><div><p class="eyebrow">Review checklist · ${LVL[p.level]}</p><h1 style="font-size:clamp(28px,4vw,40px)">${esc(p.title)}</h1></div><span class="pill">${done} of ${CRIT.length} answered</span></div>
+ <div class="two"><div class="card">${CRIT.map(x=>`<div class="crit"><span>${x[1]}</span><span class="seg" role="group" aria-label="${esc(x[1])}">${[['y','Met'],['q','Question'],['n','Not met']].map(o=>`<button class="${o[0]}" data-crit="${p.id}:${x[0]}:${o[0]}" aria-pressed="${c[x[0]]===o[0]}">${o[1]}</button>`).join('')}</span></div>`).join('')}</div>
+ <div class="card"><h3>Your recommendation</h3><p class="small muted" style="margin:6px 0 12px">Every rule marked Met lets you approve. A Question or Not met sends comments back.</p>
+  <div style="display:grid;gap:10px"><button class="btn ox" data-act="approve" data-id="${p.id}" ${done<CRIT.length||CRIT.some(x=>c[x[0]]!=='y')?'disabled':''}>${p.level==='full'?'Recommend approval to the board':'Approve'}</button>
+  <button class="btn" data-act="mods" data-id="${p.id}" ${done<CRIT.length||!CRIT.some(x=>c[x[0]]!=='y')?'disabled':''}>Request changes</button></div>
+  <p class="tiny muted" style="margin-top:12px">Open comments on this study: ${p.comments.filter(x=>!x.done).length}.</p></div></div></div>`;
+};
+function quorum(){
+ const pres=BOARD.filter(m=>S.meeting.present[m]);const need=Math.floor(BOARD.length/2)+1;
+ const nonsci=pres.some(m=>!PEOPLE[m].sci);
+ return {pres,need,nonsci,ok:pres.length>=need&&nonsci};
+}
+V.meeting=()=>{
+ const q=quorum(),k=S.who,canRun=['chair','admin'].includes(me().role);
+ const items=S.protocols.filter(p=>p.status==='agenda');
+ return `<div class="wrap app"><div class="apphead"><div><p class="eyebrow">Convened board meeting</p><h1 style="font-size:clamp(30px,4vw,44px)">${fmt(S.meeting.date)}, 2:00 PM</h1><p class="muted">${items.length} item${items.length===1?'':'s'} on the agenda</p></div>${canRun?'':'<span class="pill">Chair and office run the meeting</span>'}</div>
+ <div class="two"><div>
+ ${items.length?items.map(p=>{const v=S.meeting.votes[p.id]||{};const elig=q.pres.filter(m=>m!==p.conflict);const t={for:0,against:0,abstain:0};elig.forEach(m=>{if(v[m])t[v[m]]++});const itemQ=elig.length>=q.need&&elig.some(m=>!PEOPLE[m].sci);const pass=t.for>=q.need&&itemQ;
+  return `<div class="card" style="margin-bottom:18px"><p class="eyebrow">${p.id} · ${nm(p.pi)}</p><h3 style="margin:6px 0"><a href="#p-${p.id}" style="color:inherit">${esc(p.title)}</a></h3><p class="small muted">Primary reviewers: ${p.reviewers.map(nm).join(', ')}${p.conflict?` · ${nm(p.conflict)} recused for a conflict and is not counted`:''}</p>
+  ${elig.map(m=>`<div class="mem"><span>${nm(m)}</span><span class="seg" role="group" aria-label="Vote of ${esc(nm(m))}">${[['for','For','y'],['against','Against','n'],['abstain','Abstain','q']].map(o=>`<button class="${o[2]}" data-vote="${p.id}:${m}:${o[0]}" aria-pressed="${v[m]===o[0]}" ${canRun?'':'disabled'}>${o[1]}</button>`).join('')}</span></div>`).join('')}
+  <div class="vote"><div><b>${t.for}</b>for</div><div><b>${t.against}</b>against</div><div><b>${t.abstain}</b>abstain</div><div><b>${elig.length}</b>eligible</div></div>
+  <p class="small" style="margin-top:10px">${!itemQ?'<span class="pill bad">No quorum for this item</span>':pass?`<span class="pill ok">Approval passes: ${t.for} of ${elig.length}, needs ${q.need}</span>`:`<span class="pill warn">Needs ${q.need} votes for</span>`}</p>
+  <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><button class="btn ox" data-act="record" data-id="${p.id}" ${canRun&&pass?'':'disabled'}>Record approval</button><button class="btn ghost" data-act="tabled" data-id="${p.id}" ${canRun&&itemQ&&t.against+t.abstain>0?'':'disabled'}>Send back with changes</button></div></div>`}).join(''):'<div class="card empty">No items on the agenda. Full board studies appear here when the office places them.</div>'}
+ </div><div><div class="card"><h3>Quorum</h3><p class="small muted" style="margin:6px 0 12px">Rule 46.108(b): most members present, with at least one non-scientist.</p>
+  <div class="quorum"><div class="qmeter" role="img" aria-label="${q.pres.length} of ${BOARD.length} present, ${q.need} needed"><i style="width:${q.pres.length/BOARD.length*100}%"></i><span class="need" style="left:${q.need/BOARD.length*100}%"></span></div><b>${q.pres.length} of ${BOARD.length}</b></div>
+  <p style="margin-top:10px">${q.ok?'<span class="pill ok">Quorum met</span>':q.pres.length<q.need?`<span class="pill bad">Need ${q.need-q.pres.length} more</span>`:'<span class="pill bad">A non-scientist must be present</span>'}</p>
+  ${BOARD.map(m=>`<div class="mem"><span>${nm(m)}<br><span class="tiny muted">${PEOPLE[m].sci?'Scientist':'Non-scientist'}${PEOPLE[m].aff?'':', unaffiliated'}</span></span><label class="small"><input type="checkbox" data-present="${m}" ${S.meeting.present[m]?'checked':''} ${canRun?'':'disabled'}> Present</label></div>`).join('')}
+  <button class="btn ghost" style="margin-top:14px;width:100%" data-act="minutes">Draft the minutes</button></div></div></div></div>`;
+};
+V.reports=()=>{
+ const dec=S.protocols.filter(p=>p.approved);const by={exempt:[],expedited:[],full:[]};dec.forEach(p=>by[p.level]&&by[p.level].push(days(p.submitted,p.approved)));
+ const med=a=>{if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y);return s[Math.floor((s.length-1)/2)]};
+ const mx=Math.max(1,...Object.values(by).map(med));
+ const cnt={};S.protocols.forEach(p=>cnt[p.status]=(cnt[p.status]||0)+1);const cm=Math.max(...Object.values(cnt));
+ const soon=S.protocols.filter(p=>p.expires&&p.status==='approved').sort((a,b)=>a.expires.localeCompare(b.expires));
+ return `<div class="wrap app"><div class="apphead"><div><p class="eyebrow">Reports</p><h1 style="font-size:clamp(30px,4vw,44px)">How the board is doing</h1></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" data-act="csv">Copy as CSV</button><button class="btn" data-act="savecsv">Save as a spreadsheet file</button></div></div>
+ <div class="cols3"><div class="card"><h3>Days to a decision</h3><p class="small muted">Middle value by review level</p><div class="bars" style="margin-top:10px">${Object.entries(by).map(([l,a])=>`<div class="r"><span>${LVL[l]}</span><span class="t" title="${med(a)} days"><i style="width:${med(a)/mx*100}%"></i></span><b>${med(a)} d</b></div>`).join('')}</div></div>
+ <div class="card"><h3>Protocols by status</h3><div class="bars" style="margin-top:10px">${Object.entries(cnt).map(([s,n])=>`<div class="r"><span>${ST[s][0]}</span><span class="t"><i style="width:${n/cm*100}%;background:var(--ink)"></i></span><b>${n}</b></div>`).join('')}</div></div>
+ <div class="card"><h3>Approvals ending</h3>${soon.length?soon.map(p=>`<p style="margin-top:10px"><a href="#p-${p.id}">${p.id}</a> · ${fmt(p.expires)} <span class="pill ${days(iso(today),p.expires)<=30?'warn':''}">${days(iso(today),p.expires)} days</span></p>`).join(''):'<p class="muted">None.</p>'}</div></div></div>`;
+};
+// ---------- render ----------
+function render(){
+ const h=(location.hash||'#home').slice(1);let html;const [r,...rest]=h.split('-');const arg=rest.join('-');
+ if(r==='p'&&arg)html=V.p(arg);else if(r==='rv'&&arg)html=V.rv(arg);else if(V[h])html=V[h]();else html=V.home();
+ $('#view').innerHTML=html;
+ const navKey=V[h]?h:(r==='p'||r==='rv')?'dash':'home';
+ $$('[data-nav]').forEach(a=>a.dataset.nav===navKey?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(h==='pricing'){const s=$('#pricing-sec');s&&s.scrollIntoView()}
+}
+$('#who').innerHTML=Object.entries(PEOPLE).map(([k,p])=>`<option value="${k}">${esc(p.name)}, ${p.role==='admin'?'ethics office':p.role==='chair'?'board chair':p.role==='member'?'board member':'researcher'}</option>`).join('');
+$('#who').value=S.who;
+$('#who').addEventListener('change',e=>{S.who=e.target.value;save();if(['','#home','#pricing'].includes(location.hash))location.hash='#dash';else render();toast('Now previewing as '+me().name)});
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+$('#reset').addEventListener('click',()=>{S=seed();save();W={hs:'yes',pop:['adults'],method:'survey',ident:'no',sensitive:'no',risk:'minimal',title:'',lay:''};$('#who').value=S.who;render();toast('Demo reset')});
+// wizard live updates
+document.addEventListener('input',e=>{const f=e.target.closest('#wiz');if(!f)return;const t=e.target;
+ if(t.name==='pop'){W.pop=$$('#wiz input[name=pop]:checked').map(x=>x.value)}else if(t.name)W[t.name]=t.value;
+ const c=classify(W);$('#lvl').textContent=LVL[c.level];$('#cat').textContent=c.cat;$('#why').innerHTML=c.why.map(w=>`<li>${esc(w)}</li>`).join('');$('#docs').innerHTML=DOCS[c.level].map(d=>`<li>${d}</li>`).join('');});
+document.addEventListener('submit',e=>{
+ const f=e.target;e.preventDefault();
+ if(f.id==='wiz'){
+  if(!W.title.trim()){toast('Add a study title first');$('#w-title').focus();return}
+  if(!W.pop.length&&W.hs==='yes'){toast('Tick who takes part');return}
+  const c=classify(W),id='2026-0'+(++S.seq);
+  const p={id,title:W.title.trim(),pi:S.who,level:c.level,cat:c.cat,status:c.level==='nhsr'?'exempted':'submitted',submitted:iso(today),reviewers:[],pop:W.hs==='no'?['none']:W.pop.slice(),risk:W.risk==='more'?'More than minimal':'Minimal',docs:DOCS[c.level].map(d=>[d,1,iso(today)]),comments:[],hist:[[iso(today),S.who,'Submitted']],checklist:{}};
+  if(c.level==='nhsr'){p.approved=iso(today);p.hist.push([iso(today),'lena','Not human subjects research letter issued'])}
+  S.protocols.unshift(p);save();W={hs:'yes',pop:['adults'],method:'survey',ident:'no',sensitive:'no',risk:'minimal',title:'',lay:''};location.hash='#p-'+id;toast(c.level==='nhsr'?'Done: no review needed, your letter is ready':`Submitted ${id}. The office usually triages within 1 working day.`);return}
+ if(f.dataset.reply){const [id,i]=f.dataset.reply.split(':');const p=P(id),c=p.comments[+i];const v=f.querySelector('[name=r]').value.trim();if(!v)return;c.reply=v;c.done=true;log(p,'Answered a reviewer comment');save();render();toast('Answer saved');return}
+ if(f.dataset.comment){const p=P(f.dataset.comment);const v=f.querySelector('[name=c]').value.trim();if(!v)return;p.comments.push({by:S.who,at:iso(today),text:v,done:false,reply:''});log(p,'Added a comment');save();render();toast('Comment sent to '+nm(p.pi));return}
+});
+function openDlg(html){$('#dlgBody').innerHTML=html;const d=$('#dlg');d.showModal?d.showModal():d.setAttribute('open','')}
+function closeDlg(){const d=$('#dlg');d.close?d.close():d.removeAttribute('open')}
+function letter(p){
+ const lines=p.level==='nhsr'?`Determination: not human subjects research.\n\nThe ethics office reviewed your project summary and found that it does not involve human subjects as defined in 45 CFR 46.102. No further review is needed unless the project changes.`:
+ p.level==='exempt'?`Determination: exempt.\n\nCategory: ${p.cat}.\n\nYour study is exempt under 45 CFR 46.104(d). It does not need continuing review. Tell the office before you make changes that could affect this determination.`:
+ `Determination: approved (${LVL[p.level].toLowerCase()} review).\n\n${p.cat}.\n\nApproved on ${fmt(p.approved)}.${p.expires?` Approval ends on ${fmt(p.expires)}. Submit a renewal at least 30 days before that date.`:' No continuing review is required, but report changes and problems promptly.'}\n\nUse only the stamped consent form, version ${(p.docs.find(d=>/consent/i.test(d[0]))||['',1])[1]}.`;
+ return `Northgate College Research Ethics Board\n${fmt(p.approved||iso(today))}\n\nTo: ${nm(p.pi)}\nProtocol: ${p.id}\nTitle: ${p.title}\n\n${lines}\n\nReport any unexpected problem or harm to participants within 5 working days.\n\nDr. Grace Kim\nChair, Research Ethics Board`;
+}
+async function saveFile(name,data,type){
+ try{if(window.claude&&claude.use){const d=await claude.use('downloads');if(d&&d.save){await d.save({filename:name,data});toast('Saved '+name);return}}}catch(e){}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Saved '+name)}catch(e){toast('Saving is not available here. Use Copy instead.')}
+}
+const csv=()=>{const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};return [['ID','Title','Researcher','Level','Status','Submitted','Decided','Approval ends']].concat(S.protocols.map(p=>[p.id,p.title,nm(p.pi),LVL[p.level],ST[p.status][0],p.submitted,p.approved||'',p.expires||''])).map(r=>r.map(q).join(',')).join('\n')};
+const copy=t=>{try{navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast('Copy blocked by the browser'))}catch(e){toast('Copy blocked by the browser')}};
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.present){S.meeting.present[t.dataset.present]=t.checked?1:0;save();render()}});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,[data-plan]');if(!b)return;
+ if(b.dataset.plan){S.plan=b.dataset.plan;save();render();if(location.hash==='#pricing')$('#pricing-sec').scrollIntoView();return}
+ if(b.dataset.buy){toast(`${b.dataset.buy} plan: checkout opens here in the live product`);return}
+ if(b.dataset.crit){const [id,c,v]=b.dataset.crit.split(':');const p=P(id);p.checklist[S.who]=p.checklist[S.who]||{};p.checklist[S.who][c]=v;save();render();return}
+ if(b.dataset.vote){const [id,m,v]=b.dataset.vote.split(':');S.meeting.votes[id]=S.meeting.votes[id]||{};S.meeting.votes[id][m]=v;save();render();return}
+ const a=b.dataset.act,p=b.dataset.id?P(b.dataset.id):null;if(!a)return;
+ if(a==='close-dlg'){closeDlg();return}
+ if(a==='draft'){toast('Draft saved in this browser');return}
+ if(a==='train'){S.training[S.who]=ahead(3*365);save();render();toast('Certificate uploaded. Training valid for 3 years.');return}
+ if(a==='triage'){const cands=BOARD.filter(m=>m!==p.pi&&trainOk(m));
+  openDlg(`<h2>Triage ${p.id}</h2><p class="muted">${esc(p.title)}</p>
+  <label class="f" for="t-l">Review level</label><select class="i" id="t-l">${['exempt','expedited','full'].map(l=>`<option value="${l}" ${p.level===l?'selected':''}>${LVL[l]}${p.level===l?' (suggested)':''}</option>`).join('')}</select>
+  <label class="f" for="t-r">Reviewer</label><select class="i" id="t-r">${cands.map(m=>{const load=S.protocols.filter(x=>x.reviewers.includes(m)&&x.status==='review').length;return `<option value="${m}">${nm(m)} · ${load} open review${load===1?'':'s'}</option>`}).join('')}</select>
+  <p class="small muted">${trainOk(p.pi)?`✓ ${nm(p.pi)}'s ethics training is valid until ${fmt(S.training[p.pi])}.`:`⚠ ${nm(p.pi)}'s ethics training expired ${fmt(S.training[p.pi])}. You can triage, but approval waits for a new certificate.`}</p>
+  <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="t-c"> The reviewer has a conflict of interest with this study</label>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" data-act="close-dlg">Cancel</button><button class="btn ox" data-act="do-triage" data-id="${p.id}">Assign</button></div>`);return}
+ if(a==='do-triage'){const l=$('#t-l').value,r=$('#t-r').value;if($('#t-c').checked){toast(`${nm(r)} has a conflict. Pick another reviewer.`);return}
+  p.level=l;if(l==='exempt'){p.reviewers=['lena'];p.status='exempted';p.approved=iso(today);log(p,'Exempt determination issued');closeDlg();save();render();toast('Exempt letter sent to '+nm(p.pi));return}
+  p.reviewers=[r];p.status='review';log(p,`Triaged as ${LVL[l].toLowerCase()}, assigned to ${nm(r)}`);closeDlg();save();render();toast(`Assigned to ${nm(r)}. They got an email.`);return}
+ if(a==='approve'){if(p.level==='full'){p.status='agenda';log(p,'Reviewer recommended approval; placed on the agenda');save();location.hash='#meeting';toast('On the agenda for '+fmt(S.meeting.date));return}
+  if(!trainOk(p.pi)){toast(`Hold: ${nm(p.pi)}'s ethics training has expired`);return}
+  p.status='approved';p.approved=iso(today);log(p,'Approved ('+LVL[p.level].toLowerCase()+')');save();location.hash='#p-'+p.id;toast('Approved. The letter went to '+nm(p.pi));return}
+ if(a==='mods'){p.status='mods';const c=p.checklist[S.who]||{};CRIT.filter(x=>c[x[0]]&&c[x[0]]!=='y'&&!p.comments.some(m=>m.crit===x[0]&&!m.done)).forEach(x=>p.comments.push({by:S.who,at:iso(today),text:`Please address: ${x[1].replace(/ \(.*\)$/,'')}.`,done:false,reply:'',crit:x[0]}));log(p,'Changes requested');save();location.hash='#p-'+p.id;toast('Changes requested from '+nm(p.pi));return}
+ if(a==='revise'){const open=p.comments.filter(c=>!c.done);if(open.length){toast(`Answer the ${open.length} open comment${open.length>1?'s':''} first`);return}}
+ if(a==='revise'||a==='back'){p.docs.forEach(d=>{if(/protocol|consent/i.test(d[0])){d[1]++;d[2]=iso(today)}});p.status='review';log(p,a==='back'?'Sent back to the reviewer':'Revised version uploaded');save();render();toast('Sent back to '+p.reviewers.map(nm).join(', '));return}
+ if(a==='agenda'){p.status='agenda';log(p,'Placed on the next meeting agenda');save();render();toast('Added to the '+fmt(S.meeting.date)+' agenda');return}
+ if(a==='record'){const v=S.meeting.votes[p.id]||{};const q=quorum();const elig=q.pres.filter(m=>m!==p.conflict);const t=elig.filter(m=>v[m]==='for').length,ag=elig.filter(m=>v[m]==='against').length,ab=elig.filter(m=>v[m]==='abstain').length;
+  p.status='approved';p.approved=iso(today);p.expires=ahead(365);log(p,`Approved at convened meeting, ${t} for, ${ag} against, ${ab} abstained${p.conflict?', '+nm(p.conflict)+' recused':''}`);save();render();toast(`${p.id} approved until ${fmt(p.expires)}`);return}
+ if(a==='tabled'){p.status='mods';p.comments.push({by:'grace',at:iso(today),text:'The board asks for changes before approval. See the minutes.',done:false,reply:''});log(p,'Board requested changes');save();render();toast('Sent back to '+nm(p.pi)+' with changes');return}
+ if(a==='minutes'){const q=quorum();const items=S.protocols.filter(x=>x.hist.some(h=>/convened meeting|Board requested/.test(h[2])&&h[0]===iso(today))||x.status==='agenda');
+  const txt=`Minutes, Research Ethics Board, ${fmt(S.meeting.date)}\n\nPresent: ${q.pres.map(nm).join(', ')||'none'}\nAbsent: ${BOARD.filter(m=>!S.meeting.present[m]).map(nm).join(', ')||'none'}\nQuorum: ${q.ok?'met':'not met'} (${q.pres.length} of ${BOARD.length}, non-scientist ${q.nonsci?'present':'absent'})\n\n${items.map(x=>{const v=S.meeting.votes[x.id]||{};const last=x.hist[x.hist.length-1][2];return `${x.id} ${x.title}\nPI: ${nm(x.pi)}\n${x.conflict?nm(x.conflict)+' left the room for a conflict of interest.\n':''}Votes: ${Object.entries(v).map(([m,vv])=>nm(m)+' '+vv).join(', ')||'not yet taken'}\nOutcome: ${x.status==='agenda'?'pending':last}`}).join('\n\n')||'No items.'}`;
+  openDlg(`<h2>Draft minutes</h2><div class="letter" id="mtxt">${esc(txt)}</div><div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost" data-act="close-dlg">Close</button><button class="btn ghost" data-act="copy-dlg">Copy</button><button class="btn" data-act="save-dlg" data-name="minutes.txt">Save as a text file</button></div>`);return}
+ if(a==='letter'){openDlg(`<h2>Decision letter</h2><div class="letter" id="mtxt">${esc(letter(p))}</div><div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost" data-act="close-dlg">Close</button><button class="btn ghost" data-act="copy-dlg">Copy</button><button class="btn" data-act="save-dlg" data-name="${p.id}-letter.txt">Save as a text file</button></div>`);return}
+ if(a==='copy-dlg'){copy($('#mtxt').textContent);return}
+ if(a==='save-dlg'){saveFile(b.dataset.name,$('#mtxt').textContent,'text/plain');return}
+ if(a==='close'){p.status='closed';log(p,'Closed by the researcher');save();render();toast(p.id+' closed. Records are kept for 3 years.');return}
+ if(a==='renew'){p.status='review';p.docs.push(['Renewal report',1,iso(today)]);log(p,'Renewal submitted');save();render();toast('Renewal sent to '+p.reviewers.map(nm).join(', '));return}
+ if(a==='csv'){copy(csv());return}
+ if(a==='savecsv'){saveFile('protocols.csv',csv(),'text/csv');return}
+});
+render();
+}
+</script>
+</body>
+</html>

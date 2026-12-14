@@ -137,13 +137,15 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const IDEAS=[
  {name:'StudyMatch',status:'live',weak:8,ai:9,sum:'Matches people with paid research studies near them, and gives labs one place to screen, book and pay volunteers.',pays:'University and hospital research labs, $39 a month',beats:'Campus pools are students-only and dated; Prolific takes a 33% fee and is online only',why:'Real people showing up in person. A chatbot can\'t supply volunteers.',site:'https://claude.ai/artifact/C73pD9gHR7ZmtMUtX5tjmL'},
  {name:'Pitch In',status:'live',weak:8,ai:6,sum:'Ad-free sign-up sheets for volunteer shifts, bake sales, potlucks and school slots. One link, no accounts.',pays:'School parent groups, teams, churches, nonprofits, $5 a month',beats:'SignUpGenius shows ads, feels dated, charges $11.99 to $59.99 a month',why:'Many people editing one live list. Edge is mostly price and design.',site:'https://claude.ai/artifact/JU2hNKarvA9BwrGVYpW86h',live:'https://pitchin.quillbill.workers.dev/',repo:'https://github.com/parisaetemadi/test'},
- {name:'BenchBook',status:'live',weak:7,ai:8,sum:'Book and bill shared lab instruments: a live board, training sign-off before booking, fault reports from the instrument, and monthly charges by lab and grant.',pays:'Core facilities, $49 a month per facility; free for one lab',beats:'iLab rates 3.3 of 5 (ease of use 2.7) and is quote only; Calira is good but quote only with no free plan; shared calendars have no training or billing',why:'Training records, rules and money tied to real instruments. Not a chat task.',site:'https://claude.ai/artifact/5zp1TXR2CbWs4F9KGkTKb8'}
+ {name:'BenchBook',status:'live',weak:7,ai:8,sum:'Book and bill shared lab instruments: a live board, training sign-off before booking, fault reports from the instrument, and monthly charges by lab and grant.',pays:'Core facilities, $49 a month per facility; free for one lab',beats:'iLab rates 3.3 of 5 (ease of use 2.7) and is quote only; Calira is good but quote only with no free plan; shared calendars have no training or billing',why:'Training records, rules and money tied to real instruments. Not a chat task.',site:'https://claude.ai/artifact/5zp1TXR2CbWs4F9KGkTKb8'},
+ {name:'ReviewPath',status:'live',weak:8,ai:8,sum:'Runs a research ethics board (IRB): a guided form that suggests the review level, triage with conflict checks, a reviewer checklist of the approval rules, board meetings with a live quorum count, and letters and renewals.',pays:'Small colleges and hospitals, $149 a month per board; free up to 10 studies',beats:'Cayuse, Kuali and Mentor IRB are all quote only and built for big universities; small offices use email and Word forms',why:'Federal rules, votes, deadlines and an audit trail. A chatbot can\'t run a board meeting.',site:'https://claude.ai/artifact/VK281oRdH1nJwJ2mMk9B1C'}
 ];
 const SKIP=[
  {name:'Systematic review screening',weak:5,ai:2,why:'AI already screens papers; Rayyan is cheap'},
  {name:'Grad application tracker',weak:4,ai:1,why:'A chatbot plus Notion does it; students won\'t pay'},
  {name:'Music and tutor studios',weak:3,ai:6,why:'My Music Staff is well liked'},
- {name:'Shift scheduling',weak:3,ai:4.5,why:'Crowded, strong free tools'}
+ {name:'Shift scheduling',weak:3,ai:4.5,why:'Crowded, strong free tools'},
+ {name:'Mouse colony software',weak:3.5,ai:6,why:'8+ tools; CageSync is $29 a month with a free plan'}
 ];
 const meter=n=>`<span class="meter" aria-label="${n} of 10">${Array.from({length:10},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
 document.getElementById('cards').innerHTML=IDEAS.map(d=>`<article class="card ${d.status}">
@@ -170,6 +172,23 @@ const FIXED=[['Cloudflare Workers Paid',5],['Resend email Pro',20],['Domain (abo
 const FIXED_MO=FIXED.reduce((a,b)=>a+b[1],0);
 const GOAL=5000;
 const BIZ={
+ 'ReviewPath':{
+  price:149,unit:'board',hosting:.20,email:.30,support:15,churn:.0147,churnNote:'B2B software median churn: 16.25% a year (Lighter Capital 2025)',
+  counts:[['about 2,300','US IRBs (GAO 2023)'],['about 1,800','organizations that run them (GAO 2023)'],['216','US research colleges (Carnegie 2025)']],
+  market:[['Every US IRB organization at $149 a month',1800*1788,true],['Every US IRB organization at $349 a month',1800*4188,true]],
+  comp:[
+   {n:'ReviewPath',us:1,price:'$149 a month, free up to 10 studies',pmo:149,rating:null,rv:0},
+   {n:'Cayuse IRB',price:'quote only',pmo:null,rating:4.8,rv:8,site:'Capterra',note:'reviews mostly from 2017; reviewers call the screens dated'},
+   {n:'Kuali Protocols',price:'quote only',pmo:null,rating:null,rv:0,note:'no G2 reviews'},
+   {n:'Mentor IRB (Sitero)',price:'quote only',pmo:null,rating:null,rv:0,note:'200+ customers, aimed at medium and large'},
+   {n:'Email and Word forms',price:'free',pmo:0,rating:null,rv:0,note:'no tracking, renewals or audit trail'}],
+  chan:[
+   ['Free Starter plan upgrades',40,90,'Offices start free; the app asks to upgrade at 10 active studies'],
+   ['Search pages: Cayuse and Kuali alternatives',80,70,'AI drafts comparison pages; a person checks each one (estimate)'],
+   ['Cold email to IRB coordinators',150,75,'List from public IRB office pages; healthcare reply rate 0.58% (Belkins)'],
+   ['Google Ads',500,80,'Auto bidding; cost per paying office is my estimate'],
+   ['Ethics office conferences (PRIM&R)',900,10,'Booth and travel; a person has to be there (estimate)']]
+ },
  'StudyMatch':{
   price:39,unit:'lab',hosting:.10,email:.15,support:2,churn:.0205,churnNote:'education software churn: 22% a year (Lighter Capital 2025)',
   counts:[['542','US schools with a research designation (Carnegie 2025)'],['about 9,200','labs that run studies with people (estimate: 25 per R1/R2, 5 per research college)'],['7.2M+','people on Sona, the campus pool tool (Sona Systems)']],
@@ -255,16 +274,16 @@ function panel(name){
  </div>`;
 }
 function overview(){
- const rows=Object.keys(BIZ).map(n=>({n,...econ(BIZ[n]),b:BIZ[n]}));
+ const rows=IDEAS.map(d=>d.name).filter(n=>BIZ[n]).map(n=>({n,...econ(BIZ[n]),b:BIZ[n]}));
  const best=r=>Math.min(...r.b.chan.map(c=>c[1]));
  const mx={gm:1,ltv:Math.max(...rows.map(r=>r.ltv)),goal:Math.max(...rows.map(r=>r.goal))};
  const bar=(v,m,t,us)=>`<div class="bt sm" title="${t}"><i class="${us?'us':''}" style="width:${Math.max(2,v/m*100)}%"></i><b>${t}</b></div>`;
  return `<table class="ct ov"><thead><tr><th scope="col"></th><th scope="col">Gross margin</th><th scope="col">Lifetime profit per customer</th><th scope="col">Customers for $5K a month</th><th scope="col">Cheapest channel</th></tr></thead><tbody>${rows.map(r=>`<tr><th scope="row"><a href="#n-${encodeURIComponent(r.n)}" data-tab="${esc(r.n)}">${esc(r.n)}</a></th><td>${bar(r.gm,1,Math.round(r.gm*100)+'%')}</td><td>${bar(r.ltv,mx.ltv,money(r.ltv))}</td><td>${bar(r.goal,mx.goal,r.goal.toLocaleString(),1)}</td><td>${money(best(r))} per customer</td></tr>`).join('')}</tbody></table>`;
 }
-const SOURCES=['SignUpGenius 2025 year in review (organizers, spots filled, payments)','GetLatka: SignUpGenius revenue estimate, July 2025','Capterra: SignUpGenius, SignUp.com, iLab, Calira, User Interviews ratings and prices','G2: Prolific 4.6 from 280 reviews; Calira 4.8 from 21','National PTA: 22,000+ units','Candid: about 1.9M US nonprofits','Carnegie Classifications 2025: 187 R1, 139 R2, 216 research colleges','Sona Systems: top-50 US schools, 7.2M+ users, 99.5% renewal','Sacra: Prolific about $350M yearly revenue (April 2026), 33.3% academic fee','ITHAKA S+R, What is a research core: core counts, how cores are funded','WordStream 2025 Google Ads benchmarks: cost per click, conversion rate, cost per lead','Lighter Capital 2025 B2B SaaS benchmarks: churn','Belkins 2025 cold email study: 0.45% reply rate, healthcare 0.58%','Stripe Canada pricing: 2.9% + 30¢ cards, Billing 0.7%','Cloudflare Workers and D1 pricing; Resend pricing'];
+const SOURCES=['SignUpGenius 2025 year in review (organizers, spots filled, payments)','GetLatka: SignUpGenius revenue estimate, July 2025','Capterra: SignUpGenius, SignUp.com, iLab, Calira, User Interviews ratings and prices','G2: Prolific 4.6 from 280 reviews; Calira 4.8 from 21','National PTA: 22,000+ units','Candid: about 1.9M US nonprofits','Carnegie Classifications 2025: 187 R1, 139 R2, 216 research colleges','Sona Systems: top-50 US schools, 7.2M+ users, 99.5% renewal','Sacra: Prolific about $350M yearly revenue (April 2026), 33.3% academic fee','ITHAKA S+R, What is a research core: core counts, how cores are funded','WordStream 2025 Google Ads benchmarks: cost per click, conversion rate, cost per lead','Lighter Capital 2025 B2B SaaS benchmarks: churn','Belkins 2025 cold email study: 0.45% reply rate, healthcare 0.58%','Stripe Canada pricing: 2.9% + 30¢ cards, Billing 0.7%','Cloudflare Workers and D1 pricing; Resend pricing','GAO-23-104721 (2023): about 2,300 US IRBs run by about 1,800 organizations','Capterra: Cayuse IRB 4.8 from 8 reviews; G2: Kuali Research; Sitero: Mentor IRB customers','gitnux and vendor pages: mouse colony software (CageSync, Moustra, SoftMouse)'];
 const nums=document.getElementById('numbers');
 if(nums){
- const names=Object.keys(BIZ);
+ const names=IDEAS.map(d=>d.name).filter(n=>BIZ[n]);
  document.getElementById('ov').innerHTML=overview();
  document.getElementById('tabs').innerHTML=names.map((n,i)=>`<button role="tab" id="t-${i}" aria-controls="np" aria-selected="${i?'false':'true'}" data-tab="${esc(n)}">${esc(n)}</button>`).join('');
  document.getElementById('src').innerHTML=SOURCES.map(s=>`<li>${esc(s)}</li>`).join('');
