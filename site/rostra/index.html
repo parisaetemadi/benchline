@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rostra: teaching assistant matching for departments</title>
+<meta name="claude:search" content="Rostra, a clickable website for university departments that assign teaching assistants: a pool of TAs with owed funding hours, class-time conflicts, qualifications and ranked course choices; courses split into lab, tutorial and grading positions; one-click matching that explains every pick and never double-books; offers that TAs accept or decline; a budget meter; instructor requests; and CSV export. Includes pricing and a comparison with spreadsheets and university-built tools. Plum, cream and teal design with serif headings.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#141118);--card:light-dark(#fff,#1d1922);--ink:light-dark(#22152b,#eee8f2);--mute:light-dark(#695d72,#ada3b5);--line:light-dark(#e8e1d6,#342c3b);--soft:light-dark(#f2ede4,#25202b);--plum:#3b1f4a;--teal:light-dark(#0f766e,#5fd4c6);--amb:light-dark(#a35d00,#ffc26b);--bad:light-dark(#b42318,#ff8f80);--okbg:light-dark(#dcf3ee,#123a35);--warnbg:light-dark(#fdf0d6,#3b2d12);--badbg:light-dark(#fde3df,#401c18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;margin:0;line-height:1.05;letter-spacing:-.01em}
+h1{font-size:clamp(40px,6.5vw,72px)}h2{font-size:clamp(30px,4vw,44px)}h3{font-size:24px}
+p{margin:0}a{color:var(--teal)}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1220px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;min-height:62px;flex-wrap:wrap;padding:6px 0}
+.logo{font-family:'Instrument Serif',serif;font-size:30px;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:8px}
+.logo b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--plum);color:#f5e9ff;font:800 15px Manrope}
+nav.main{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav.main a{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+nav.main a[aria-current=page]{background:var(--soft)}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.who select{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 8px;min-height:36px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:800;text-decoration:none;cursor:pointer}
+.btn.teal{background:var(--teal);color:light-dark(#fff,#0a2421)}.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.btn.sm{min-height:34px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+section.band{padding:clamp(36px,6vw,84px) 0}
+.hero{background:var(--plum);color:#f3eaf7}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:44px;align-items:center}
+@media(max-width:900px){.hero .grid{grid-template-columns:minmax(0,1fr)}}
+.hero p.lead{font-size:20px;color:#d4c2dd;margin:18px 0 26px;max-width:32em}
+.hero .btn{background:#f3eaf7;color:var(--plum)}.hero .btn.ghost{background:transparent;color:#f3eaf7;box-shadow:inset 0 0 0 1.5px #6a4a7b}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.hero .eyebrow{color:#7fe3d6}
+.demo{background:#2c1638;border-radius:18px;padding:18px;display:grid;gap:10px}
+.demo .row{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;background:#3a2149;border-radius:10px;padding:10px 12px;font-size:14px}
+.demo .row b{color:#fff}.demo .row span{color:#cbb4d6}.demo .tag{background:#7fe3d6;color:#0a2421;font-weight:800;border-radius:999px;padding:2px 10px;font-size:12px}
+.demo .tag.w{background:#ffc26b;color:#2b1d00}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:860px){.cols3{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.muted{color:var(--mute)}.small{font-size:14px}.tiny{font-size:13px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-size:13px;color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}
+td.y{color:var(--teal);font-weight:800}td.n{color:var(--mute)}
+.price{font-family:'Instrument Serif',serif;font-size:52px}.price small{font-family:Manrope;font-size:15px;color:var(--mute)}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:1000px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan.hl{border:2px solid var(--teal)}
+ul.ticks{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;font-size:15px}
+ul.ticks li{padding-left:24px;position:relative}ul.ticks li:before{content:"✓";position:absolute;left:0;color:var(--teal);font-weight:800}
+.toggle{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px;margin:10px 0 20px}
+.toggle button{border:0;background:transparent;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer;min-height:40px}
+.toggle button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+details{border-bottom:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:700}details p{margin-top:8px;color:var(--mute)}
+.app{padding:28px 0 60px}
+.apphead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpis .card b{display:block;font-family:'Instrument Serif',serif;font-size:40px;line-height:1}
+.kpis .card span{font-size:14px;color:var(--mute)}
+.meter{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;background:var(--teal)}.meter i.over{background:var(--bad)}
+.pill{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap;background:var(--soft)}
+.pill.ok{background:var(--okbg);color:var(--teal)}.pill.warn{background:var(--warnbg);color:var(--amb)}.pill.bad{background:var(--badbg);color:var(--bad)}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:980px){.two{grid-template-columns:minmax(0,1fr)}}
+.course{margin-bottom:14px}
+.course h3{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.course h3 small{font:600 14px Manrope;color:var(--mute)}
+.slot{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+@media(max-width:640px){.slot{grid-template-columns:minmax(0,1fr)}}
+.slot .w{font-size:13px;color:var(--mute)}
+.slot select{width:100%;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px;min-height:40px}
+.why{font-size:12.5px;color:var(--mute);margin-top:4px}
+.tarow{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.tarow:first-of-type{border-top:0}
+.tarow a{font-weight:700;color:var(--ink);text-decoration:none}
+label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+input.i,select.i,textarea.i{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;min-height:44px}
+.mail{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;background:var(--soft);border-radius:10px;padding:14px;white-space:pre-wrap;max-height:50vh;overflow:auto}
+dialog{border:0;border-radius:18px;padding:0;max-width:640px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(20,8,28,.55)}
+.dlg{padding:22px;display:grid;gap:12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:calc(100% - 32px)}
+#toast.on{opacity:1}
+.week{display:grid;grid-template-columns:44px repeat(5,minmax(0,1fr));gap:3px;font-size:12px}
+.week .h{text-align:center;color:var(--mute);font-weight:700}.week .t{color:var(--mute);text-align:right;padding-right:4px}
+.week .c{height:22px;border-radius:4px;background:var(--soft)}.week .c.busy{background:repeating-linear-gradient(45deg,var(--line) 0 4px,var(--soft) 4px 8px)}.week .c.teach{background:var(--teal)}
+.pref{display:flex;gap:8px;align-items:center;padding:6px 0}
+.pref b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--plum);color:#fff;font-size:12px}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);font-size:14px}
+.row-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.empty{padding:20px;text-align:center;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+ <a class="logo" href="#home"><b>R</b>Rostra</a>
+ <nav class="main" aria-label="Main">
+  <a href="#home" data-nav="home">Product</a>
+  <a href="#board" data-nav="board">Assignments</a>
+  <a href="#pool" data-nav="pool">TAs</a>
+  <a href="#offers" data-nav="offers">Offers</a>
+  <a href="#pricing" data-nav="pricing">Pricing</a>
+ </nav>
+ <label class="who">Preview as <select id="who" aria-label="Preview as"></select></label>
+</div></header>
+<main id="view"></main>
+<footer><div class="wrap">Rostra demo for a made-up Department of Psychology, Winter 2027 term. Everything you do is saved only in this browser. <button class="btn ghost sm" id="reset">Reset demo</button></div></footer>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS=['Mon','Tue','Wed','Thu','Fri'];
+// a time block is "Mon 13-16"
+const parse=b=>{const m=/^(Mon|Tue|Wed|Thu|Fri) (\d{1,2})-(\d{1,2})$/.exec(b);return m?{d:m[1],a:+m[2],z:+m[3]}:null};
+const clash=(x,y)=>{const a=parse(x),b=parse(y);return a&&b&&a.d===b.d&&a.a<b.z&&b.a<a.z};
+const hr=h=>h>12?(h-12)+' PM':h===12?'12 PM':h+' AM';
+const fmtB=b=>{const p=parse(b);return p?`${p.d} ${hr(p.a).replace(' ',' ')}–${hr(p.z).replace(' ',' ')}`:b};
+const PEOPLE={
+ rita:{name:'Rita Alvarez',role:'coord',title:'Graduate administrator'},
+ kim:{name:'Dr. Hannah Kim',role:'inst',title:'Instructor, PSYC 201',courses:['PSYC 201']},
+ osei:{name:'Dr. Kwame Osei',role:'inst',title:'Instructor, PSYC 310 and 350',courses:['PSYC 310','PSYC 350']}
+};
+function seed(){
+ const C=[
+  {code:'PSYC 101',name:'Introduction to Psychology',inst:'Dr. Laura Benn',slots:[['Lab 01','Mon 9-11',70],['Lab 02','Mon 13-15',70],['Lab 03','Wed 9-11',70],['Lab 04','Thu 15-17',70],['Grading',null,35]]},
+  {code:'PSYC 201',name:'Research Methods',inst:'Dr. Hannah Kim',slots:[['Lab 01','Tue 10-13',70],['Lab 02','Thu 10-13',70],['Grading',null,35]]},
+  {code:'PSYC 240',name:'Statistics for Psychology',inst:'Dr. Sam Reyes',slots:[['Tutorial 01','Wed 13-15',70],['Tutorial 02','Fri 10-12',70]]},
+  {code:'PSYC 310',name:'Cognitive Neuroscience',inst:'Dr. Kwame Osei',slots:[['Lab 01','Tue 14-17',70],['Grading',null,35]]},
+  {code:'PSYC 350',name:'Developmental Psychology',inst:'Dr. Kwame Osei',slots:[['Tutorial 01','Fri 13-15',70]]}
+ ];
+ const slots=[];C.forEach(c=>c.slots.forEach((s,i)=>slots.push({id:c.code.replace(' ','')+'-'+i,course:c.code,label:s[0],time:s[1],hours:s[2],ta:null,status:null,req:null,lock:false})));
+ const T=(id,name,year,owed,busy,quals,prefs,past=[],note='')=>({id,name,year,owed,busy,quals,prefs,past,note});
+ const tas=[
+  T('t1','Priya Natarajan','PhD 3',140,['Mon 13-16','Wed 13-16'],['PSYC 101','PSYC 201','PSYC 310'],['PSYC 310','PSYC 201','PSYC 101'],['PSYC 310']),
+  T('t2','Diego Morales','PhD 1',140,['Tue 9-12','Thu 9-12'],['PSYC 101','PSYC 240'],['PSYC 240','PSYC 101']),
+  T('t3','Aisha Bello','MSc 2',70,['Fri 9-12'],['PSYC 101','PSYC 201','PSYC 350'],['PSYC 350','PSYC 101'],['PSYC 101']),
+  T('t4','Tom Becker','PhD 4',140,['Wed 9-12'],['PSYC 101','PSYC 240','PSYC 310'],['PSYC 240','PSYC 310'],['PSYC 240']),
+  T('t5','Mei Lin','MSc 1',70,['Mon 9-12','Thu 14-17'],['PSYC 101','PSYC 201'],['PSYC 201','PSYC 101']),
+  T('t6','Jonas Weber','PhD 2',140,['Tue 13-16'],['PSYC 101','PSYC 201','PSYC 350'],['PSYC 101','PSYC 350']),
+  T('t7','Fatima Khan','PhD 2',105,['Fri 13-16'],['PSYC 201','PSYC 240','PSYC 310'],['PSYC 201','PSYC 240']),
+  T('t8','Leo Martin','MSc 1',0,['Mon 9-12','Wed 9-12'],['PSYC 101'],['PSYC 101'],[],'Not funded by the department; hire only if a position is left')
+ ];
+ slots.find(s=>s.id==='PSYC201-0').req='t5';
+ return {who:'rita',plan:'mo',rate:48.5,budget:60000,slots,tas,courses:C.map(c=>({code:c.code,name:c.name,inst:c.inst})),log:[]};
+}
+const KEY='rostra-v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const me=()=>PEOPLE[S.who]||{name:(ta(S.who)||{}).name,role:'ta',title:'Teaching assistant'};
+const ta=id=>S.tas.find(t=>t.id===id);
+const slot=id=>S.slots.find(s=>s.id===id);
+const course=c=>S.courses.find(x=>x.code===c);
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
+// ---------- matching ----------
+const live=s=>s.ta&&s.status!=='declined';
+const hoursOf=id=>S.slots.filter(s=>s.ta===id&&s.status!=='declined').reduce((a,s)=>a+s.hours,0);
+const declinedBy=(s,id)=>(s.declined||[]).includes(id);
+function why(s,t,ignore){ // reasons a TA can't take a slot
+ const r=[];
+ if(!t.quals.includes(s.course))r.push('not qualified for '+s.course);
+ if(s.time&&t.busy.some(b=>clash(b,s.time)))r.push('has a class at that time');
+ const others=S.slots.filter(x=>x!==s&&x.ta===t.id&&x.status!=='declined'&&x!==ignore);
+ if(s.time&&others.some(x=>x.time&&clash(x.time,s.time)))r.push('already teaching then');
+ const cap=Math.max(t.owed,70);if(others.reduce((a,x)=>a+x.hours,0)+s.hours>cap)r.push(`would pass ${cap} hours`);
+ if(declinedBy(s,t.id))r.push('declined this one');
+ return r;
+}
+function score(s,t){
+ let v=0,notes=[];const pi=t.prefs.indexOf(s.course);
+ if(pi===0){v+=30;notes.push('1st choice')}else if(pi===1){v+=20;notes.push('2nd choice')}else if(pi===2){v+=10;notes.push('3rd choice')}
+ if(s.req===t.id){v+=25;notes.push('instructor asked for them')}
+ if(t.past.includes(s.course)){v+=10;notes.push('TA\'d it before')}
+ const short=t.owed-hoursOf(t.id);if(short>0){v+=40;notes.push(`owed ${short} more hours`)}
+ else if(t.owed===0)v-=15;
+ return {v,notes};
+}
+function autoMatch(){
+ let n=0;
+ const open=()=>S.slots.filter(s=>!s.lock&&(!s.ta||s.status==='declined'));
+ S.slots.forEach(s=>{if(!s.lock&&s.status!=='offered'&&s.status!=='accepted'){if(s.status==='declined'){s.ta=null;s.status=null}else{s.ta=null;s.status=null}}});
+ for(let guard=0;guard<100;guard++){
+  const o=open();if(!o.length)break;
+  // hardest slot first: fewest people who can take it
+  const ranked=o.map(s=>({s,c:S.tas.filter(t=>!why(s,t).length)})).sort((a,b)=>a.c.length-b.c.length||b.s.hours-a.s.hours);
+  const {s,c}=ranked[0];
+  if(!c.length){s.ta=null;s.status='unfilled';s.lock=true;continue}
+  const best=c.map(t=>({t,...score(s,t)})).sort((a,b)=>b.v-a.v)[0];
+  s.ta=best.t.id;s.status='draft';s.why=best.notes.join(', ')||'free and qualified';n++;
+ }
+ S.slots.forEach(s=>{if(s.status==='unfilled'){s.lock=false}});
+ return n;
+}
+// ---------- views ----------
+const V={};
+function pricingBlock(){
+ const y=S.plan==='yr',pr=m=>y?`$${(m*10).toLocaleString()}<small>/year</small>`:`$${m}<small>/month</small>`;
+ return `<section class="band" id="pricing-sec" style="background:var(--soft)"><div class="wrap"><p class="eyebrow">Pricing</p><h2 style="margin:8px 0 4px">Priced per department, in public.</h2>
+ <p class="muted">TAs and instructors are always free. Most departments use Rostra for two busy weeks each term, and pay for the year.</p>
+ <div class="toggle" role="group" aria-label="Billing period"><button data-plan="mo" aria-pressed="${!y}">Monthly</button><button data-plan="yr" aria-pressed="${y}">Yearly, 2 months free</button></div>
+ <div class="plans">
+  <div class="card plan"><h3>Starter</h3><div class="price">$0</div><ul class="ticks"><li>Up to 10 TAs</li><li>Matching with conflicts</li><li>Offer emails to copy</li></ul><a class="btn ghost" href="#board">Start free</a></div>
+  <div class="card plan hl"><h3>Department</h3><div class="price">${pr(79)}</div><ul class="ticks"><li>Up to 150 TAs</li><li>TAs accept or decline online</li><li>Budget and funding hours</li><li>Instructor requests</li></ul><button class="btn teal" data-buy="Department">Choose Department</button></div>
+  <div class="card plan"><h3>Faculty</h3><div class="price">${pr(299)}</div><ul class="ticks"><li>Up to 8 departments</li><li>Shared TA pool</li><li>Union hour reports</li></ul><button class="btn ghost" data-buy="Faculty">Choose Faculty</button></div>
+  <div class="card plan"><h3>Campus</h3><div class="price">${pr(899)}</div><ul class="ticks"><li>Every department</li><li>Single sign-on</li><li>Payroll export</li></ul><button class="btn ghost" data-buy="Campus">Choose Campus</button></div>
+ </div></div></section>`;
+}
+V.pricing=()=>pricingBlock();
+V.home=()=>`<section class="hero band"><div class="wrap grid">
+ <div><p class="eyebrow">For departments that hire teaching assistants</p>
+ <h1>Every lab staffed. No clashes. Every promise kept.</h1>
+ <p class="lead">Rostra matches your teaching assistants to labs, tutorials and grading in one click. It never books someone during their own class, it meets every student's funded hours first, and it tells you why it chose each person.</p>
+ <div class="row-act"><a class="btn" href="#board">Try the matching</a><a class="btn ghost" href="#pricing">Pricing</a></div></div>
+ <div class="demo" role="img" aria-label="Example of matched positions">
+  <div class="row"><b>PSYC 101 Lab 02</b><span>Jonas Weber · 1st choice, owed 140 hours</span><span class="tag">Matched</span></div>
+  <div class="row"><b>PSYC 201 Lab 01</b><span>Mei Lin · instructor asked for Mei</span><span class="tag">Accepted</span></div>
+  <div class="row"><b>PSYC 240 Tut 02</b><span>Diego Morales · has a class Tue and Thu, free Fri</span><span class="tag">Matched</span></div>
+  <div class="row"><b>PSYC 310 Lab 01</b><span>Priya Natarajan declined · next best: Fatima Khan</span><span class="tag w">Refill</span></div>
+ </div></div></section>
+<section class="band"><div class="wrap">
+ <p class="eyebrow">Why departments switch</p><h2 style="margin:8px 0 22px">The week of spreadsheet puzzles, done in a minute.</h2>
+ <div class="cols3">
+  <div class="card"><h3>Clashes are impossible</h3><p class="muted" style="margin-top:8px">Each TA's own classes are on their calendar. Rostra won't put them in a lab at the same time, and it shows you why a person was skipped.</p></div>
+  <div class="card"><h3>Funding promises first</h3><p class="muted" style="margin-top:8px">Students promised 140 hours get them before anyone else. The meter shows who is still short, so no one finds out in week three.</p></div>
+  <div class="card"><h3>Declines fix themselves</h3><p class="muted" style="margin-top:8px">When a TA declines, the position reopens with the next best person ready, and the offer email is already written.</p></div>
+ </div>
+ <h2 style="margin:48px 0 16px">How it compares</h2>
+ <div class="card scroll"><table><thead><tr><th></th><th>Rostra</th><th>Spreadsheet and email</th><th>A tool your university builds</th></tr></thead><tbody>
+ ${[['Ready to use','This week','Yes','After a year of IT work'],['Checks time clashes','y','n','Sometimes'],['Meets funded hours first','y','n','Sometimes'],['Explains each match','y','n','n'],['TAs accept or decline online','y','n','Sometimes'],['Budget meter','y','Manual','Sometimes'],['Price','From $0, public','Free, plus a week of staff time','Staff time']].map(r=>`<tr><th scope="row">${r[0]}</th>${r.slice(1).map(c=>`<td class="${c==='y'?'y':c==='n'?'n':''}">${c==='y'?'✓':c==='n'?'✗':esc(c)}</td>`).join('')}</tr>`).join('')}
+ </tbody></table><p class="tiny muted">Universities that built their own tools include Illinois, Waterloo, Toronto, Duke Nursing, UT Austin and Carleton. Most departments elsewhere use a spreadsheet.</p></div>
+</div></section>
+${pricingBlock()}
+<section class="band" style="padding-top:0"><div class="wrap"><h2 style="margin-bottom:12px">Questions</h2>
+ ${[['Does it follow our union contract?','You set each TA\'s funded hours and the most anyone can work. Rostra never assigns past those limits.'],['Can I override a match?','Yes. Pick anyone from the list on a position. Rostra tells you if your pick has a clash or goes over hours, and lets you lock it.'],['How do TAs give their schedules?','Each TA gets a link to enter their class times and rank their course choices. Or you paste them from your application form.'],['Does it handle payroll?','The Campus plan exports appointments for payroll. On other plans you copy the hours report.']].map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}
+</div></section>`;
+function kpis(){
+ const filled=S.slots.filter(live).length,hrs=S.slots.filter(live).reduce((a,s)=>a+s.hours,0),cost=hrs*S.rate;
+ const short=S.tas.filter(t=>t.owed>0&&hoursOf(t.id)<t.owed);
+ return `<div class="kpis"><div class="card"><b>${filled}/${S.slots.length}</b><span>positions filled</span></div>
+ <div class="card"><b style="${short.length?'color:var(--amb)':''}">${short.length}</b><span>funded TAs still short of hours</span></div>
+ <div class="card"><b>${S.slots.filter(s=>s.status==='accepted').length}</b><span>offers accepted</span></div>
+ <div class="card"><b>$${Math.round(cost/1000)}K</b><span>of $${Math.round(S.budget/1000)}K budget</span><div class="meter"><i class="${cost>S.budget?'over':''}" style="width:${Math.min(100,cost/S.budget*100)}%"></i></div></div></div>`;
+}
+const stPill=s=>!s.ta||s.status==='declined'?(s.status==='declined'?'<span class="pill bad">Declined, open</span>':'<span class="pill warn">Open</span>'):s.status==='accepted'?'<span class="pill ok">Accepted</span>':s.status==='offered'?'<span class="pill">Offer sent</span>':'<span class="pill">Matched, not sent</span>';
+V.board=()=>{
+ const u=me();if(u.role==='ta')return V.ta(S.who);
+ const mine=u.role==='inst'?u.courses:null;
+ const cs=S.courses.filter(c=>!mine||mine.includes(c.code));
+ const draft=S.slots.filter(s=>s.ta&&s.status==='draft').length;
+ return `<div class="wrap app"><div class="apphead"><div><p class="eyebrow">Winter 2027 · ${esc(u.title)}</p><h1 style="font-size:clamp(36px,5vw,56px)">${mine?'Your courses':'Assignments'}</h1></div>
+ ${u.role==='coord'?`<div class="row-act"><button class="btn ghost" data-act="clear">Clear matches not sent</button><button class="btn teal" data-act="match">Match open positions</button><button class="btn" data-act="send" ${draft?'':'disabled'}>Send ${draft||''} offers</button></div>`:''}</div>
+ ${u.role==='coord'?kpis():''}
+ <div class="${u.role==='coord'?'two':''}"><div>${cs.map(c=>{const ss=S.slots.filter(s=>s.course===c.code);const f=ss.filter(live).length;
+  return `<div class="card course"><h3>${esc(c.code)} ${esc(c.name)} <small>${esc(c.inst)} · ${f} of ${ss.length} filled</small></h3>
+  ${ss.map(s=>{const t=s.ta&&s.status!=='declined'?ta(s.ta):null;
+   return `<div class="slot"><div><b>${esc(s.label)}</b><div class="w">${s.time?fmtB(s.time):'No set time'} · ${s.hours} hours${s.req?` · asked for ${esc(ta(s.req).name)}`:''}</div></div>
+   <div>${u.role==='coord'&&s.status!=='accepted'&&s.status!=='offered'?`<select data-pick="${s.id}" aria-label="TA for ${esc(c.code)} ${esc(s.label)}"><option value="">Nobody yet</option>${S.tas.map(x=>{const r=why(s,x,s);return `<option value="${x.id}" ${s.ta===x.id&&s.status!=='declined'?'selected':''}>${esc(x.name)}${r.length?' (✗ '+r[0]+')':''}</option>`}).join('')}</select>`:`<b>${t?esc(t.name):'—'}</b>`}
+   ${t&&s.why?`<div class="why">${esc(s.why)}</div>`:''}${s.status==='declined'&&s.ta?`<div class="why">${esc(ta(s.ta).name)} declined${s.next?`. Next best: ${esc(ta(s.next).name)}`:''}</div>`:''}</div>
+   <div class="row-act">${stPill(s)}${u.role==='inst'&&!live(s)?`<button class="btn sm ghost" data-act="request" data-id="${s.id}">Ask for someone</button>`:''}${u.role==='coord'&&s.status==='declined'&&s.next?`<button class="btn sm teal" data-act="refill" data-id="${s.id}">Use ${esc(ta(s.next).name.split(' ')[0])}</button>`:''}</div></div>`}).join('')}</div>`}).join('')}</div>
+ ${u.role==='coord'?`<div class="card" style="position:sticky;top:80px"><h3>Funded hours</h3><p class="small muted">Hours assigned against hours each TA is owed</p>
+  ${S.tas.map(t=>{const h=hoursOf(t.id),cap=Math.max(t.owed,70);return `<div class="tarow"><div><a href="#ta-${t.id}">${esc(t.name)}</a><div class="tiny muted">${esc(t.year)}${t.owed?` · owed ${t.owed} h`:' · not funded'}</div></div><div><div class="tiny" style="text-align:right">${h} h${t.owed&&h<t.owed?` <span style="color:var(--amb)">(${t.owed-h} short)</span>`:''}</div><div class="meter"><i style="width:${Math.min(100,h/cap*100)}%;${t.owed&&h<t.owed?'background:var(--amb)':''}"></i></div></div></div>`}).join('')}</div>`:''}</div></div>`;
+};
+V.pool=()=>{
+ const u=me();if(u.role==='ta')return V.ta(S.who);
+ return `<div class="wrap app"><div class="apphead"><div><p class="eyebrow">Winter 2027</p><h1 style="font-size:clamp(36px,5vw,56px)">Teaching assistants</h1></div>${u.role==='coord'?'<button class="btn ghost" data-act="addta">Add a TA</button>':''}</div>
+ <div class="card scroll"><table><thead><tr><th>Name</th><th>Owed</th><th>Assigned</th><th>Own classes</th><th>Choices</th></tr></thead><tbody>
+ ${S.tas.map(t=>`<tr><td><a href="#ta-${t.id}" style="color:inherit;font-weight:700">${esc(t.name)}</a><div class="tiny muted">${esc(t.year)}</div></td><td>${t.owed?t.owed+' h':'<span class="muted">not funded</span>'}</td><td>${hoursOf(t.id)} h</td><td class="small">${t.busy.map(fmtB).join('<br>')||'—'}</td><td class="small">${t.prefs.map((p,i)=>(i+1)+'. '+esc(p)).join('<br>')}</td></tr>`).join('')}
+ </tbody></table></div></div>`;
+};
+function weekGrid(t){
+ const hours=[8,9,10,11,12,13,14,15,16,17];const teach=S.slots.filter(s=>s.ta===t.id&&s.status!=='declined'&&s.time);
+ const cell=(d,h)=>{const b=`${d} ${h}-${h+1}`;if(teach.some(s=>clash(s.time,b)))return 'teach';if(t.busy.some(x=>clash(x,b)))return 'busy';return ''};
+ return `<div class="week" role="img" aria-label="Weekly calendar: striped cells are classes, teal cells are teaching"><span></span>${DAYS.map(d=>`<span class="h">${d}</span>`).join('')}${hours.map(h=>`<span class="t">${h>12?h-12:h}</span>${DAYS.map(d=>`<span class="c ${cell(d,h)}"></span>`).join('')}`).join('')}</div>`;
+}
+V.ta=id=>{
+ const t=ta(id);if(!t)return `<div class="wrap app"><h1>Not found</h1></div>`;
+ const u=me(),self=S.who===id;
+ if(u.role==='ta'&&!self)return `<div class="wrap app"><h1 style="font-size:40px">Only your own page</h1></div>`;
+ const mine=S.slots.filter(s=>s.ta===id&&s.status!=='declined');
+ return `<div class="wrap app"><p class="small">${self?'':'<a href="#pool">← TAs</a>'}</p><div class="apphead"><div><p class="eyebrow">${esc(t.year)}${t.owed?` · funded ${t.owed} hours this term`:' · not funded by the department'}</p><h1 style="font-size:clamp(36px,5vw,56px)">${esc(t.name)}</h1>${t.note?`<p class="muted small" style="margin-top:6px">${esc(t.note)}</p>`:''}</div></div>
+ <div class="two"><div class="card"><h3>${self?'Your positions':'Positions'}</h3>
+  ${mine.length?mine.map(s=>{const c=course(s.course);return `<div class="slot"><div><b>${esc(s.course)} ${esc(s.label)}</b><div class="w">${esc(c.name)} · ${esc(c.inst)}</div></div><div class="small">${s.time?fmtB(s.time):'No set time'} · ${s.hours} hours</div><div class="row-act">${stPill(s)}${self&&s.status==='offered'?`<button class="btn sm teal" data-act="accept" data-id="${s.id}">Accept</button><button class="btn sm ghost" data-act="decline" data-id="${s.id}">Decline</button>`:''}</div></div>`}).join(''):`<p class="empty">${self?'No offers yet. You\'ll get an email when one is ready.':'Nothing assigned yet.'}</p>`}
+  <p class="small" style="margin-top:12px">${hoursOf(id)} of ${t.owed||70} hours</p><div class="meter"><i style="width:${Math.min(100,hoursOf(id)/(t.owed||70)*100)}%"></i></div></div>
+ <div><div class="card"><h3>Week</h3><p class="tiny muted" style="margin:4px 0 10px">Striped: ${self?'your':'their'} classes. Teal: teaching.</p>${weekGrid(t)}</div>
+ <div class="card" style="margin-top:18px"><h3>Course choices</h3>${t.prefs.map((p,i)=>`<div class="pref"><b>${i+1}</b>${esc(p)} ${esc(course(p)?.name||'')}</div>`).join('')}
+ <p class="tiny muted" style="margin-top:8px">Qualified for: ${t.quals.map(esc).join(', ')}${t.past.length?` · TA'd before: ${t.past.map(esc).join(', ')}`:''}</p></div></div></div></div>`;
+};
+const offerMail=s=>{const t=ta(s.ta),c=course(s.course);return `To: ${t.name}\nSubject: Teaching assistant offer, ${s.course} ${s.label}, Winter 2027\n\nHi ${t.name.split(' ')[0]},\n\nI'm pleased to offer you a teaching assistant position for Winter 2027:\n\n- Course: ${s.course} ${c.name} (${c.inst})\n- Position: ${s.label}${s.time?', '+fmtB(s.time):''}\n- Hours: ${s.hours} for the term, at $${S.rate.toFixed(2)} an hour\n\nPlease accept or decline in Rostra within 5 days.\n\nThanks,\n${PEOPLE.rita.name}\nGraduate administrator, Department of Psychology`};
+V.offers=()=>{
+ const u=me();if(u.role!=='coord')return `<div class="wrap app"><h1 style="font-size:40px">Offers are sent by the department office</h1><p class="muted">Switch to Rita Alvarez at the top to see them.</p></div>`;
+ const L=S.slots.filter(s=>s.ta&&['offered','accepted','declined'].includes(s.status));
+ return `<div class="wrap app"><div class="apphead"><div><p class="eyebrow">Winter 2027</p><h1 style="font-size:clamp(36px,5vw,56px)">Offers</h1></div><div class="row-act"><button class="btn ghost" data-act="csv">Copy as CSV</button><button class="btn" data-act="savecsv">Save as a spreadsheet file</button></div></div>
+ <div class="card scroll">${L.length?`<table><thead><tr><th>Position</th><th>TA</th><th>Hours</th><th>Status</th><th></th></tr></thead><tbody>${L.map(s=>`<tr><td><b>${esc(s.course)}</b> ${esc(s.label)}</td><td>${esc(ta(s.ta).name)}</td><td>${s.hours}</td><td>${stPill(s)}</td><td>${s.status!=='declined'?`<button class="btn sm ghost" data-act="mail" data-id="${s.id}">See the email</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No offers sent yet. Match the open positions, then send.</p>'}</div>
+ <div class="card" style="margin-top:18px"><h3>Pay and budget</h3><form id="payf" class="row-act" style="margin-top:10px;align-items:end"><label class="f" style="margin:0">Hourly rate ($)<input class="i" type="number" step="0.01" min="15" max="200" name="rate" value="${S.rate}" style="width:140px;margin-top:6px"></label><label class="f" style="margin:0">Term budget ($)<input class="i" type="number" step="500" min="0" name="budget" value="${S.budget}" style="width:160px;margin-top:6px"></label><button class="btn ghost">Save</button></form></div></div>`;
+};
+// ---------- render ----------
+function render(){
+ const h=(location.hash||'#home').slice(1);let html;
+ if(h.startsWith('ta-'))html=V.ta(h.slice(3));else if(V[h]&&h!=='ta')html=V[h]();else html=V.home();
+ $('#view').innerHTML=html;
+ const nk=h.startsWith('ta-')?'pool':V[h]?h:'home';
+ $$('[data-nav]').forEach(a=>a.dataset.nav===nk?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(h==='pricing'){const s=$('#pricing-sec');s&&s.scrollIntoView()}
+}
+const fillWho=()=>{$('#who').innerHTML=Object.entries(PEOPLE).map(([k,p])=>`<option value="${k}">${esc(p.name)}, ${esc(p.title.toLowerCase())}</option>`).join('')+S.tas.map(t=>`<option value="${t.id}">${esc(t.name)}, TA</option>`).join('');$('#who').value=S.who};
+fillWho();
+$('#who').addEventListener('change',e=>{S.who=e.target.value;save();const u=me();if(u.role==='ta')location.hash='#ta-'+S.who;else if(['','#home','#pricing'].includes(location.hash)||(u.role!=='coord'&&location.hash==='#offers'))location.hash='#board';else render();toast('Now previewing as '+u.name)});
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+$('#reset').addEventListener('click',()=>{S=seed();save();fillWho();render();toast('Demo reset')});
+function openDlg(html){$('#dlgBody').innerHTML=html;const d=$('#dlg');d.showModal?d.showModal():d.setAttribute('open','')}
+function closeDlg(){const d=$('#dlg');d.close?d.close():d.removeAttribute('open')}
+const copy=t=>{try{navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast('Copy blocked by the browser'))}catch(e){toast('Copy blocked by the browser')}};
+async function saveFile(name,data,type){
+ try{if(window.claude&&claude.use){const d=await claude.use('downloads');if(d&&d.save){await d.save({filename:name,data});toast('Saved '+name);return}}}catch(e){}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Saved '+name)}catch(e){toast('Saving is not available here. Use Copy instead.')}
+}
+const csv=()=>{const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
+ return [['Course','Position','Time','Hours','TA','Status','Cost']].concat(S.slots.map(s=>[s.course,s.label,s.time?fmtB(s.time):'',s.hours,s.ta&&s.status!=='declined'?ta(s.ta).name:'',s.status||'open',live(s)?(s.hours*S.rate).toFixed(2):''])).map(r=>r.map(q).join(',')).join('\n')};
+function nextBest(s){const c=S.tas.filter(t=>!why(s,t).length).map(t=>({t,...score(s,t)})).sort((a,b)=>b.v-a.v);return c[0]?c[0].t.id:null}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.pick){const s=slot(t.dataset.pick);const id=t.value;
+ if(!id){s.ta=null;s.status=null;s.lock=false;s.why='';save();render();return}
+ const r=why(s,ta(id),s);s.ta=id;s.status='draft';s.lock=true;s.why=r.length?'Your pick. Warning: '+r.join(', '):'Your pick, locked: '+(score(s,ta(id)).notes.join(', ')||'free and qualified');save();render();toast(r.length?'Assigned, with a warning: '+r[0]:'Assigned and locked')}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id==='payf'){const r=+f.querySelector('[name=rate]').value,b=+f.querySelector('[name=budget]').value;if(!(r>=15&&r<=200)||!(b>=0)){toast('Check the rate and budget');return}S.rate=r;S.budget=b;save();render();toast('Saved');return}
+ if(f.id==='reqf'){const s=slot(f.dataset.id);s.req=f.querySelector('[name=ta]').value||null;save();closeDlg();render();toast(s.req?'Request saved. The next match will favour them.':'Request removed');return}
+ if(f.id==='taf'){const name=f.querySelector('[name=name]').value.trim();const owed=+f.querySelector('[name=owed]').value;const quals=$$('#taf [name=q]:checked').map(x=>x.value);
+  const busy=f.querySelector('[name=busy]').value.split(/[;\n]/).map(x=>x.trim()).filter(Boolean);const bad=busy.filter(b=>!parse(b));
+  if(!name||!quals.length){toast('Add a name and at least one course');return}if(bad.length){toast('Write class times like Mon 13-16');return}
+  S.tas.push({id:'n'+Date.now().toString(36),name,year:f.querySelector('[name=year]').value||'Grad',owed,busy,quals,prefs:quals.slice(),past:[],note:''});save();closeDlg();fillWho();render();toast(name+' added');return}
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.plan){S.plan=b.dataset.plan;save();render();if(location.hash==='#pricing')$('#pricing-sec').scrollIntoView();return}
+ if(b.dataset.buy){toast(`${b.dataset.buy} plan: checkout opens here in the live product`);return}
+ const a=b.dataset.act,s=b.dataset.id?slot(b.dataset.id):null;if(!a)return;
+ if(a==='close-dlg'){closeDlg();return}
+ if(a==='match'){const n=autoMatch();save();render();const open=S.slots.filter(x=>!live(x)).length;toast(`Matched ${n} positions${open?`, ${open} left with no one free`:''}`);return}
+ if(a==='clear'){S.slots.forEach(x=>{if(x.status==='draft'){x.ta=null;x.status=null;x.lock=false;x.why=''}});save();render();toast('Cleared');return}
+ if(a==='send'){let n=0;S.slots.forEach(x=>{if(x.status==='draft'&&x.ta){x.status='offered';n++}});save();render();toast(`${n} offers ready. In the live product they go out by email.`);return}
+ if(a==='accept'){s.status='accepted';save();render();toast('Accepted. Welcome aboard.');return}
+ if(a==='decline'){s.declined=(s.declined||[]).concat(s.ta);s.status='declined';s.next=nextBest(s);save();render();toast('Declined. The department will offer it to someone else.');return}
+ if(a==='refill'){s.ta=s.next;s.status='draft';s.next=null;s.why='Next best after a decline: '+(score(s,ta(s.ta)).notes.join(', ')||'free and qualified');save();render();toast('Matched. Send the offer when ready.');return}
+ if(a==='mail'){openDlg(`<h2>Offer email</h2><div class="mail" id="mtxt">${esc(offerMail(s))}</div><div class="row-act" style="justify-content:flex-end"><button class="btn ghost" data-act="close-dlg">Close</button><button class="btn" data-act="copy-dlg">Copy</button></div>`);return}
+ if(a==='copy-dlg'){copy($('#mtxt').textContent);return}
+ if(a==='csv'){copy(csv());return}
+ if(a==='savecsv'){saveFile('ta-assignments.csv',csv(),'text/csv');return}
+ if(a==='request'){openDlg(`<h2>Ask for a TA</h2><p class="muted">${esc(s.course)} ${esc(s.label)}. The office still makes the final match.</p><form id="reqf" data-id="${s.id}"><label class="f" for="rq">Who would you like?</label><select class="i" id="rq" name="ta"><option value="">No preference</option>${S.tas.filter(t=>t.quals.includes(s.course)).map(t=>`<option value="${t.id}" ${s.req===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select><div class="row-act" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn ghost" data-act="close-dlg">Cancel</button><button class="btn teal">Save request</button></div></form>`);return}
+ if(a==='addta'){openDlg(`<h2>Add a TA</h2><form id="taf"><label class="f" for="tn">Name</label><input class="i" id="tn" name="name" maxlength="80" required>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label class="f" for="ty">Program and year</label><input class="i" id="ty" name="year" placeholder="PhD 2" maxlength="20"></div><div><label class="f" for="to">Funded hours this term</label><select class="i" id="to" name="owed"><option value="140">140</option><option value="105">105</option><option value="70">70</option><option value="0">Not funded</option></select></div></div>
+  <label class="f" for="tb">Their own class times</label><input class="i" id="tb" name="busy" placeholder="Mon 13-16; Wed 13-16">
+  <fieldset style="border:0;padding:0;margin:12px 0 0"><legend class="f" style="margin:0 0 6px">Courses they can TA</legend><div class="row-act">${S.courses.map(c=>`<label class="pill" style="padding:8px 12px;font-size:14px"><input type="checkbox" name="q" value="${c.code}"> ${c.code}</label>`).join('')}</div></fieldset>
+  <div class="row-act" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn ghost" data-act="close-dlg">Cancel</button><button class="btn teal">Add TA</button></div></form>`);return}
+});
+render();
+}
+</script>
+</body>
+</html>
