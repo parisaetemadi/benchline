@@ -248,11 +248,12 @@ const STAGES=[['new','New'],['eligible','Eligible'],['booked','Booked'],['done',
 const compTxt=(p,s,L)=>p.comp==='credit'?'1 credit, '+L.course:'$'+s.pay;
 const logIt=m=>{S.lab.log.unshift({at:Date.now(),m});S.lab.log=S.lab.log.slice(0,30)};
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
-function labCSV(){const L=S.lab,s=STUDIES.find(x=>x.id===L.study);const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+function labCSV(){const L=S.lab,s=STUDIES.find(x=>x.id===L.study);const q=v=>{let t=String(v??'');if(/^[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};
  const rows=[['Name','Stage','Session','Compensation','Status','Missed sessions']].concat(L.people.map(p=>[p.name,p.stage,p.when?new Date(p.when).toISOString():'',compTxt(p,s,L),p.stage==='done'?(p.paid?(p.comp==='credit'?'Credit granted':'Paid'):(p.comp==='credit'?'Credit due':'Payment due')):'',p.ns||0]));
  return rows.map(r=>r.map(q).join(',')).join('\n')}
-async function saveFile(name,data){try{if(window.claude?.use){await claude.use('downloads').save({filename:name,data});return}}catch(e){}
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+async function saveFile(name,data){let d=null;try{if(window.claude&&claude.use)d=await claude.use('downloads')}catch(e){}
+ if(d){try{await d.save({filename:name,data});toast('Saved '+name)}catch(e){toast(e&&e.code==='declined'?'Save cancelled':'Saving is not available here')}return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Saved '+name)}catch(e){toast('Saving is not available here')}}
 function dash(){
  const L=S.lab,s=STUDIES.find(x=>x.id===L.study);
  const by=k=>L.people.filter(p=>p.stage===k);
@@ -304,7 +305,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.rm){const p=S.lab.people.find(x=>x.id===t.dataset.rm);S.lab.people=S.lab.people.filter(x=>x.id!==t.dataset.rm);save();re();toast(`${p.name} declined with a kind note`)}
  if(t.dataset.pay){const p=S.lab.people.find(x=>x.id===t.dataset.pay),s=STUDIES.find(x=>x.id===S.lab.study);p.paid=true;logIt(p.comp==='credit'?`${p.name} got ${compTxt(p,s,S.lab)}`:`${p.name} paid $${s.pay} by e-transfer`);save();re();toast(p.comp==='credit'?`Credit granted to ${p.name}`:`${p.name} marked paid`)}
  if(a==='payall'){const s=STUDIES.find(x=>x.id===S.lab.study);const due=S.lab.people.filter(p=>p.stage==='done'&&!p.paid);const cash=due.filter(p=>p.comp!=='credit').length*s.pay;due.forEach(p=>p.paid=true);logIt(`Paid $${cash} and granted ${due.filter(p=>p.comp==='credit').length} credits in one batch`);save();re();toast(`${due.length} people paid or credited`)}
- if(a==='csv'){saveFile('participants.csv',labCSV());toast('Participant list saved as a CSV file')}
+ if(a==='csv')saveFile('participants.csv',labCSV());
  if(a==='remind'){logIt(`Reminder sent to ${t.dataset.n}`);save();re();toast(`Reminder sent to ${t.dataset.n}`)}
  if(a==='trial')toast('Lab sign-ups open soon. This preview is free to explore.');
  if(a==='reset'){S.lab=seedLab();S.booked=[];save();re();toast('Sample data reset')}

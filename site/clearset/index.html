@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clearset</title>
+<meta name="claude:search" content="Clearset is a browser-only tool that de-identifies human-participant research data for repository deposit. It detects the 18 HIPAA identifiers, measures re-identification risk with k-anonymity, finds the generalization settings that keep the most detail, redacts names and phone numbers from free-text notes, checks that results survive, and builds a deposit package with codebook, de-identification report and data availability statement. Paper and ink design with a vermilion accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f6f4ef;--card:#fff;--ink:#15202b;--ink2:#46515e;--ink3:#6b7480;--line:#e3dfd5;--line2:#d4cfc2;--soft:#eeebe3;--acc:#e0662a;--acc2:#b8481a;--blue:#3d6fb6;--good:#2f7d4f;--goodbg:#e4f2e8;--bad:#b3261e;--badbg:#fbe7e4;--warn:#8a5a00;--warnbg:#fbf0d9;--r:14px;color-scheme:light}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:500;letter-spacing:-.01em;margin:0;line-height:1.12}
+h1{font-size:clamp(40px,6.4vw,76px)}h2{font-size:clamp(30px,4vw,44px)}h3{font-size:21px}
+p{margin:0}a{color:inherit}.mono{font-family:'Geist Mono',ui-monospace,monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 20px;font:500 15px Geist,sans-serif;background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;transition:transform .12s,background .12s}
+.btn:hover{background:#000}.btn:active{transform:translateY(1px)}.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}.btn.line:hover{background:var(--ink);color:#fff}
+.btn.acc{background:var(--acc)}.btn.acc:hover{background:var(--acc2)}.btn.sm{padding:8px 14px;font-size:14px}.btn.ghost{background:transparent;color:var(--ink2);padding:8px 10px}.btn.ghost:hover{color:var(--ink);background:var(--soft)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+header.top{position:sticky;top:0;z-index:20;background:rgba(246,244,239,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:22px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:600 19px Geist,sans-serif;text-decoration:none;letter-spacing:-.02em}
+.logo svg{width:26px;height:26px}
+nav.links{display:flex;gap:4px;margin-left:auto}nav.links a{text-decoration:none;color:var(--ink2);padding:8px 12px;border-radius:999px;font-size:15px}nav.links a:hover,nav.links a[aria-current=page]{color:var(--ink);background:var(--soft)}
+@media(max-width:760px){nav.links a.hide-s{display:none}}
+.eyebrow{font:500 13px Geist,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc2)}
+.lede{font-size:clamp(18px,2vw,21px);color:var(--ink2);max-width:640px}
+section.band{padding:88px 0}section.band.tight{padding:56px 0}
+.hero{padding:72px 0 64px}.hero .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+@media(max-width:940px){.hero .grid{grid-template-columns:1fr}}
+.hero h1 em{font-style:italic;color:var(--acc2)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.trust{display:flex;align-items:center;gap:8px;margin-top:22px;color:var(--ink3);font-size:14px}.trust svg{width:16px;height:16px;color:var(--good)}
+.demo{background:var(--card);border-radius:20px;box-shadow:0 1px 0 var(--line),0 24px 60px -28px rgba(21,32,43,.35);padding:22px;position:relative}
+.demo .lbl{font:500 12px Geist,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px;display:flex;justify-content:space-between}
+.rowcard{display:grid;grid-template-columns:repeat(5,auto);gap:6px;font:13px 'Geist Mono',monospace}
+.rowcard span{background:var(--soft);border-radius:8px;padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowcard span.id{background:var(--badbg);color:var(--bad);text-decoration:line-through;text-decoration-thickness:1px}
+.rowcard span.gen{background:#e8eef8;color:#244a7f}.rowcard span.ok{background:var(--goodbg);color:var(--good)}
+.arrow{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--ink3);font-size:13px}.arrow:before,.arrow:after{content:"";flex:1;height:1px;background:var(--line)}
+.meter{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.meter div{border-radius:12px;padding:12px 14px;background:var(--soft)}.meter b{display:block;font:500 28px Newsreader,serif}.meter span{font-size:13px;color:var(--ink2)}
+.meter .after{background:var(--goodbg)}
+.deadline{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}@media(max-width:860px){.deadline{grid-template-columns:1fr}}
+.dcard{background:var(--card);border-radius:var(--r);padding:22px;box-shadow:0 0 0 1px var(--line)}.dcard b{font:500 30px Newsreader,serif;display:block;margin:6px 0 4px}.dcard p{color:var(--ink2);font-size:15px}.dcard .src{font-size:12px;color:var(--ink3);margin-top:10px}
+.steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:36px;counter-reset:s}@media(max-width:860px){.steps4{grid-template-columns:1fr 1fr}}@media(max-width:520px){.steps4{grid-template-columns:1fr}}
+.steps4 div{border-top:2px solid var(--ink);padding-top:16px;counter-increment:s}.steps4 div:before{content:counter(s,decimal-leading-zero);font:500 13px 'Geist Mono',monospace;color:var(--acc2)}.steps4 h3{margin:8px 0 6px}.steps4 p{color:var(--ink2);font-size:15px}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-radius:var(--r);overflow:hidden;margin-top:36px;box-shadow:0 0 0 1px var(--line)}@media(max-width:860px){.feat{grid-template-columns:1fr}}
+.feat div{background:var(--card);padding:22px}.feat h3{font-size:19px;margin-bottom:6px}.feat p{color:var(--ink2);font-size:15px}.feat .tag{font:500 11px 'Geist Mono',monospace;color:var(--ink3);letter-spacing:.04em;text-transform:uppercase}
+.cmp{width:100%;border-collapse:collapse;margin-top:28px;font-size:15px;background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.cmp th,.cmp td{padding:13px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}.cmp th{font-weight:500;color:var(--ink2);font-size:13px}.cmp td:first-child{color:var(--ink2)}.cmp .us{background:#fdf3ec;font-weight:500}
+.cmpwrap{overflow-x:auto}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px}@media(max-width:980px){.plans{grid-template-columns:1fr 1fr}}@media(max-width:560px){.plans{grid-template-columns:1fr}}
+.plan{background:var(--card);border-radius:18px;padding:24px;box-shadow:0 0 0 1px var(--line);display:flex;flex-direction:column;gap:12px}.plan.hi{box-shadow:0 0 0 2px var(--ink)}.plan .price{font:500 40px Newsreader,serif}.plan .price small{font:400 15px Geist,sans-serif;color:var(--ink3)}
+.plan ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:15px;color:var(--ink2)}.plan li{padding-left:22px;position:relative}.plan li:before{content:"";position:absolute;left:2px;top:8px;width:10px;height:6px;border-left:2px solid var(--good);border-bottom:2px solid var(--good);transform:rotate(-45deg)}
+.plan .btn{margin-top:auto;justify-content:center}
+.toggle{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px;margin-top:20px}.toggle button{border:0;background:none;padding:8px 16px;border-radius:999px;font:500 14px Geist,sans-serif;cursor:pointer;color:var(--ink2)}.toggle button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+details.faq{border-bottom:1px solid var(--line);padding:18px 0}details.faq summary{cursor:pointer;font:500 19px Newsreader,serif;list-style:none;display:flex;justify-content:space-between}details.faq summary:after{content:"+";font-family:Geist}details.faq[open] summary:after{content:"–"}details.faq p{color:var(--ink2);margin-top:10px;max-width:760px}
+footer{border-top:1px solid var(--line);padding:36px 0 60px;color:var(--ink3);font-size:14px}
+/* workspace */
+.ws{display:grid;grid-template-columns:250px 1fr;gap:28px;padding:28px 0 80px}@media(max-width:900px){.ws{grid-template-columns:1fr}}
+.rail{position:sticky;top:84px;align-self:start;display:grid;gap:4px}@media(max-width:900px){.rail{position:static;grid-template-columns:repeat(3,1fr)}}
+.rail button{display:flex;align-items:center;gap:10px;border:0;background:none;padding:10px 12px;border-radius:12px;text-align:left;font:500 15px Geist,sans-serif;color:var(--ink2);cursor:pointer}
+.rail button i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:500 12px 'Geist Mono',monospace;background:var(--soft);flex:none}
+.rail button[aria-current=step]{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}.rail button[aria-current=step] i{background:var(--ink);color:#fff}
+.rail button.done i{background:var(--goodbg);color:var(--good)}.rail button[disabled]{opacity:.45;cursor:not-allowed}
+.rail .safe{margin-top:14px;font-size:13px;color:var(--ink3);display:flex;gap:8px;padding:0 12px}.rail .safe svg{width:16px;height:16px;flex:none;color:var(--good);margin-top:2px}
+@media(max-width:900px){.rail .safe{grid-column:1/-1}.rail button{font-size:13px;padding:8px}}
+.panel{background:var(--card);border-radius:18px;box-shadow:0 0 0 1px var(--line);padding:26px}
+.panel+.panel{margin-top:16px}.phead{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}.phead h2{font-size:32px}.phead p{color:var(--ink2);max-width:640px;margin-top:6px}
+.drop{border:2px dashed var(--line2);border-radius:16px;padding:40px 24px;text-align:center;display:grid;gap:14px;justify-items:center;transition:background .15s,border-color .15s}.drop.over{background:#fdf3ec;border-color:var(--acc)}
+.drop svg{width:44px;height:44px;color:var(--ink3)}
+.tbl{overflow:auto;border-radius:12px;box-shadow:0 0 0 1px var(--line);max-height:520px}
+table.data{border-collapse:collapse;font:13px/1.4 'Geist Mono',monospace;width:100%}table.data th{position:sticky;top:0;background:var(--soft);text-align:left;font:500 12px Geist,sans-serif;color:var(--ink2);padding:8px 10px;white-space:nowrap;z-index:1}
+table.data td{padding:7px 10px;border-top:1px solid var(--line);white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+table.cols{border-collapse:collapse;width:100%;font-size:14px}table.cols th{text-align:left;font:500 12px Geist,sans-serif;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;padding:8px;border-bottom:1px solid var(--line)}
+table.cols td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}table.cols td.ex{font:12px 'Geist Mono',monospace;color:var(--ink2);max-width:230px}table.cols td.ex div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cname{font:500 14px 'Geist Mono',monospace}.why{font-size:12px;color:var(--ink3);margin-top:2px}
+select,input[type=number],input[type=text],textarea{font:14px Geist,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:7px 10px}
+select{padding-right:28px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+textarea{width:100%;min-height:140px;font:13px 'Geist Mono',monospace}
+.chip{display:inline-flex;align-items:center;gap:6px;font:500 12px Geist,sans-serif;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--ink2);white-space:nowrap}
+.chip.direct{background:var(--badbg);color:var(--bad)}.chip.quasi{background:#e8eef8;color:#244a7f}.chip.sens{background:var(--warnbg);color:var(--warn)}.chip.sh{background:transparent;box-shadow:inset 0 0 0 1px var(--line2);font-family:'Geist Mono',monospace}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:var(--soft);border-radius:14px;padding:16px}.stat b{display:block;font:500 34px/1.1 Newsreader,serif}.stat span{font-size:13px;color:var(--ink2)}
+.stat.bad{background:var(--badbg)}.stat.bad b{color:var(--bad)}.stat.good{background:var(--goodbg)}.stat.good b{color:var(--good)}
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(max-width:760px){.rules{grid-template-columns:1fr}}
+.rule{display:flex;gap:12px;border-radius:14px;padding:16px;box-shadow:0 0 0 1px var(--line);cursor:pointer;background:var(--card)}.rule:has(input:checked){box-shadow:0 0 0 2px var(--ink)}.rule input{margin-top:5px;accent-color:var(--ink)}.rule b{display:block;font-weight:500}.rule span{font-size:14px;color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.sub{font:500 13px Geist,sans-serif;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px}
+.chart{position:relative}.chart svg{display:block;width:100%;height:auto;overflow:visible}.chart text{font:12px Geist,sans-serif;fill:var(--ink2)}.chart .val{fill:var(--ink);font-weight:500}
+.chart .grid{stroke:var(--line);stroke-width:1}.chart .ref{stroke:var(--ink3);stroke-width:1.5;stroke-dasharray:6 4}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s;z-index:5}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--ink2);margin-bottom:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bar-h{fill:var(--blue)}
+.sticky{position:sticky;top:72px;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-radius:16px;box-shadow:0 0 0 1px var(--line),0 10px 30px -20px rgba(0,0,0,.3);padding:14px 18px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.pill{display:inline-flex;align-items:center;gap:6px;font:500 14px Geist,sans-serif;padding:6px 12px;border-radius:999px}.pill svg{width:15px;height:15px}.pill.ok{background:var(--goodbg);color:var(--good)}.pill.no{background:var(--badbg);color:var(--bad)}.pill.mid{background:var(--warnbg);color:var(--warn)}
+.kv{display:flex;flex-direction:column;font-size:13px;color:var(--ink3)}.kv b{font:500 18px Geist,sans-serif;color:var(--ink)}
+.qcards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(max-width:860px){.qcards{grid-template-columns:1fr}}
+.qc{border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:16px;display:grid;gap:10px}.qc .top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.qc input[type=range]{width:100%;accent-color:var(--ink)}.qc .lv{font:500 15px Geist,sans-serif}.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3)}
+.ex2{font:12px 'Geist Mono',monospace;color:var(--ink2);display:grid;gap:3px}.ex2 span{color:var(--ink3)}
+.kept{height:6px;background:var(--soft);border-radius:99px;overflow:hidden}.kept i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.checks{display:grid;gap:0;border-radius:14px;box-shadow:0 0 0 1px var(--line);overflow:hidden}.checks div{display:grid;grid-template-columns:28px 1fr auto;gap:10px;padding:11px 14px;border-top:1px solid var(--line);font-size:14px;align-items:start}.checks div:first-child{border-top:0}
+.checks .ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600}.ic.ok{background:var(--goodbg);color:var(--good)}.ic.no{background:var(--badbg);color:var(--bad)}.ic.na{background:var(--soft);color:var(--ink3)}.ic.q{background:var(--warnbg);color:var(--warn)}
+.checks small{color:var(--ink3);display:block}
+.files{display:grid;gap:10px}.file{display:flex;gap:14px;align-items:center;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:14px 16px}.file .fi{width:40px;height:48px;border-radius:6px;background:var(--soft);display:grid;place-items:center;font:500 10px 'Geist Mono',monospace;color:var(--ink2);flex:none}.file .meta{flex:1;min-width:0}.file .meta b{font-weight:500;font-family:'Geist Mono',monospace;font-size:14px}.file .meta p{font-size:13px;color:var(--ink3)}
+.file.key{box-shadow:0 0 0 1.5px var(--acc);background:#fffaf6}
+.report{background:var(--paper);border-radius:14px;padding:26px 30px;max-height:560px;overflow:auto;font-size:14px;box-shadow:inset 0 0 0 1px var(--line)}.report h1{font-size:28px;margin-bottom:6px}.report h2{font-size:21px;margin:22px 0 8px}.report table{border-collapse:collapse;margin:8px 0;font-size:13px}.report td,.report th{border:1px solid var(--line2);padding:5px 9px;text-align:left}.report ul{padding-left:20px;margin:6px 0}.report p{margin:6px 0}
+.note{font-size:13px;color:var(--ink3)}.callout{border-radius:14px;padding:14px 16px;background:var(--warnbg);color:#5a3d00;font-size:14px}.callout.good{background:var(--goodbg);color:#1d5233}.callout.bad{background:var(--badbg);color:#7a1a14}
+.navbtns{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:50;max-width:90vw}.toast.on{opacity:1;transform:translate(-50%,0)}
+.busy{display:inline-flex;align-items:center;gap:8px;color:var(--ink2);font-size:14px}.busy:before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--ink);animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="logo" href="#home" aria-label="Clearset home"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="2" fill="#15202b"/><rect x="9.5" y="1" width="7" height="7" rx="2" fill="#15202b"/><rect x="18" y="1" width="7" height="7" rx="2" fill="#e0662a"/><rect x="1" y="9.5" width="7" height="7" rx="2" fill="#15202b"/><rect x="9.5" y="9.5" width="7" height="7" rx="2" fill="#d4cfc2"/><rect x="18" y="9.5" width="7" height="7" rx="2" fill="#d4cfc2"/><rect x="1" y="18" width="7" height="7" rx="2" fill="#d4cfc2"/><rect x="9.5" y="18" width="7" height="7" rx="2" fill="#d4cfc2"/><rect x="18" y="18" width="7" height="7" rx="2" fill="#d4cfc2"/></svg>Clearset</a>
+ <nav class="links" aria-label="Main"><a href="#home" data-n="home" class="hide-s">Product</a><a href="#compare" data-n="compare" class="hide-s">Compare</a><a href="#pricing" data-n="pricing">Pricing</a><a href="#app" data-n="app">Workspace</a></nav>
+</div></header>
+<main id="main"></main>
+<footer><div class="wrap">Clearset is a working preview. It measures and lowers re-identification risk; it does not give legal advice, and your ethics board or privacy office makes the final decision on any release. Sample data is made up.</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="tip" id="tip"></div>
+<script>
+const ENG=(()=>{
+const rng=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const REF_YEAR=new Date().getFullYear();
+
+function sniff(text){const line=text.split(/\r?\n/)[0]||'';const c={',':0,'\t':0,';':0};let q=false;for(const ch of line){if(ch==='"')q=!q;else if(!q&&ch in c)c[ch]++}return Object.entries(c).sort((a,b)=>b[1]-a[1])[0][1]?Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]:','}
+function parseCSV(text){text=text.replace(/^﻿/,'');const d=sniff(text);const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"'&&f==='')q=true;else if(c===d){row.push(f);f=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);f='';rows.push(row);row=[]}else f+=c}
+ if(f!==''||row.length){row.push(f);rows.push(row)}
+ const rs=rows.filter(r=>r.some(v=>v.trim()!==''));if(!rs.length)return{cols:[],rows:[]};
+ const seen={};const cols=rs[0].map((h,i)=>{let n=h.trim()||'column_'+(i+1);if(seen[n])n+='_'+(++seen[n]);else seen[n]=1;return n});
+ return{cols,rows:rs.slice(1).map(r=>cols.map((_,i)=>(r[i]??'').trim()))}}
+function toCSV(cols,rows){const q=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s)&&!/^-?\d/.test(s))s="'"+s;return/[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};return[cols,...rows].map(r=>r.map(q).join(',')).join('\r\n')+'\r\n'}
+
+/* ---------- sample study ---------- */
+function sample(n=1000,seed=20261214){const R=rng(seed),pick=a=>a[Math.floor(R()*a.length)],w=(a)=>{let t=R()*a.reduce((s,x)=>s+x[1],0);for(const x of a){t-=x[1];if(t<=0)return x[0]}return a[0][0]};
+ const norm=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+ const F=['Ava','Liam','Olivia','Noah','Emma','Ethan','Sophia','Lucas','Mia','Mason','Amelia','Arjun','Priya','Wei','Mei','Omar','Layla','Diego','Sofia','Kenji','Aiko','Hamza','Zara','Ravi','Nadia','Owen','Chloe','Jack','Leah','Mateo','Isla','Yusuf','Hana','Felix','Grace','Tariq','Ingrid','Malik','Rosa','Theo'];
+ const L=['Nguyen','Smith','Patel','Brown','Wilson','Chen','Singh','Martin','Lee','Taylor','Wong','Anderson','Ali','Thomas','Garcia','Kim','Roy','Gagnon','Tremblay','Campbell','Khan','Fraser','Lopez','Ibrahim','Hughes','Novak','Sato','Okafor','Moreau','Larsen'];
+ const PC=[['T2P','Calgary',8],['T2R','Calgary',7],['T2S','Calgary',6],['T2T','Calgary',6],['T2N','Calgary',7],['T2E','Calgary',6],['T3A','Calgary',6],['T3E','Calgary',5],['T2W','Calgary',5],['T5K','Edmonton',6],['T5J','Edmonton',5],['T6E','Edmonton',5],['T6G','Edmonton',4],['T4N','Red Deer',3],['T1J','Lethbridge',3],['T1L','Banff',1],['T0L','Okotoks',1.4],['T0M','Didsbury',1],['T0K','Cardston',0.6],['T0C','Wetaskiwin',0.5]];
+ const LET='ABCEGHJKLMNPRSTVWXYZ',DG='0123456789';
+ const cols=['participant_id','full_name','email','phone','health_card','date_of_birth','sex','postal_code','city','education','employment','household_income','consent_date','visit_date','height_cm','weight_kg','diagnosis','phq9','sleep_hours','notes'];
+ const rows=[];const iso=d=>d.toISOString().slice(0,10);
+ for(let i=0;i<n;i++){const fn=pick(F),ln=pick(L);
+  const age=Math.min(96,Math.max(18,Math.round(w([[24,3],[34,3],[46,3],[58,3],[70,2],[82,0.8],[91,0.25]])+norm()*5)));
+  const consent=new Date(Date.UTC(2025,8,1)+Math.floor(R()*420)*864e5);
+  const dob=new Date(consent.getTime()-(age*365.25+R()*360)*864e5);
+  const visit=new Date(consent.getTime()+(7+Math.floor(R()*34))*864e5);
+  const sex=w([['F',56],['M',43],['Intersex',0.6],['Prefer not to say',0.8]]);
+  const pc=w(PC.map(p=>[p,p[2]]));const ldu=pick(DG)+pick(LET)+pick(DG);
+  const ed=w([['High school',22],['College or trade',27],["Bachelor's",33],['Graduate degree',18]]);
+  const emp=age>66?w([['Retired',80],['Employed',15],['On leave',5]]):age<24?w([['Student',60],['Employed',35],['Unemployed',5]]):w([['Employed',78],['Unemployed',8],['On leave',6],['Student',8]]);
+  const inc=w([['Under $40k',16],['$40k to $79k',27],['$80k to $119k',26],['$120k or more',22],['Prefer not to say',9]]);
+  const diag=w([['None',58],['Insomnia',24],['Sleep apnea',13],['Restless legs',4],['Narcolepsy',1]]);
+  let phq=Math.round(Math.max(0,Math.min(27,6+norm()*4.5+(diag==='Insomnia'?3:0)+(inc==='Under $40k'?1.5:0))));
+  const sleep=Math.max(3.5,Math.min(10.5,7.6-0.13*phq+(diag==='Sleep apnea'?-0.3:0)+norm()*0.8)).toFixed(1);
+  const h=Math.round(sex==='M'?176+norm()*7:163+norm()*6.5),wt=Math.round((h/100)**2*(24.5+norm()*4.2+(diag==='Sleep apnea'?4:0)));
+  const ph=pick(['403','587','780','825'])+'-555-01'+String(Math.floor(R()*100)).padStart(2,'0');
+  const email=(fn+'.'+ln).toLowerCase()+(R()<0.4?Math.floor(R()*90+10):'')+'@example.com';
+  const notes=R()<0.34?pick([
+   `Called ${fn} at ${ph} to confirm the visit.`,`Prefers email, ${email}.`,`Rescheduled from ${iso(new Date(visit.getTime()-7*864e5))}.`,
+   `${fn}'s partner attended the first session.`,`Lives near ${pc[0]} ${ldu}, gave directions.`,`Dr. ${pick(L)} referred ${fn} to the study.`,
+   'Completed all questionnaires.','Left early, will finish the survey online.','Asked for a copy of the consent form.','Device returned on time.']):'';
+  rows.push(['SLP-'+String(1001+i),fn+' '+ln,email,ph,String(Math.floor(1e8+R()*9e8)),iso(dob),sex,pc[0]+' '+ldu,pc[1],ed,emp,inc,iso(consent),iso(visit),String(h),String(wt),diag,String(phq),sleep,notes])}
+ return{name:'Sleep and mood study (sample)',cols,rows}}
+
+/* ---------- detection ---------- */
+const RX={email:/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,phone:/^\+?1?[\s.-]?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}$/,pca:/^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z][ -]?\d[ABCEGHJ-NPRSTV-Z]\d$/i,fsa:/^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]$/i,zip:/^\d{5}(-\d{4})?$/,
+ date:/^(\d{4})-(\d{1,2})-(\d{1,2})$|^(\d{1,2})\/(\d{1,2})\/(\d{4})$/,num:/^-?\d+(\.\d+)?$/,ip:/^\d{1,3}(\.\d{1,3}){3}$/,url:/^https?:\/\//i};
+function parseDate(v){const m=RX.date.exec(v);if(!m)return null;const y=+(m[1]||m[6]),mo=+(m[2]||m[4]),d=+(m[3]||m[5]);if(mo<1||mo>12||d<1||d>31)return null;return{y,m:mo,d}}
+const share=(vals,f)=>vals.length?vals.filter(f).length/vals.length:0;
+function detect(name,values){const h=name.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();const v=values.filter(x=>x!=='');const n=v.length;const s=v.slice(0,400);
+ const uniq=new Set(v).size/Math.max(1,n),avgLen=s.reduce((a,x)=>a+x.length,0)/Math.max(1,s.length);
+ const has=re=>re.test(h);let type='category',role='other',why='',sh=null;
+ const pct=f=>Math.round(share(s,f)*100);
+ if(!n){return{type:'empty',role:'remove',why:'Column is empty',sh:null}}
+ if(pct(x=>RX.email.test(x))>=80){type='email';role='direct';why=`${pct(x=>RX.email.test(x))}% look like email addresses`;sh=6}
+ else if(has(/\b(ip|ip address)\b/)||pct(x=>RX.ip.test(x))>=80){type='ip';role='direct';why='Looks like IP addresses';sh=15}
+ else if(pct(x=>RX.url.test(x))>=80){type='url';role='direct';why='Looks like web addresses';sh=14}
+ else if(has(/phone|mobile|cell|tel|fax/)||pct(x=>RX.phone.test(x))>=80){type='phone';role='direct';why=has(/fax/)?'Fax numbers':'Looks like phone numbers';sh=has(/fax/)?5:4}
+ else if(has(/\b(ssn|sin|social insurance|social security)\b/)){type='idnum';role='direct';why='Social insurance or security numbers';sh=7}
+ else if(has(/\b(phn|hcn|health card|health number|health plan|insurance|ohip|medicare|beneficiary)\b/)){type='idnum';role='direct';why='Health card or plan numbers';sh=9}
+ else if(has(/\b(mrn|medical record|chart|hospital id)\b/)){type='idnum';role='direct';why='Medical record numbers';sh=8}
+ else if(has(/\b(account|acct|iban|card number)\b/)){type='idnum';role='direct';why='Account numbers';sh=10}
+ else if(has(/licen[cs]e|certificate|passport/)){type='idnum';role='direct';why='Licence or certificate numbers';sh=11}
+ else if(has(/\b(vin|plate|vehicle)\b/)){type='idnum';role='direct';why='Vehicle identifiers';sh=12}
+ else if(has(/device|serial|imei|mac address/)){type='idnum';role='direct';why='Device identifiers';sh=13}
+ else if(has(/photo|image|face|fingerprint|voice|biometric/)){type='idnum';role='direct';why='Photos or biometric data';sh=has(/photo|image|face/)?17:16}
+ else if(has(/(^| )(first|last|full|given|family|sur|middle|maiden)? ?name$|^name |patient name|participant name|surname/)&&!has(/file|study|site|drug|test|user/)){type='name';role='direct';why='Column name says it holds names';sh=1}
+ else if(pct(x=>RX.pca.test(x))>=80){type='pca';role='quasi';why='Canadian postal codes';sh=2}
+ else if(pct(x=>RX.fsa.test(x))>=80&&has(/postal|fsa|post/)){type='pca';role='quasi';why='First 3 characters of Canadian postal codes';sh=2}
+ else if(pct(x=>RX.zip.test(x))>=80&&has(/zip|postal/)){type='zip';role='quasi';why='US ZIP codes';sh=2}
+ else if(pct(x=>!!parseDate(x))>=80){type='date';role='quasi';const birth=has(/birth|dob|born/);why=birth?'Birth dates':'Dates linked to a person';sh=3}
+ else if(pct(x=>RX.num.test(x))>=95){const nums=s.map(Number);const mx=Math.max(...nums),mn=Math.min(...nums),int=nums.every(Number.isInteger);
+  if(has(/(^| )age( |$)|age years|age at/)&&mn>=0&&mx<=125){type='age';role='quasi';why='Ages';sh=3}
+  else if(uniq>0.97&&int&&(n>20||has(/(^| )id$/))&&(has(/(^| )id$|(^| )id |record|subject|participant|patient|study id|code/)||String(mx).length>=8)){type='idnum';role='direct';why='Unique number for each row';sh=18}
+  else if(has(/zip/)){type='zip';role='quasi';why='ZIP codes';sh=2}
+  else{type='number';role=has(/income|salary|year/)?'quasi':'other';why=role==='quasi'?'Number that others may know about a person':has(/weight|height|bmi/)?'Body measurement. Mark it as a trait if others could know it':'Measured value'}}
+ else if(uniq>0.97&&n>20&&avgLen<20&&has(/(^| )id$|(^| )id |identifier|record|subject|participant|patient|study id|code|key/)){type='idnum';role='direct';why='Unique code for each row';sh=18}
+ else if(avgLen>28&&uniq>0.4){type='text';role='text';why='Free text that may mention people';sh=18}
+ else{type='category';const q=has(/sex|gender|city|town|region|province|state|county|country|ethnic|race|education|occupation|job|employ|marital|income|language|religion|birth ?place|site/);
+  const sens=has(/diag|condition|disease|disorder|medic|drug|hiv|cancer|pregnan|result|outcome|treat|symptom/);
+  role=q?'quasi':sens?'sensitive':'other';why=q?(has(/city|town|region|county/)?'Place a person lives':'Trait others may know about a person'):sens?'Health information about a person':`${new Set(v).size} different values`;
+  if(q&&has(/city|town|county/))sh=2}
+ if(role==='other'&&has(/diag|phq|gad|score|result|outcome|sleep|mood|scale|symptom/))role='sensitive';
+ const prio=role!=='quasi'?2:(type==='age'||(type==='date'&&/birth|dob|born/i.test(name))||/sex|gender/.test(h))?8:type==='date'?1:2;
+ return{type,role,why,sh,prio}}
+
+/* ---------- hierarchies ---------- */
+const PROV={A:'Newfoundland and Labrador',B:'Nova Scotia',C:'Prince Edward Island',E:'New Brunswick',G:'Quebec',H:'Quebec',J:'Quebec',K:'Ontario',L:'Ontario',M:'Ontario',N:'Ontario',P:'Ontario',R:'Manitoba',S:'Saskatchewan',T:'Alberta',V:'British Columbia',X:'NWT and Nunavut',Y:'Yukon'};
+const ZIP3=new Set(['036','059','102','203','205','369','556','692','821','823','878','879','884','893']);
+function niceStep(range,target){const raw=range/target;const p=10**Math.floor(Math.log10(raw||1));for(const m of[1,2,2.5,5,10])if(raw<=m*p)return m*p;return 10*p}
+function hierarchy(col,values,ctx){const t=col.type;const STAR='*';
+ if(t==='date'){const birth=/birth|dob|born/i.test(col.name);const top=REF_YEAR-90;
+  const names=['Exact date','Month and year','Year','5-year range','10-year range','Removed'];
+  return{names,f:(v,l)=>{if(v==='')return'';if(l>=5)return STAR;const d=parseDate(v);if(!d)return STAR;
+   if(birth&&d.y<=top)return`${top} or earlier`;const p2=x=>String(x).padStart(2,'0');
+   return l===0?`${d.y}-${p2(d.m)}-${p2(d.d)}`:l===1?`${d.y}-${p2(d.m)}`:l===2?`${d.y}`:l===3?`${Math.floor(d.y/5)*5} to ${Math.floor(d.y/5)*5+4}`:`${Math.floor(d.y/10)*10}s`}}}
+ if(t==='age'){const names=['Exact age (90+ grouped)','5-year bands','10-year bands','20-year bands','Removed'];
+  return{names,f:(v,l)=>{if(v==='')return'';if(l>=4)return STAR;const a=Math.floor(+v);if(isNaN(a))return STAR;if(a>=90)return'90+';if(l===0)return String(a);const b=[0,5,10,20][l];const lo=Math.floor(a/b)*b;return`${lo} to ${Math.min(89,lo+b-1)}`}}}
+ if(t==='pca'){const names=['Full postal code','First 3 characters','Province, urban or rural','Province','Removed'];
+  return{names,f:(v,l)=>{if(v==='')return'';if(l>=4)return STAR;const z=v.toUpperCase().replace(/[\s-]/g,'');const P=PROV[z[0]]||'Unknown';
+   if(l===0)return z.length>=6?z.slice(0,3)+' '+z.slice(3,6):z;if(l===1)return z.slice(0,3);if(l===2)return P+(z[1]==='0'?', rural':', urban');return P}}}
+ if(t==='zip'){const names=['5-digit ZIP','3-digit ZIP (small areas to 000)','Removed'];
+  return{names,f:(v,l)=>{if(v==='')return'';if(l>=2)return STAR;const z=v.replace(/\D/g,'').padStart(5,'0');if(l===0)return z.slice(0,5);const p=z.slice(0,3);return ZIP3.has(p)?'000':p}}}
+ if(t==='number'||t==='age'){const nums=values.filter(x=>x!==''&&!isNaN(+x)).map(Number);const mn=Math.min(...nums),mx=Math.max(...nums);const st=niceStep(mx-mn,12);
+  const dec=st<1?String(st).split('.')[1].length:0;const names=['Exact value',`Ranges of ${st}`,`Ranges of ${+(st*2).toFixed(dec)}`,`Ranges of ${+(st*4).toFixed(dec)}`,'Removed'];
+  return{names,f:(v,l)=>{if(v==='')return'';if(l>=4)return STAR;const x=+v;if(isNaN(x))return STAR;if(l===0)return v;const b=st*[0,1,2,4][l];const lo=Math.floor(x/b)*b;return`${+lo.toFixed(dec)} to ${+(lo+b).toFixed(dec)}`}}}
+ const counts={};values.forEach(x=>counts[x]=(counts[x]||0)+1);
+ const names=['Exact value','Rare values grouped as Other','Removed'];
+ return{names,f:(v,l)=>{if(v==='')return'';if(l>=2)return STAR;if(l===1&&counts[v]<ctx.k)return'Other';return v}}}
+
+/* ---------- free text ---------- */
+function textScanner(nameTokens){const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const toks=[...new Set(nameTokens.filter(t=>t.length>=3&&/^[A-Z]/.test(t)))].sort((a,b)=>b.length-a.length).map(esc);
+ const R=[['EMAIL',/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi],['URL',/https?:\/\/\S+/gi],['PHONE',/(\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g],
+  ['POSTAL',/\b[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z][ -]?\d[ABCEGHJ-NPRSTV-Z]\d\b/gi],['DATE',/\b(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4}|(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.? \d{1,2}(st|nd|rd|th)?,? \d{4})\b/g],
+  ['ID',/\b\d{8,}\b/g],['NAME',/\b(Dr|Mr|Mrs|Ms|Mx)\.? [A-Z][a-z]+/g]];
+ if(toks.length)R.push(['NAME',new RegExp('\\b('+toks.join('|')+')\\b','g')]);
+ return{find:s=>{const hits={};for(const[k,re]of R){re.lastIndex=0;const m=s.match(re);if(m)hits[k]=(hits[k]||0)+m.length}return hits},
+  redact:s=>{let o=s;for(const[k,re]of R){re.lastIndex=0;o=o.replace(re,'['+k+']')}return o}}}
+
+/* ---------- risk engine ---------- */
+function makeModel(D,C,opt){const N=D.rows.length;const Q=C.map((c,i)=>i).filter(i=>C[i].role==='quasi'&&C[i].mode!=='relative');
+ const S=C.map((c,i)=>i).filter(i=>C[i].role==='sensitive');const H={},cache={};
+ Q.forEach(i=>{H[i]=hierarchy(C[i],D.rows.map(r=>r[i]),opt)});
+ const codes=(i,l)=>{const key=i+':'+l;if(cache[key])return cache[key];const map=new Map(),arr=new Int32Array(N),lab=[];
+  for(let r=0;r<N;r++){const g=H[i].f(D.rows[r][i],l);let c=map.get(g);if(c===undefined){c=lab.length;map.set(g,c);lab.push(g)}arr[r]=c}
+  return cache[key]={arr,lab,d:lab.length}};
+ const max=Q.map(i=>H[i].names.length-1),floor=Q.map(i=>opt.floorOf?opt.floorOf(C[i],H[i]):0);
+ const numOf=i=>{const t=C[i].type;return D.rows.map(r=>{const v=r[i];if(v==='')return NaN;if(t==='date'){const d=parseDate(v);return d?Date.UTC(d.y,d.m-1,d.d)/864e5:NaN}return(t==='age'||t==='number')?+v:NaN})};
+ const ent=arr=>{const c=new Map();for(const x of arr)c.set(x,(c.get(x)||0)+1);let h=0;for(const v of c.values()){const p=v/arr.length;h-=p*Math.log(p)}return h};
+ const lc=new Map();const lossOf=(j,l)=>{const key=j+':'+l;if(lc.has(key))return lc.get(key);const i=Q[j];let loss;
+  if(['date','age','number'].includes(C[i].type)){const x=numOf(i),g=codes(i,l).arr;let n=0,m=0;x.forEach(v=>{if(!isNaN(v)){n++;m+=v}});m/=n||1;const sum=new Map(),cnt=new Map();let tot=0;
+   x.forEach((v,r)=>{if(isNaN(v))return;tot+=(v-m)**2;sum.set(g[r],(sum.get(g[r])||0)+v);cnt.set(g[r],(cnt.get(g[r])||0)+1)});let btw=0;for(const[k,sv]of sum){const c=cnt.get(k);btw+=c*(sv/c-m)**2}
+   loss=tot?1-btw/tot:0}else{const h0=ent(codes(i,0).arr);loss=h0?1-ent(codes(i,l).arr)/h0:0}
+  loss=Math.min(1,Math.max(0,loss));if(l===max[j])loss=1;lc.set(key,loss);return loss};
+ const wts=Q.map(i=>C[i].prio||2);
+ function evaluate(lv){const cs=Q.map((i,j)=>codes(i,lv[j]).arr);const keys=new Array(N),cnt=new Map();
+  for(let r=0;r<N;r++){let k='';for(let j=0;j<cs.length;j++)k+=cs[j][r]+',';keys[r]=k;cnt.set(k,(cnt.get(k)||0)+1)}
+  let lbad=new Set();if(opt.l>1&&S.length){const div=new Map();for(let r=0;r<N;r++){let m=div.get(keys[r]);if(!m){m=S.map(()=>new Set());div.set(keys[r],m)}S.forEach((si,x)=>m[x].add(D.rows[r][si]))}
+   for(const[k,m]of div)if(m.some(s=>s.size<opt.l))lbad.add(k)}
+  const supp=new Uint8Array(N);let bad=0,uniques=0,atRisk=0;
+  for(let r=0;r<N;r++){const c=cnt.get(keys[r]);if(c===1)uniques++;if(c<opt.k)atRisk++;if(c<opt.k||lbad.has(keys[r])){supp[r]=1;bad++}}
+  const valid=bad<=Math.floor(opt.supp*N)&&bad<N;const sizes=[];const kept=new Map();
+  for(let r=0;r<N;r++)if(!(valid&&supp[r]))kept.set(keys[r],(kept.get(keys[r])||0)+1);
+  for(const v of kept.values())sizes.push(v);const keptN=valid?N-bad:N;
+  const minSize=sizes.length?Math.min(...sizes):0;
+  const loss=(Q.reduce((a,_,j)=>a+wts[j]*lossOf(j,lv[j]),0)/Math.max(1,wts.reduce((a,b)=>a+b,0)))+(valid?bad/N:1);
+  let lMin=null;if(S.length){const div=new Map();for(let r=0;r<N;r++){if(valid&&supp[r])continue;let m=div.get(keys[r]);if(!m){m=S.map(()=>new Set());div.set(keys[r],m)}S.forEach((si,x)=>m[x].add(D.rows[r][si]))}
+   lMin=Infinity;for(const m of div.values())for(const s of m)lMin=Math.min(lMin,s.size);if(lMin===Infinity)lMin=null}
+  return{lv:lv.slice(),valid,bad,supp:valid?supp:new Uint8Array(N),keptN,classes:sizes.length,minSize,maxRisk:minSize?1/minSize:1,avgRisk:keptN?sizes.length/keptN:1,
+   uniques,uniquePct:uniques/N,atRisk,sizes,loss,lMin,lbad:lbad.size,meets:valid&&minSize>=opt.k}}
+ function optimize(){const lo=floor.map((f,j)=>Math.min(f,max[j]));const total=max.reduce((a,m,j)=>a*(m-lo[j]+1),1);let evals=0;const memo=new Map();
+  const ev=lv=>{const k=lv.join(',');let e=memo.get(k);if(!e){e=evaluate(lv);evals++;memo.set(k,e)}return e};
+  const better=(a,b)=>!b||(a.valid&&!b.valid)||(a.valid===b.valid&&(a.loss<b.loss-1e-12||(Math.abs(a.loss-b.loss)<1e-12&&a.bad<b.bad)));
+  if(Q.length===0){const e=evaluate([]);e.evals=1;e.method='none';return e}
+  if(total<=3000&&total*N<=5e6){let best=null;const lv=lo.slice();for(;;){const e=ev(lv);if(e.valid&&better(e,best))best=e;let j=0;while(j<lv.length&&++lv[j]>max[j]){lv[j]=lo[j];j++}if(j===lv.length)break}
+   if(best){best.evals=evals;best.method='every combination';best.total=total;return best}}
+  const refine=e=>{let improved=true;while(improved){improved=false;let cand=null;
+    for(let j=0;j<Q.length;j++){if(e.lv[j]<=lo[j])continue;const n=e.lv.slice();n[j]--;const f=ev(n);if(f.valid&&better(f,cand||e))cand=f;
+     for(let x=0;x<Q.length;x++){if(x===j||n[x]>=max[x])continue;const m=n.slice();m[x]++;const g=ev(m);if(g.valid&&better(g,cand||e))cand=g}}
+    if(cand&&better(cand,e)){e=cand;improved=true}}return e};
+  let top=ev(max.slice());if(top.valid){let beam=[top];const B=N>3000?2:4;while(beam.length){const next=new Map();for(const e of beam)for(let j=0;j<Q.length;j++){if(e.lv[j]<=lo[j])continue;const n=e.lv.slice();n[j]--;const k=n.join(',');if(next.has(k))continue;const f=ev(n);if(f.valid){next.set(k,f);if(better(f,top))top=f}}
+    beam=[...next.values()].sort((a,b)=>a.loss-b.loss).slice(0,B)}}
+  let up=ev(lo.slice()),guard=0;while(!up.valid&&guard++<300){let pick=null;for(let j=0;j<Q.length;j++){if(up.lv[j]>=max[j])continue;const n=up.lv.slice();n[j]++;const f=ev(n);const sc=(up.bad-f.bad+1)/(Math.max(0.001,lossOf(j,n[j])-lossOf(j,up.lv[j])));if(!pick||(f.valid&&!pick.f.valid)||(f.valid===pick.f.valid&&sc>pick.sc))pick={f,sc}}if(!pick)break;up=pick.f}
+  let best=null;for(const s of[top,up]){const r=s.valid?refine(s):s;if(better(r,best))best=r}
+  best.evals=evals;best.method='guided search';best.total=total;return best}
+ const driver=()=>{const used=new Set(),out=[];let prev=0;while(used.size<Q.length){let best=null;for(let j=0;j<Q.length;j++){if(used.has(j))continue;const lv=Q.map((_,x)=>used.has(x)||x===j?0:max[x]);const e=evaluate(lv);if(!best||e.uniquePct>best.u)best={j,u:e.uniquePct}}
+  used.add(best.j);out.push({i:Q[best.j],name:C[Q[best.j]].name,cum:best.u,add:best.u-prev});prev=best.u}return out};
+ return{Q,S,H,max,floor,codes,evaluate,optimize,driver,lossOf,N}}
+
+/* ---------- sha-free random codes, zip ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zip(files){const enc=new TextEncoder(),parts=[],central=[];let off=0;const d=new Date();
+ const tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+ for(const f of files){const nm=enc.encode(f.name),b=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(b);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,b.length,true);h.setUint32(22,b.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+  parts.push(new Uint8Array(h.buffer),nm,b);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);c.setUint32(20,b.length,true);c.setUint32(24,b.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  central.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+b.length}
+ const cs=central.reduce((a,x)=>a+x.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ const all=[...parts,...central,new Uint8Array(e.buffer)];const out=new Uint8Array(all.reduce((a,x)=>a+x.length,0));let p=0;for(const x of all){out.set(x,p);p+=x.length}return out}
+function randCode(n){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=new Uint8Array(n);(globalThis.crypto&&crypto.getRandomValues)?crypto.getRandomValues(b):b.forEach((_,i)=>b[i]=Math.floor(Math.random()*256));return[...b].map(x=>A[x%32]).join('')}
+
+return{rng,parseCSV,toCSV,sample,detect,parseDate,hierarchy,textScanner,makeModel,zip,crc32,randCode,PROV,ZIP3,REF_YEAR}})();
+
+(()=>{
+const{parseCSV,toCSV,sample,detect,parseDate,textScanner,makeModel,zip,randCode,PROV}=ENG;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>Number(n).toLocaleString('en-US');
+const pc=(x,d=0)=>{const v=x*100;return(v>0&&v<1&&d===0?v.toFixed(1):v.toFixed(d))+'%'};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
+const OK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+const NO='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 4v5M8 12v.01"/></svg>';
+const SHIELD='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5l5 2v4c0 3.3-2.2 5.6-5 7-2.8-1.4-5-3.7-5-7v-4z"/><path d="M5.5 8l1.8 1.8L10.7 6" stroke-linecap="round"/></svg>';
+const RKEY='clearset.rules.v1';
+
+const PRESETS={
+ hc:{k:11,name:'Open public deposit',desc:'Every combination of traits is shared by at least 11 people. This is Health Canada’s 9% risk threshold for public release of clinical information.'},
+ ca:{k:5,name:'Controlled access',desc:'At least 5 people share each combination, a 20% risk. Common when a repository releases data only under a data use agreement.'},
+ hipaa:{k:5,name:'HIPAA Safe Harbor',desc:'Removes the 18 identifiers, cuts dates to the year, groups ages over 89 and keeps only 3-digit ZIP codes. Clearset also asks for groups of at least 5.'},
+ custom:{k:8,name:'Your own threshold',desc:'Pick the smallest group size your ethics board or data steward asked for.'}};
+const ROLES=[['direct','Direct identifier'],['quasi','Trait others may know'],['sensitive','Sensitive (health, outcome)'],['other','Keep as is'],['text','Free text'],['remove','Remove']];
+const SH=['','Names','Places smaller than a state or province','Dates (except year) and ages over 89','Phone numbers','Fax numbers','Email addresses','Social security or insurance numbers','Medical record numbers','Health plan numbers','Account numbers','Certificate or licence numbers','Vehicle identifiers','Device identifiers and serial numbers','Web addresses','IP addresses','Biometric identifiers','Full-face photos','Any other unique number, code or trait'];
+
+const ST={D:null,C:[],step:1,opt:{preset:'hc',k:11,supp:5,useL:true,suppMode:'blank'},M:null,res:null,before:null,searching:false,codes:{},outcome:null,group:null,annual:false,stmt:null,saved:null};
+const saveRules=()=>{if(!ST.D)return;try{const all=JSON.parse(localStorage.getItem(RKEY)||'{}');all[ST.D.cols.join('|')]={at:Date.now(),C:ST.C.map(c=>({role:c.role,act:c.act,mode:c.mode,ref:c.ref,prio:c.prio,level:c.level})),opt:ST.opt};localStorage.setItem(RKEY,JSON.stringify(all))}catch(e){}};
+const findRules=cols=>{try{return JSON.parse(localStorage.getItem(RKEY)||'{}')[cols.join('|')]||null}catch(e){return null}};
+
+/* ---------- data prep ---------- */
+function load(name,cols,rows){if(!cols.length||!rows.length){toast('That file has no rows Clearset can read');return}
+ ST.D={name,cols,rows};ST.codes={};ST.res=null;ST.before=null;ST.stmt=null;ST.outcome=null;ST.group=null;
+ ST.C=cols.map((n,i)=>{const d=detect(n,rows.map(r=>r[i]));return{name:n,...d,act:d.role==='direct'?'remove':d.role==='text'?'redact':'keep',mode:'gen',ref:null,level:0}});
+ const dates=ST.C.map((c,i)=>i).filter(i=>ST.C[i].type==='date');
+ const birth=dates.find(i=>/birth|dob|born/i.test(ST.C[i].name)),other=dates.filter(i=>i!==birth);
+ if(birth!=null&&other.length){ST.C[birth].mode='age';ST.C[birth].ref=other[0];ST.C[birth].prio=8}
+ if(other.length>1)other.slice(1).forEach(i=>{ST.C[i].mode='relative';ST.C[i].ref=other[0];ST.C[i].role='other'});
+ const ids=ST.C.filter(c=>c.role==='direct'&&c.sh===18);if(ids[0])ids[0].act='code';
+ ST.saved=findRules(cols);ST.M=null;saveRules();ST.step=2;location.hash='app';render()}
+function applySaved(){const s=ST.saved;if(!s)return;s.C.forEach((x,i)=>Object.assign(ST.C[i],x));ST.opt={...ST.opt,...s.opt};ST.M=null;ST.res=null;ST.saved=null;render();toast('Your saved rules are back in place')}
+function work(){const D=ST.D;const rows=D.rows.map(r=>r.slice());
+ ST.C.forEach((c,i)=>{if(c.type!=='date'||c.ref==null||(c.mode!=='age'&&c.mode!=='relative'))return;
+  for(const r of rows){const a=parseDate(r[i]),b=parseDate(r[c.ref]);if(!a||!b){r[i]='';continue}
+   if(c.mode==='age'){let g=b.y-a.y;if(b.m<a.m||(b.m===a.m&&b.d<a.d))g--;r[i]=String(g)}else r[i]=String(Math.round((Date.UTC(a.y,a.m-1,a.d)-Date.UTC(b.y,b.m-1,b.d))/864e5))}});
+ const C=ST.C.map(c=>{const e={...c};if(c.type==='date'&&c.ref!=null&&c.mode==='age')e.type='age';if(c.type==='date'&&c.ref!=null&&c.mode==='relative'){e.type='number';if(e.role==='quasi')e.role='other'}return e});
+ return{rows,C}}
+const floorOf=(c,h)=>{if(ST.opt.preset!=='hipaa')return 0;if(c.type==='date')return 2;if(c.type==='pca')return 3;if(c.type==='zip')return 1;if(c.sh===2)return h.names.length-1;return 0};
+function model(){if(ST.M)return ST.M;const W=work();ST.W=W;ST.M=makeModel({rows:W.rows},W.C,{k:ST.opt.k,supp:ST.opt.supp/100,l:ST.opt.useL?2:1,floorOf});ST.before=ST.M.evaluate(ST.M.Q.map(()=>0));ST.drv=null;return ST.M}
+const dirty=()=>{ST.M=null;ST.res=null;saveRules()};
+function current(){const M=model();const lv=M.Q.map((i,j)=>Math.max(M.floor[j],Math.min(M.max[j],ST.C[i].level||0)));ST.res=M.evaluate(lv);return ST.res}
+function runSearch(then){const M=model();ST.searching=true;render();setTimeout(()=>{const t=performance.now();const r=M.optimize();r.ms=Math.round(performance.now()-t);M.Q.forEach((i,j)=>ST.C[i].level=r.lv[j]);ST.search=r;ST.searching=false;ST.res=null;saveRules();then&&then();render();
+  toast(r.valid?`Found settings that meet the rule after checking ${nf(r.evals)} combinations`:'No setting meets the rule. Try a higher removal limit or fewer traits.')},30)}
+const scanner=()=>{const names=ST.C.map((c,i)=>i).filter(i=>ST.C[i].type==='name');return textScanner(names.flatMap(i=>ST.D.rows.map(r=>r[i])).flatMap(v=>v.split(/[\s,]+/)))};
+function textHits(){const T=scanner();const out={};ST.C.forEach((c,i)=>{if(c.type!=='text')return;let rows=0;const kinds={};for(const r of ST.D.rows){const h=T.find(r[i]);const k=Object.keys(h);if(k.length){rows++;k.forEach(x=>kinds[x]=(kinds[x]||0)+h[x])}}out[i]={rows,kinds}});return out}
+
+/* ---------- release ---------- */
+function colOut(i){const c=ST.C[i];if(ST.D&&c.role==='quasi'){const M=model(),j=M.Q.indexOf(i);if(j>=0){const e=ST.res||current();if(e.lv[j]===M.max[j])return null}}if(c.role==='remove'||(c.role==='direct'&&c.act!=='code')||(c.role==='text'&&c.act==='remove'))return null;
+ if(c.role==='direct')return c.name+'_code';if(c.type==='date'&&c.ref!=null&&c.mode==='age')return'age_at_'+ST.C[c.ref].name;if(c.type==='date'&&c.ref!=null&&c.mode==='relative')return c.name+'_days_from_'+ST.C[c.ref].name;return c.name}
+function release(){const M=model(),e=ST.res||current(),W=ST.W;const T=scanner();const keep=ST.C.map((c,i)=>i).filter(i=>colOut(i));const key=[];
+ keep.forEach(i=>{if(ST.C[i].role==='direct'&&!ST.codes[i]){const m=new Map(),used=new Set();for(const r of ST.D.rows){const v=r[i];if(m.has(v))continue;let c;do{c='P-'+randCode(6)}while(used.has(c));used.add(c);m.set(v,c)}ST.codes[i]=m}});
+ const rows=[];let red=0;
+ W.rows.forEach((r,ri)=>{if(e.supp[ri]&&ST.opt.suppMode==='remove')return;rows.push(keep.map(i=>{const c=ST.C[i];const j=M.Q.indexOf(i);
+  if(j>=0)return e.supp[ri]?'*':M.H[i].f(r[i],e.lv[j]);if(c.role==='direct')return ST.codes[i].get(ST.D.rows[ri][i]);
+  if(c.role==='text'&&c.act==='redact'){const o=T.redact(r[i]);if(o!==r[i])red++;return o}return r[i]}))});
+ keep.forEach(i=>{if(ST.C[i].role==='direct')for(const[v,c]of ST.codes[i])key.push([ST.C[i].name,v,c])});
+ return{cols:keep.map(colOut),idx:keep,rows,key,red,supp:e.bad*(e.valid?1:0),e}}
+function describe(i){const c=ST.C[i],M=model(),e=ST.res||current();const j=M.Q.indexOf(i);
+ if(c.role==='remove')return'Removed';if(c.role==='direct')return c.act==='code'?'Replaced with a random code. The key is a separate file, not part of this package.':'Removed';
+ if(c.role==='text')return c.act==='remove'?'Removed':c.act==='redact'?'Names, phone numbers, emails, dates, postal codes, web addresses and long ID numbers replaced with tags such as [NAME]':'Kept as written';
+ let pre='';if(c.type==='date'&&c.ref!=null&&c.mode==='age')pre=`Age in whole years at ${ST.C[c.ref].name}. `;if(c.type==='date'&&c.ref!=null&&c.mode==='relative')return`Days from ${ST.C[c.ref].name}`;
+ if(j>=0){const nm=M.H[i].names[e.lv[j]];return pre+(e.lv[j]===M.max[j]?'Removed (all values set to *)':nm)+(e.bad&&e.valid?`. Set to * in ${nf(e.bad)} rows to meet the rule`:'')}
+ return pre+'Unchanged'}
+
+/* ---------- charts ---------- */
+const hb=(x,y,w,h,r=4)=>{r=Math.min(r,w/2,h/2);return`M${x},${y}h${Math.max(0,w-r)}a${r},${r} 0 0 1 ${r},${r}v${h-2*r}a${r},${r} 0 0 1 -${r},${r}h-${Math.max(0,w-r)}z`};
+const vb=(x,y,w,h,r=4)=>{r=Math.min(r,w/2,h);if(h<=0)return'';return`M${x},${y+h}v-${h-r}a${r},${r} 0 0 1 ${r},-${r}h${w-2*r}a${r},${r} 0 0 1 ${r},${r}v${h-r}z`};
+function hbars(items,{max=1,fmt=v=>pc(v),label='Chart',lw=170,color='#3d6fb6'}){const W=620,rh=32,h=items.length*rh+6;
+ return`<div class="chart"><svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}">`+items.map((it,i)=>{const y=i*rh+3,bw=Math.max(2,(W-lw-70)*it.value/(max||1));
+  return`<text x="${lw-10}" y="${y+19}" text-anchor="end">${esc(it.label)}</text><rect x="${lw}" y="${y}" width="${W-lw}" height="${rh}" fill="transparent" data-tip="${esc(it.tip||it.label+': '+fmt(it.value))}"/><path d="${hb(lw,y+7,bw,18)}" fill="${color}" pointer-events="none"/><text class="val" x="${lw+bw+8}" y="${y+20}">${esc(fmt(it.value))}</text>`}).join('')+`</svg></div>`+tableView(['',''],items.map(it=>[it.label,fmt(it.value)]))}
+function cols2(groups,{fmt=v=>v.toFixed(2),label='Chart',names=['Before','After'],colors=['#3d6fb6','#e0662a']}){const W=640,H=230,pl=44,pb=46,pt=14;const vals=groups.flatMap(g=>g.v.filter(x=>x!=null));const mx=Math.max(...vals,0)*1.12||1;
+ const gw=(W-pl-8)/groups.length,bw=Math.min(24,(gw-14)/2);const y=v=>pt+(H-pt-pb)*(1-v/mx);const ticks=[0,mx/2/1.12,mx/1.12].map(v=>+v.toPrecision(2));
+ let s=`<div class="legend">${names.map((n,i)=>`<span><i style="background:${colors[i]}"></i>${esc(n)}</span>`).join('')}</div><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">`;
+ ticks.forEach(t=>{s+=`<line class="grid" x1="${pl}" x2="${W}" y1="${y(t)}" y2="${y(t)}"/><text x="${pl-8}" y="${y(t)+4}" text-anchor="end">${esc(fmt(t))}</text>`});
+ groups.forEach((g,gi)=>{const cx=pl+gi*gw+gw/2;g.v.forEach((v,k)=>{if(v==null)return;const x=cx-bw-1+k*(bw+2);s+=`<path d="${vb(x,y(v),bw,y(0)-y(v))}" fill="${colors[k]}" pointer-events="none"/>`});
+  s+=`<rect x="${cx-gw/2}" y="${pt}" width="${gw}" height="${H-pt-pb}" fill="transparent" data-tip="${esc(g.label+' · '+names.map((n,k)=>n+' '+(g.v[k]==null?'none':fmt(g.v[k]))).join(' · '))}"/>`;
+  const lab=g.label.length>14?g.label.slice(0,13)+'…':g.label;s+=`<text x="${cx}" y="${H-pb+18}" text-anchor="middle">${esc(lab)}</text><text x="${cx}" y="${H-pb+34}" text-anchor="middle" style="fill:var(--ink3)">n ${nf(g.n)}</text>`});
+ return s+`</svg></div>`+tableView(['Group',...names,'People'],groups.map(g=>[g.label,...g.v.map(v=>v==null?'none':fmt(v)),nf(g.n)]))}
+const tableView=(h,rows)=>`<details style="margin-top:6px"><summary class="note" style="cursor:pointer">Show as a table</summary><div class="tbl" style="margin-top:8px;max-height:260px"><table class="data">${h.some(x=>x)?`<tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>`:''}${rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
+
+/* ---------- pages ---------- */
+function home(){return`<section class="hero"><div class="wrap grid"><div>
+ <div class="eyebrow">For human-participant research data</div>
+ <h1 style="margin-top:14px">Share your study data. <em>Not your participants.</em></h1>
+ <p class="lede" style="margin-top:22px">Clearset finds the columns that can identify people, measures the risk, and finds the settings that keep the most detail while meeting your rule. Then it builds the package your repository and ethics board ask for.</p>
+ <div class="cta"><button class="btn acc" data-act="sample">Try it with a sample study</button><a class="btn line" href="#app">Open my own file</a></div>
+ <div class="trust">${SHIELD}Runs in this browser tab. Your file is never uploaded.</div></div>
+ <div class="demo" aria-label="Example of one participant row before and after">
+  <div class="lbl"><span>Row 1 as collected</span><span>1 of 1,000</span></div>
+  <div class="rowcard"><span class="id">Sofia Khan</span><span class="id">780-555-0100</span><span>1969-10-17</span><span>T3E 0M1</span><span>PHQ-9: 10</span></div>
+  <div class="arrow">Clearset</div>
+  <div class="lbl"><span>Row 1 as released</span><span>Open deposit rule, sample study</span></div>
+  <div class="rowcard"><span class="ok">P-7KQ2MX</span><span class="id">removed</span><span class="gen">age 50 to 59</span><span class="id">removed</span><span>PHQ-9: 10</span></div>
+  <div class="meter"><div><b>100%</b><span>of people unique on their traits</span></div><div class="after"><b>≥ 11</b><span>people share every combination after</span></div></div>
+ </div></div></section>
+ <section class="band tight" style="background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
+ <div class="eyebrow">Why now</div><h2 style="margin-top:10px;max-width:760px">Funders now expect the data behind your paper.</h2>
+ <div class="deadline">
+  <div class="dcard"><div class="note">United States</div><b>January 25, 2023</b><p>The NIH Data Management and Sharing Policy took effect. Funded projects plan to share scientific data, with privacy protected.</p></div>
+  <div class="dcard"><div class="note">Canada, proposed</div><b>January 1, 2027</b><p>CIHR, NSERC and SSHRC propose that data supporting a paper be deposited by publication, for grants received from this date. The agencies still mark the date as to be confirmed.</p></div>
+  <div class="dcard"><div class="note">Journals</div><b>Data availability</b><p>Papers need a statement saying where the data are and how to get them. Clearset writes yours with the package.</p></div>
+ </div><p class="note" style="margin-top:14px">Sources: NIH Grants Policy notice NOT-OD-21-013; science.gc.ca, proposed clarifications to the Tri-Agency RDM Policy data deposit requirement (May 2026).</p></div></section>
+ <section class="band" id="how"><div class="wrap"><div class="eyebrow">How it works</div><h2 style="margin-top:10px">From raw export to deposit in one sitting.</h2>
+ <div class="steps4"><div><h3>Load</h3><p>Drop in a CSV from REDCap, Qualtrics or a spreadsheet. It stays in this tab.</p></div><div><h3>Sort the columns</h3><p>Clearset spots names, emails, health card numbers, dates and postal codes, and tells you why.</p></div><div><h3>Meet the rule</h3><p>Pick open deposit, controlled access or Safe Harbor. Clearset searches thousands of settings for the one that keeps most detail.</p></div><div><h3>Deposit</h3><p>Download the data, codebook, de-identification report and data statement as one package.</p></div></div></div></section>
+ <section class="band tight"><div class="wrap"><div class="eyebrow">What it checks</div><h2 style="margin-top:10px;max-width:780px">The hard parts of de-identification, done properly.</h2>
+ <div class="feat">
+  <div><div class="tag">Identifiers</div><h3>All 18 Safe Harbor identifiers</h3><p>Names, contact details, ID numbers, dates and places are found by what the values look like, not just the column name.</p></div>
+  <div><div class="tag">Risk</div><h3>Re-identification risk you can read</h3><p>How many people are unique, the highest and average risk, and which traits make people stand out.</p></div>
+  <div><div class="tag">Search</div><h3>The best settings, found for you</h3><p>Clearset tests combinations of age bands, place and grouping and keeps detail where you say it matters most.</p></div>
+  <div><div class="tag">Free text</div><h3>Notes cleaned, not just dropped</h3><p>Names, phone numbers, emails, dates and postal codes inside notes are replaced with tags like [NAME].</p></div>
+  <div><div class="tag">Dates</div><h3>Age at visit and days from baseline</h3><p>Birth dates become age at enrolment. Visit dates become days from consent, so timing still works.</p></div>
+  <div><div class="tag">Analysis</div><h3>Does your result survive?</h3><p>Compare group means and effects before and after, so you know what the release changed.</p></div>
+ </div></div></section>
+ ${compare()}${pricing()}
+ <section class="band tight"><div class="wrap" style="max-width:880px"><h2>Questions</h2><div style="margin-top:18px">
+ ${[['Is my data uploaded anywhere?','No. Clearset reads your file inside this browser tab. Nothing is sent to a server, and the data is gone when you close the tab. Only your column rules are saved on this device, so the next wave of data can reuse them.'],
+  ['Does this make my data anonymous?','It measures re-identification risk and lowers it to the level you choose, and documents every step. Whether a release is acceptable is decided by your ethics board, privacy office or data steward. The report is written for them.'],
+  ['Which rules does it use?','Open deposit uses Health Canada’s 9% risk threshold, which equals groups of at least 11 people. Controlled access uses groups of 5. HIPAA Safe Harbor applies the 18-identifier rule, including 90+ age grouping and the list of 3-digit ZIP codes with 20,000 people or fewer. You can also set your own group size.'],
+  ['Why random codes instead of hashing IDs?','HIPAA says a re-identification code must not be derived from information about the person. Clearset makes new random codes and gives you the linking key as a separate file that should never go in the repository.'],
+  ['What file types work?','CSV, TSV and semicolon-separated files with a header row, such as exports from REDCap, Qualtrics, SPSS or Excel.']].map(([q,a])=>`<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}
+ </div></div></section>`}
+function compare(){const R=[['Runs in a browser tab, nothing to install','Yes','No, a Java desktop app','No, a download','No, an R package','No, installed in your systems'],
+ ['Builds the grouping rules for you','Yes, from what each column holds','You build each hierarchy','Partly, then you edit','You set them in R code','Yes'],
+ ['Finds identifiers inside free-text notes','Yes','No','No','No','Yes'],
+ ['Searches for the settings that keep most detail','Yes','Yes','Yes','Partly','Yes'],
+ ['Deposit package: codebook, report, data statement','Yes','No','Uploads to Zenodo or Dataverse','No','Varies'],
+ ['Price','From $0','Free','Free','Free','Quote only']];
+ return`<section class="band tight" id="compare"><div class="wrap"><div class="eyebrow">Compare</div><h2 style="margin-top:10px;max-width:820px">Powerful tools exist. They were built for privacy experts.</h2>
+ <p class="lede" style="margin-top:14px">A 2025 study found ARX needed about 200 lines of Java and hand-built hierarchies to anonymize one fitness dataset. Clearset gives the same kind of protection to a researcher with an afternoon.</p>
+ <div class="cmpwrap"><table class="cmp"><tr><th></th><th class="us">Clearset</th><th>ARX</th><th>Amnesia</th><th>sdcMicro</th><th>Enterprise suites</th></tr>${R.map(r=>`<tr><td>${r[0]}</td><td class="us">${r[1]}</td>${r.slice(2).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>
+ <p class="note" style="margin-top:12px">Sources: Comparison of Three Anonymization Tools for a Health Fitness Study (PMC, 2025); Amnesia documentation (OpenAIRE); Privacy Analytics listing on AWS Marketplace, which runs in the customer’s infrastructure with custom pricing. Checked December 2026.</p></div></section>`}
+function pricing(){const y=ST.annual;const P=[['Free','$0','',['Files up to 1,000 rows','Every check and the full report','Saved rules on this device'],'Start free','line'],
+ ['Researcher',y?'$190':'$19',y?'/year':'/month',['Unlimited rows','Rules saved for each data wave','Report with your institution’s name','Email support'],'Start a 14-day trial','acc'],
+ ['Lab',y?'$590':'$59',y?'/year':'/month',['Up to 8 people','Shared rules library','Reviewer sign-off in the report','Priority support'],'Start a 14-day trial','line'],
+ ['Institution','$4,800','/year',['Library or research data office','Unlimited labs','Review queue for data stewards','Single sign-on and audit log'],'Talk to us','line']];
+ return`<section class="band tight" id="pricing"><div class="wrap"><div class="eyebrow">Pricing</div><h2 style="margin-top:10px">Cheaper than one hour of a privacy consultant.</h2>
+ <div class="toggle" role="group" aria-label="Billing period"><button data-bill="m" aria-pressed="${!y}">Monthly</button><button data-bill="y" aria-pressed="${y}">Yearly, 2 months free</button></div>
+ <div class="plans">${P.map((p,i)=>`<div class="plan${i===1?' hi':''}"><div><b style="font-weight:500">${p[0]}</b>${i===1?' <span class="chip">Most labs start here</span>':''}</div><div class="price">${p[1]}<small>${p[2]}</small></div><ul>${p[3].map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn ${p[5]}" data-act="plan">${p[4]}</button></div>`).join('')}</div>
+ <p class="note" style="margin-top:14px">Preview prices in US dollars. Every feature is unlocked in this preview.</p></div></section>`}
+
+/* ---------- workspace ---------- */
+const STEPS=['Load data','Sort columns','Rule and risk','Settings','Check','Package'];
+function ws(){const has=!!ST.D;return`<div class="wrap ws"><aside class="rail" aria-label="Steps">${STEPS.map((s,i)=>`<button data-step="${i+1}" ${ST.step===i+1?'aria-current="step"':''} class="${has&&i+1<ST.step?'done':''}" ${!has&&i>0?'disabled':''}><i>${has&&i+1<ST.step?'✓':i+1}</i>${s}</button>`).join('')}
+ <div class="safe">${SHIELD}<span>Your data stays in this tab. Closing it clears the file.</span></div></aside><div>${[s1,s2,s3,s4,s5,s6][ST.step-1]()}</div></div>`}
+const nav=(back,next,nextLabel='Continue')=>`<div class="navbtns">${back?`<button class="btn ghost" data-step="${back}">← Back</button>`:'<span></span>'}${next?`<button class="btn" data-step="${next}">${nextLabel} →</button>`:''}</div>`;
+function s1(){if(ST.D){const D=ST.D;return`<div class="panel"><div class="phead"><div><h2>${esc(D.name)}</h2><p>${nf(D.rows.length)} rows and ${D.cols.length} columns, read in this tab.${D.rows.length>1000?' On the Free plan, files over 1,000 rows need Researcher. Every feature is unlocked in this preview.':''}</p></div><button class="btn line sm" data-act="unload">Load a different file</button></div>
+ <div class="tbl"><table class="data"><tr>${D.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${D.rows.slice(0,8).map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>${nav(0,2)}</div>`}
+ return`<div class="panel"><div class="phead"><div><h2>Load your data</h2><p>A CSV with one row per participant and a header row. Exports from REDCap, Qualtrics, SPSS and Excel all work.</p></div></div>
+ <div class="drop" id="drop"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 28V8M14 16l8-8 8 8"/><path d="M8 28v6a2 2 0 002 2h24a2 2 0 002-2v-6"/></svg>
+ <div><b style="font-weight:500">Drop a file here</b><div class="note">or</div></div><label class="btn">Choose a file<input type="file" id="file" accept=".csv,.tsv,.txt,text/csv" class="sr"></label>
+ <div class="chips"><button class="btn ghost" data-act="sample">Use the sample study (1,000 people)</button><button class="btn ghost" data-act="paste">Paste data instead</button></div></div>
+ <div id="pastebox" hidden style="margin-top:14px"><textarea id="pasted" placeholder="participant_id,age,sex,..." aria-label="Paste CSV data"></textarea><button class="btn sm" data-act="parsepaste" style="margin-top:8px">Read pasted data</button></div>
+ <p class="note" style="margin-top:14px">${SHIELD.replace('aria-hidden','style="width:14px;height:14px;vertical-align:-2px;color:var(--good)" aria-hidden')} Clearset never uploads, stores or sends your file. Only your column rules are kept on this device.</p></div>`}
+function s2(){const C=ST.C,D=ST.D;const cnt=r=>C.filter(c=>c.role===r).length;const hits=textHits();const dates=C.map((c,i)=>i).filter(i=>C[i].type==='date');
+ const chip=c=>c.role==='direct'?'direct':c.role==='quasi'?'quasi':c.role==='sensitive'?'sens':'';
+ return`<div class="panel"><div class="phead"><div><h2>Sort the columns</h2><p>Clearset guessed what each column holds. Check the guesses. Traits others may know, like age, sex and place, are what make people findable.</p></div>${ST.saved?`<button class="btn acc sm" data-act="applysaved">Use my saved rules for these columns</button>`:''}</div>
+ <div class="chips" style="margin-bottom:16px"><span class="chip direct">${cnt('direct')} direct identifiers</span><span class="chip quasi">${cnt('quasi')} traits</span><span class="chip sens">${cnt('sensitive')} sensitive</span><span class="chip">${cnt('text')} free text</span><span class="chip">${cnt('other')} kept as is</span></div>
+ ${Object.entries(hits).map(([i,h])=>h.rows?`<div class="callout" style="margin-bottom:14px"><b>${esc(C[i].name)}</b>: ${nf(h.rows)} of ${nf(D.rows.length)} rows mention ${Object.entries(h.kinds).map(([k,v])=>`${nf(v)} ${({EMAIL:'email',PHONE:'phone',NAME:'name',DATE:'date',POSTAL:'postal code',URL:'web address',ID:'ID number'})[k]}${v===1?'':'s'}`).join(', ')}. Clearset will replace them with tags unless you remove the column.</div>`:'').join('')}
+ <div style="overflow-x:auto"><table class="cols"><tr><th>Column</th><th>Examples</th><th>What it is</th><th>How to handle it</th></tr>
+ ${C.map((c,i)=>{const ex=[...new Set(D.rows.map(r=>r[i]).filter(v=>v!==''))].slice(0,3);
+  let extra='';if(c.role==='direct')extra=`<select data-c="${i}" data-k="act" aria-label="Action for ${esc(c.name)}"><option value="remove" ${c.act==='remove'?'selected':''}>Remove</option><option value="code" ${c.act==='code'?'selected':''}>Replace with a random code</option></select>`;
+  if(c.role==='text')extra=`<select data-c="${i}" data-k="act" aria-label="Action for ${esc(c.name)}"><option value="redact" ${c.act==='redact'?'selected':''}>Replace identifiers with tags</option><option value="remove" ${c.act==='remove'?'selected':''}>Remove</option><option value="keep" ${c.act==='keep'?'selected':''}>Keep as written</option></select>`;
+  if(c.type==='date'&&dates.length>1&&c.role!=='remove'){extra+=`<select data-c="${i}" data-k="mode" aria-label="Date use for ${esc(c.name)}"><option value="gen" ${c.mode==='gen'?'selected':''}>Keep as a date</option>${dates.filter(x=>x!==i).map(x=>`<option value="age:${x}" ${c.mode==='age'&&c.ref===x?'selected':''}>Age at ${esc(C[x].name)}</option><option value="relative:${x}" ${c.mode==='relative'&&c.ref===x?'selected':''}>Days from ${esc(C[x].name)}</option>`).join('')}</select>`}
+  if(c.role==='quasi'&&!(c.type==='date'&&c.mode==='relative'))extra+=`<select data-c="${i}" data-k="prio" aria-label="Detail to keep for ${esc(c.name)}"><option value="8" ${c.prio===8?'selected':''}>Keep detail: high</option><option value="2" ${c.prio===2?'selected':''}>Keep detail: normal</option><option value="1" ${c.prio===1?'selected':''}>Keep detail: low</option></select>`;
+  return`<tr><td><div class="cname">${esc(c.name)}</div>${c.sh?`<span class="chip sh" title="${esc(SH[c.sh])}">Safe Harbor #${c.sh}</span>`:''}</td><td class="ex">${ex.map(v=>`<div>${esc(v)}</div>`).join('')||'<span class="note">empty</span>'}</td>
+  <td><span class="chip ${chip(c)}">${esc(ROLES.find(r=>r[0]===c.role)[1])}</span><div class="why">${esc(c.why)}</div></td>
+  <td><div style="display:flex;gap:6px;flex-wrap:wrap"><select data-c="${i}" data-k="role" aria-label="Role of ${esc(c.name)}">${ROLES.map(([v,l])=>`<option value="${v}" ${c.role===v?'selected':''}>${l}</option>`).join('')}</select>${extra}</div></td></tr>`}).join('')}</table></div>${nav(1,3)}</div>`}
+function s3(){const M=model(),b=ST.before,o=ST.opt;if(!ST.drv&&M.Q.length)ST.drv=M.driver();
+ const buckets=[['Unique',1,1],['2 to 4',2,4],['5 to 10',5,10],['11 to 19',11,19],['20 or more',20,1e9]].map(([l,a,z])=>{let n=0;const cnt=new Map();const Wc=M.Q.map(i=>M.codes(i,0).arr);for(let r=0;r<M.N;r++){let k='';for(const a2 of Wc)k+=a2[r]+',';cnt.set(k,(cnt.get(k)||0)+1)}
+  for(const v of cnt.values())if(v>=a&&v<=z)n+=v;return{label:l,value:n,tip:`${nf(n)} people in groups of ${l.toLowerCase()}`}});
+ return`<div class="panel"><div class="phead"><div><h2>Choose the rule</h2><p>The rule sets how many people must share each combination of traits. Ask your repository or ethics board which one applies.</p></div></div>
+ <div class="rules">${Object.entries(PRESETS).map(([k,p])=>`<label class="rule"><input type="radio" name="preset" value="${k}" ${o.preset===k?'checked':''}><div><b>${p.name}${k!=='custom'?` · ${p.k} people`:''}</b><span>${p.desc}</span>${k==='custom'&&o.preset==='custom'?`<div style="margin-top:10px;display:flex;gap:10px;align-items:center"><input type="range" min="2" max="30" value="${o.k}" data-opt="k" aria-label="Smallest group size" style="flex:1;accent-color:var(--ink)"><b class="mono">${o.k}</b></div>`:''}</div></label>`).join('')}</div>
+ <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:500">More options</summary><div class="grid2" style="margin-top:14px">
+  <label>Most rows Clearset may blank out to meet the rule<div style="display:flex;gap:10px;align-items:center;margin-top:6px"><input type="range" min="0" max="10" value="${o.supp}" data-opt="supp" style="flex:1;accent-color:var(--ink)"><b class="mono">${o.supp}%</b></div></label>
+  <label>Rows that don’t fit<select data-opt="suppMode" style="display:block;margin-top:6px"><option value="blank" ${o.suppMode==='blank'?'selected':''}>Keep the row, set its traits to *</option><option value="remove" ${o.suppMode==='remove'?'selected':''}>Remove the row</option></select></label>
+  <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-opt="useL" ${o.useL?'checked':''} style="margin-top:4px;accent-color:var(--ink)"><span>Each group must hold at least 2 different values of every sensitive column, so nobody learns a diagnosis just by finding a group. This is called l-diversity.</span></label>
+ </div></details></div>
+ <div class="panel"><div class="phead"><div><h2>Risk as the data is now</h2><p>Measured on ${M.Q.length} trait${M.Q.length===1?'':'s'}: ${M.Q.map(i=>esc(ST.C[i].name)).join(', ')||'none chosen yet'}.</p></div></div>
+ ${M.Q.length?`<div class="stats"><div class="stat ${b.uniquePct>.05?'bad':''}"><b>${pc(b.uniquePct)}</b><span>of people are unique on their traits</span></div><div class="stat ${b.maxRisk>1/o.k?'bad':''}"><b>${pc(b.maxRisk)}</b><span>highest chance of being found</span></div><div class="stat"><b>${pc(b.avgRisk)}</b><span>average chance of being found</span></div><div class="stat ${b.atRisk?'bad':''}"><b>${nf(b.atRisk)}</b><span>people in groups smaller than ${o.k}</span></div></div>
+ <div class="grid2" style="margin-top:22px"><div><p class="sub">People by size of their group</p>${hbars(buckets,{max:Math.max(...buckets.map(x=>x.value)),fmt:v=>nf(v),label:'People by group size',lw:110})}</div>
+ <div><p class="sub">What makes people unique</p>${hbars((ST.drv||[]).map(d=>({label:d.name,value:d.cum,tip:`With ${d.name} added: ${pc(d.cum)} unique`})),{max:1,label:'Share of people unique as each trait is added',lw:140})}<p class="note">Each bar adds one more trait. The first few usually do the damage.</p></div></div>`
+ :`<div class="callout">Mark at least one column as a trait others may know to measure risk.</div>`}
+ <div class="navbtns"><button class="btn ghost" data-step="2">← Back</button><button class="btn acc" data-act="search" ${M.Q.length?'':'disabled'}>Find the best settings →</button></div></div>`}
+function sticky(){const e=ST.res||current(),M=model(),o=ST.opt;const kept=1-(e.loss-(e.valid?e.bad/M.N:1));
+ return`${e.meets?`<span class="pill ok">${OK}Meets the rule</span>`:`<span class="pill no">${NO}Not yet</span>`}
+ <div class="kv"><b>${e.minSize?nf(e.minSize):'none'}</b>smallest group (needs ${o.k})</div><div class="kv"><b>${pc(e.maxRisk,1)}</b>highest risk</div><div class="kv"><b>${e.valid?nf(e.bad):nf(e.atRisk)}</b>${e.valid?'rows blanked':'rows still below the rule'}</div><div class="kv"><b>${pc(Math.max(0,kept))}</b>detail kept</div>
+ <button class="btn sm line" data-act="search" style="margin-left:auto">Search again</button>`}
+function qdyn(i,j){const M=model(),e=ST.res||current();const l=e.lv[j];const ex=[];const seen=new Set();for(const r of ST.W.rows){const v=r[i];if(v===''||seen.has(v))continue;seen.add(v);ex.push(v);if(ex.length===3)break}
+ const k=1-M.lossOf(j,l);return`<div class="lv">${esc(M.H[i].names[l])}</div><div class="ex2">${ex.map(v=>`<div>${esc(v)} <span>→</span> ${esc(M.H[i].f(v,l))}</div>`).join('')}</div><div><div class="note" style="display:flex;justify-content:space-between"><span>${['date','age','number'].includes(ST.W.C[i].type)?'Variation kept':'Information kept'}</span><span>${pc(k)}</span></div><div class="kept"><i style="width:${(k*100).toFixed(1)}%"></i></div></div>`}
+function s4(){const M=model();if(ST.searching)return`<div class="panel"><span class="busy">Searching combinations of settings…</span></div>`;const e=ST.res||current();
+ const others=ST.C.map((c,i)=>i).filter(i=>!M.Q.includes(i));
+ return`<div class="sticky" id="sticky">${sticky()}</div>
+ <div class="panel"><div class="phead"><div><h2>Settings for each trait</h2><p>${ST.search?`Clearset checked ${nf(ST.search.evals)} of ${nf(ST.search.total||ST.search.evals)} possible combinations in ${ST.search.ms<1000?ST.search.ms+' ms':(ST.search.ms/1000).toFixed(1)+' s'} and kept the most detail where you asked for it. `:''}Move a slider to see how the risk changes.</p></div></div>
+ <div class="qcards">${M.Q.map((i,j)=>`<div class="qc" id="qc-${i}"><div class="top"><span class="cname">${esc(colOut(i)||ST.C[i].name)}</span><select data-c="${i}" data-k="prio" aria-label="Detail to keep for ${esc(ST.C[i].name)}"><option value="8" ${ST.C[i].prio===8?'selected':''}>Keep detail: high</option><option value="2" ${ST.C[i].prio===2?'selected':''}>Normal</option><option value="1" ${ST.C[i].prio===1?'selected':''}>Low</option></select></div>
+  <input type="range" min="${M.floor[j]}" max="${M.max[j]}" value="${e.lv[j]}" data-q="${i}" data-j="${j}" aria-label="Detail level for ${esc(ST.C[i].name)}"><div class="ticks"><span>More detail</span><span>${M.floor[j]?'Rule sets the minimum':'Less detail'}</span></div><div class="dyn">${qdyn(i,j)}</div></div>`).join('')}</div></div>
+ <div class="panel"><p class="sub">Other columns</p><div class="checks">${others.map(i=>`<div><span class="ic ${colOut(i)?'ok':'na'}">${colOut(i)?'✓':'–'}</span><span><b class="mono" style="font-weight:500">${esc(ST.C[i].name)}</b><small>${esc(describe(i))}</small></span><span></span></div>`).join('')}</div>${nav(3,5,'Check the result')}</div>`}
+function shChecks(){const M=model(),e=ST.res||current();const out=[];
+ for(let n=1;n<=18;n++){const cs=ST.C.map((c,i)=>i).filter(i=>ST.C[i].sh===n);if(!cs.length){out.push([n,'na','Not found in your columns']);continue}
+  const st=cs.map(i=>{const c=ST.C[i];if(!colOut(i))return['ok','Removed'];if(c.role==='direct')return['ok','Random code; key kept apart'];
+   if(c.role==='text')return c.act==='redact'?['q','Tags replace identifiers. Read a sample by eye.']:['no','Free text kept as written'];
+   const j=M.Q.indexOf(i);if(c.type==='date'){if(c.mode==='age')return['ok','Age in years, 90+ grouped'];if(c.mode==='relative')return['q','Days between dates. Usually accepted; confirm with your privacy office.'];if(j>=0&&e.lv[j]>=2)return['ok',M.H[i].names[e.lv[j]]];return['no','Dates more exact than the year']}
+   if(c.type==='age')return['ok','90+ grouped'];if(c.type==='zip')return j>=0&&e.lv[j]>=1?['ok','3-digit ZIP, small areas set to 000']:['no','Full ZIP codes'];
+   if(c.type==='pca')return j>=0&&e.lv[j]>=3?['ok','Province only']:['no','Smaller than a province'];
+   if(n===2)return j>=0&&e.lv[j]===M.max[j]?['ok','Removed']:['no','Place smaller than a state or province'];return['no','Still in the release']});
+  const worst=st.find(s=>s[0]==='no')||st.find(s=>s[0]==='q')||st[0];out.push([n,worst[0],cs.map((i,x)=>ST.C[i].name+': '+st[x][1]).join('; ')])}
+ return out}
+function analysis(){const M=model(),e=ST.res||current(),W=ST.W;const num=ST.C.map((c,i)=>i).filter(i=>!M.Q.includes(i)&&colOut(i)&&ST.W.C[i].type==='number'&&ST.C[i].role!=='direct');
+ const grp=[...M.Q.filter(i=>e.lv[M.Q.indexOf(i)]<M.max[M.Q.indexOf(i)]),...ST.C.map((c,i)=>i).filter(i=>ST.C[i].role==='sensitive'&&ST.W.C[i].type==='category'&&colOut(i))];
+ if(!num.length||!grp.length)return null;const o=num.includes(ST.outcome)?ST.outcome:num.find(i=>ST.C[i].role==='sensitive')??num[0];const g=grp.includes(ST.group)?ST.group:grp[0];
+ const j=M.Q.indexOf(g);const lab=r=>j>=0?M.H[g].f(W.rows[r][g],e.lv[j]):W.rows[r][g];const map=new Map();
+ W.rows.forEach((r,ri)=>{const y=+r[o];if(r[o]===''||isNaN(y))return;const L=lab(ri);if(L===''||L==='*')return;let m=map.get(L);if(!m){m={b:[0,0],a:[0,0]};map.set(L,m)}m.b[0]+=y;m.b[1]++;if(!e.supp[ri]){m.a[0]+=y;m.a[1]++}});
+ let groups=[...map.entries()].map(([L,m])=>({label:L,v:[m.b[0]/m.b[1],m.a[1]?m.a[0]/m.a[1]:null],n:m.a[1]})).sort((a,b)=>a.label.localeCompare(b.label,undefined,{numeric:true}));if(groups.length>10)groups=groups.sort((a,b)=>b.n-a.n).slice(0,10).sort((a,b)=>a.label.localeCompare(b.label,undefined,{numeric:true}));
+ const all=W.rows.map((r,ri)=>[+r[o],ri]).filter(([y])=>!isNaN(y));const mean=a=>a.reduce((s,x)=>s+x,0)/(a.length||1);const mb=mean(all.map(x=>x[0])),ma=mean(all.filter(x=>!e.supp[x[1]]).map(x=>x[0]));
+ let slope=null;if(j>=0&&['age','date','number'].includes(ST.W.C[g].type)){const toX=(v)=>{if(ST.W.C[g].type==='date'){const d=parseDate(v);return d?d.y+(d.m-1)/12:NaN}return +v};
+  const mid=L=>{if(L==='90+')return 92;const n=(L.match(/\d+(\.\d+)?/g)||[]).map(Number);if(!n.length)return NaN;if(/s$/.test(L))return n[0]+5;return n.length>1?(n[0]+n[1])/2:n[0]+(/-\d\d$/.test(L)?.5:0)};
+  const fit=pts=>{const xm=mean(pts.map(p=>p[0])),ym=mean(pts.map(p=>p[1]));let sxy=0,sxx=0;pts.forEach(([x,y])=>{sxy+=(x-xm)*(y-ym);sxx+=(x-xm)**2});return sxx?sxy/sxx:0};
+  const pb=W.rows.map(r=>[toX(r[g]),+r[o]]).filter(p=>!isNaN(p[0])&&!isNaN(p[1])&&W.rows.length);const pa=W.rows.map((r,ri)=>e.supp[ri]?null:[mid(lab(ri)),+r[o]]).filter(p=>p&&!isNaN(p[0])&&!isNaN(p[1]));
+  slope={b:fit(pb)*10,a:fit(pa)*10}}
+ return{o,g,num,grp,groups,mb,ma,slope}}
+function s5(){const M=model(),e=ST.res||current(),o=ST.opt;const A=analysis();const sh=o.preset==='hipaa'?shChecks():null;const R=release();
+ const checks=[[e.meets?'ok':'no',`Every combination of traits is shared by at least ${o.k} people`,e.meets?`Smallest group: ${nf(e.minSize)} people, so the highest risk is ${pc(e.maxRisk,1)}.`:'Go back to Settings, or allow more rows to be blanked.'],
+  [M.S.length&&o.useL?(e.lMin>=2?'ok':'no'):'na','Each group has at least 2 different values of each sensitive column',M.S.length&&o.useL?(e.lMin>=2?'Nobody’s diagnosis or score can be learned from their group alone.':'Some groups share one value.'):'Turned off or no sensitive columns.'],
+  [ST.C.some(c=>c.role==='direct'&&c.act!=='code'&&c.act!=='remove')?'no':'ok','Direct identifiers removed or replaced with random codes',ST.C.filter(c=>c.role==='direct').map(c=>c.name).join(', ')||'None found'],
+  [ST.C.some(c=>c.role==='text'&&c.act==='keep')?'no':ST.C.some(c=>c.role==='text'&&c.act==='redact')?'q':'ok','Free text handled',ST.C.some(c=>c.role==='text'&&c.act==='redact')?`${nf(R.red)} notes had identifiers replaced with tags. Read a sample by eye before you deposit.`:'No free text left as written.']];
+ return`<div class="sticky" id="sticky">${sticky()}</div><div class="panel"><div class="phead"><div><h2>Check the result</h2><p>${nf(R.rows.length)} rows and ${R.cols.length} columns will be released.</p></div></div>
+ <div class="checks">${checks.map(([s,t,d])=>`<div><span class="ic ${s}">${s==='ok'?'✓':s==='no'?'!':s==='q'?'?':'–'}</span><span>${t}<small>${esc(d)}</small></span><span></span></div>`).join('')}</div>
+ ${sh?`<p class="sub" style="margin-top:22px">HIPAA Safe Harbor, the 18 identifiers</p><div class="checks">${sh.map(([n,s,d])=>`<div><span class="ic ${s}">${s==='ok'?'✓':s==='no'?'!':s==='q'?'?':'–'}</span><span>${n}. ${SH[n]}<small>${esc(d)}</small></span><span></span></div>`).join('')}<div><span class="ic q">?</span><span>You have no actual knowledge that what remains could identify someone<small>Safe Harbor also needs this. Only you can confirm it.</small></span><span></span></div></div>`:''}</div>
+ ${A?`<div class="panel"><div class="phead"><div><h2>Does your result survive?</h2><p>Average of one measure by group, using all rows before and released rows after.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><select data-an="outcome" aria-label="Measure">${A.num.map(i=>`<option value="${i}" ${i===A.o?'selected':''}>${esc(ST.C[i].name)}</option>`).join('')}</select><select data-an="group" aria-label="Group by">${A.grp.map(i=>`<option value="${i}" ${i===A.g?'selected':''}>by ${esc(colOut(i)||ST.C[i].name)}</option>`).join('')}</select></div></div>
+ <div class="stats" style="grid-template-columns:repeat(${A.slope?3:2},1fr);margin-bottom:18px"><div class="stat"><b>${A.mb.toFixed(2)} → ${A.ma.toFixed(2)}</b><span>overall average of ${esc(ST.C[A.o].name)}</span></div><div class="stat"><b>${(()=>{const d=A.groups.filter(g=>g.v[1]!=null).map(g=>Math.abs(g.v[1]-g.v[0])/Math.abs(g.v[0]||1));return pc(d.length?Math.max(...d):0,1)})()}</b><span>largest change in any group’s average</span></div>${A.slope?`<div class="stat"><b>${A.slope.b>=0?'+':''}${A.slope.b.toFixed(2)} → ${A.slope.a>=0?'+':''}${A.slope.a.toFixed(2)}</b><span>change per 10 ${['date','age'].includes(ST.W.C[A.g].type)?'years':'units'} of ${esc(colOut(A.g))}</span></div>`:''}</div>
+ ${cols2(A.groups,{label:`Average ${ST.C[A.o].name} by group, before and after`,names:['All rows, before','Released rows, after']})}</div>`:''}
+ <div class="panel"><p class="sub">Preview of the released file</p><div class="tbl"><table class="data"><tr>${R.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${R.rows.slice(0,10).map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>${nav(4,6,'Build the package')}</div>`}
+
+/* ---------- package ---------- */
+function codebook(R){const rows=R.cols.map((name,x)=>{const vals=R.rows.map(r=>r[x]);const nonEmpty=vals.filter(v=>v!==''&&v!=='*');const nums=nonEmpty.map(Number);const isNum=nonEmpty.length&&nums.every(n=>!isNaN(n));
+ const d=new Map();nonEmpty.forEach(v=>d.set(v,(d.get(v)||0)+1));const values=d.size===nonEmpty.length&&d.size>20?`a different value in every row (${d.size})`:isNum&&d.size>12?`${Math.min(...nums)} to ${Math.max(...nums)}`:[...d.entries()].sort((a,b)=>String(a[0]).localeCompare(String(b[0]),undefined,{numeric:true})).slice(0,15).map(([v,c])=>`${v} (${c})`).join('; ')+(d.size>15?`; and ${d.size-15} more`:'');
+ return[name,ST.C[R.idx[x]].name,isNum?'number':'text',ROLES.find(r=>r[0]===ST.C[R.idx[x]].role)[1],describe(R.idx[x]),values,String(vals.filter(v=>v==='').length),String(vals.filter(v=>v==='*').length)]});
+ return toCSV(['variable','original_column','type','role','transformation','values_in_release','missing','set_to_star'],rows)}
+function statement(){const can=ST.C.some(c=>c.type==='pca')||ST.opt.preset!=='hipaa';const open=ST.opt.preset==='hc';
+ return`The de-identified data that support the findings of this study are ${open?'openly available':'available under a data use agreement'} in [repository name${can?', for example Borealis or FRDR':''}] at https://doi.org/[DOI]. Direct identifiers were removed or replaced with random codes, and traits such as age and place of residence were grouped so that every combination is shared by at least ${ST.opt.k} participants${ST.opt.preset==='hipaa'?', following the HIPAA Safe Harbor method':''}. The de-identification report and codebook are deposited with the data.${open?'':' Requests for access can be sent to [data steward contact].'}`}
+function reportMD(R){const M=model(),e=ST.res||current(),b=ST.before,o=ST.opt,p=PRESETS[o.preset];const dt=new Date().toISOString().slice(0,10);const A=analysis();const sh=o.preset==='hipaa'?shChecks():null;
+ let s=`# De-identification report\n\n**Dataset:** ${ST.D.name}  \n**Prepared:** ${dt} with Clearset  \n**Rule:** ${p.name}, groups of at least ${o.k} people (highest risk ${pc(1/o.k,1)})\n\n## Summary\n\n- ${nf(ST.D.rows.length)} rows and ${ST.D.cols.length} columns came in; ${nf(R.rows.length)} rows and ${R.cols.length} columns are released.\n- ${e.meets?'The release meets the rule.':'The release does NOT meet the rule yet.'} The smallest group has ${nf(e.minSize)} people.\n- ${nf(e.valid?e.bad:0)} rows (${pc((e.valid?e.bad:0)/M.N,1)}) had their traits ${o.suppMode==='remove'?'removed with the row':'set to *'} to meet the rule.\n- Traits used to measure risk: ${M.Q.map(i=>ST.C[i].name).join(', ')||'none'}.\n\n## Risk before and after\n\n| Measure | Before | After |\n|---|---|---|\n| People unique on their traits | ${pc(b.uniquePct,1)} | ${pc(e.sizes.filter(x=>x===1).length/Math.max(1,e.keptN),1)} |\n| Highest risk (1 ÷ smallest group) | ${pc(b.maxRisk,1)} | ${pc(e.maxRisk,1)} |\n| Average risk | ${pc(b.avgRisk,1)} | ${pc(e.avgRisk,1)} |\n| People in groups smaller than ${o.k} | ${nf(b.atRisk)} | 0 |\n${M.S.length&&o.useL?`| Fewest different sensitive values in a group | ${b.lMin??'none'} | ${e.lMin??'none'} |\n`:''}\nRisk is the prosecutor model: the chance an attacker who knows a person is in the data picks their row, taken from the size of the group that shares the person's traits.\n\n## What was done to each column\n\n| Column | Role | Treatment |\n|---|---|---|\n${ST.C.map((c,i)=>`| ${c.name} | ${ROLES.find(r=>r[0]===c.role)[1]} | ${describe(i)} |`).join('\n')}\n`;
+ if(sh)s+=`\n## HIPAA Safe Harbor checklist\n\n| # | Identifier | Status | Detail |\n|---|---|---|---|\n${sh.map(([n,st,d])=>`| ${n} | ${SH[n]} | ${({ok:'Handled',no:'Needs action',q:'Check',na:'Not present'})[st]} | ${d} |`).join('\n')}\n| | No actual knowledge that the rest could identify someone | To confirm | Signed below |\n`;
+ if(A)s+=`\n## Analysis check\n\nAverage ${ST.C[A.o].name}: ${A.mb.toFixed(2)} with all rows, ${A.ma.toFixed(2)} in the release.${A.slope?` Change per 10 units of ${colOut(A.g)}: ${A.slope.b.toFixed(2)} before, ${A.slope.a.toFixed(2)} after.`:''}\n\n| Group (${colOut(A.g)}) | Before | After | People |\n|---|---|---|---|\n${A.groups.map(g=>`| ${g.label} | ${g.v[0].toFixed(2)} | ${g.v[1]==null?'none':g.v[1].toFixed(2)} | ${g.n} |`).join('\n')}\n`;
+ s+=`\n## Limits\n\n- Risk is measured only on the traits listed above. If an attacker could know other columns, mark them as traits and run Clearset again.\n- Free-text tags are found by patterns and the participant names in this file. Read a sample of notes before release.\n- This report supports, and does not replace, the decision of the research ethics board, privacy office or data steward.\n\n## Sign-off\n\nReviewed by: ______________________  Role: ______________________  Date: ____________\n`;return s}
+function md2html(md){const lines=md.split('\n');let h='',inT=false,inL=false;const inl=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/ {2}$/,'<br>');
+ for(const l of lines){if(l.startsWith('|')){if(/^\|[-| ]+\|$/.test(l))continue;const c=l.slice(1,-1).split('|').map(x=>x.trim());if(!inT){h+='<table>';inT='h'}h+='<tr>'+c.map(x=>inT==='h'?`<th>${inl(x)}</th>`:`<td>${inl(x)}</td>`).join('')+'</tr>';inT='b';continue}if(inT){h+='</table>';inT=false}
+  if(l.startsWith('- ')){if(!inL){h+='<ul>';inL=true}h+=`<li>${inl(l.slice(2))}</li>`;continue}if(inL){h+='</ul>';inL=false}
+  if(l.startsWith('## '))h+=`<h2>${inl(l.slice(3))}</h2>`;else if(l.startsWith('# '))h+=`<h1>${inl(l.slice(2))}</h1>`;else if(l.trim())h+=`<p>${inl(l)}</p>`}
+ return h+(inT?'</table>':'')+(inL?'</ul>':'')}
+function files(){const R=release();const slug=ST.D.name.toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'dataset';
+ const stmt=ST.stmt??statement();const recipe=JSON.stringify({tool:'Clearset',version:1,columns:ST.D.cols,rules:ST.C.map(c=>({name:c.name,role:c.role,action:c.act,date_use:c.mode,relative_to:c.ref==null?null:ST.C[c.ref].name,keep_detail:c.prio,level:c.level})),options:ST.opt},null,2);
+ const readme=`# ${ST.D.name}\n\nDe-identified with Clearset on ${new Date().toISOString().slice(0,10)}.\n\nFiles\n- ${slug}_deidentified.csv: the released data, ${R.rows.length} rows\n- codebook.csv: each variable, how it was changed and the values it holds\n- deidentification_report.md: risk before and after, and every step taken\n- clearset_rules.json: the rules, to apply the same steps to the next wave of data\n\nData availability statement\n\n${stmt}\n`;
+ const F=[{name:`${slug}_deidentified.csv`,data:toCSV(R.cols,R.rows),d:'The released data',t:'CSV'},{name:'codebook.csv',data:codebook(R),d:'Each variable, how it was changed and its values',t:'CSV'},{name:'deidentification_report.md',data:reportMD(R),d:'For your ethics board, privacy office or repository',t:'MD'},{name:'README.md',data:readme,d:'What is in the package, with your data statement',t:'MD'},{name:'clearset_rules.json',data:recipe,d:'Reuse these rules for the next wave of data',t:'JSON'}];
+ const key=R.key.length?{name:`${slug}_LINKING_KEY_do_not_deposit.csv`,data:toCSV(['column','original_value','code'],R.key),d:'Links codes to real IDs. Keep it on a secure drive, never in the repository.',t:'KEY'}:null;return{F,key,R,stmt}}
+const size=s=>{const n=typeof s==='string'?(typeof TextEncoder!=='undefined'?new TextEncoder().encode(s).length:unescape(encodeURIComponent(s)).length):s.length;return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB'};
+function s6(){const{F,key,R,stmt}=files();const e=ST.res||current();
+ return`<div class="panel"><div class="phead"><div><h2>Your deposit package</h2><p>${e.meets?'Everything your repository and ethics board usually ask for, in one download.':'The release does not meet your rule yet. You can still download, and the report will say so.'}</p></div><button class="btn acc" data-act="zip">Download package (.zip)</button></div>
+ <div class="files">${F.map((f,x)=>`<div class="file"><div class="fi">${f.t}</div><div class="meta"><b>${esc(f.name)}</b><p>${esc(f.d)} · ${size(f.data)}</p></div><button class="btn sm line" data-dl="${x}">Download</button></div>`).join('')}
+ ${key?`<div class="file key"><div class="fi" style="background:#fde6d8;color:var(--acc2)">KEY</div><div class="meta"><b>${esc(key.name)}</b><p>${esc(key.d)} · ${size(key.data)}</p></div><button class="btn sm" data-dl="key">Download separately</button></div>`:''}</div>
+ ${key?'<p class="note" style="margin-top:10px">The linking key is not in the zip on purpose.</p>':''}</div>
+ <div class="panel"><p class="sub">Data availability statement</p><textarea id="stmt" aria-label="Data availability statement" style="min-height:120px;font-family:Geist,sans-serif;font-size:15px">${esc(stmt)}</textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm line" data-act="copystmt">Copy</button><span class="note" style="align-self:center">Fill in the parts in [brackets]. Your edits go into the README.</span></div></div>
+ <div class="panel"><p class="sub">Report preview</p><div class="report">${md2html(F[2].data)}</div>${nav(5,0)}</div>`}
+
+/* ---------- render & events ---------- */
+function render(){const h=location.hash.slice(1)||'home';let html;
+ if(h==='app'){if(!ST.D)ST.step=1;html=ws()}else{html=home()}
+ $('#main').innerHTML=html;document.querySelectorAll('nav.links a').forEach(a=>{const on=(a.dataset.n===h)||(h==='home'&&a.dataset.n==='home');on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ if(h==='pricing'||h==='compare'||h==='how'){const el=document.getElementById(h);el&&el.scrollIntoView()}
+ const dz=$('#drop');if(dz){['dragenter','dragover'].forEach(t=>dz.addEventListener(t,ev=>{ev.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(t=>dz.addEventListener(t,ev=>{ev.preventDefault();dz.classList.remove('over')}));dz.addEventListener('drop',ev=>{const f=ev.dataTransfer?.files?.[0];f&&readFile(f)})}}
+function readFile(f){if(f.size>50*1048576){toast('That file is over 50 MB. Split it or ask us about the Institution plan.');return}const r=new FileReader();r.onload=()=>{const p=parseCSV(String(r.result));load(f.name.replace(/\.[^.]+$/,''),p.cols,p.rows)};r.onerror=()=>toast('The browser could not read that file');r.readAsText(f)}
+async function saveFile(name,data){let d=null;try{if(window.claude&&claude.use)d=await claude.use('downloads')}catch(e){}
+ if(d){try{await d.save({filename:name,data});toast('Saved '+name)}catch(e){toast(e&&e.code==='declined'?'Download cancelled':e&&e.code==='rejected_extension'?'This file type cannot be saved here':'Saving is not available in this view')}return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Saved '+name)}catch(e){toast('Saving is not available in this view')}}
+const go=n=>{ST.step=n;if(n===4&&!ST.search&&model().Q.length){runSearch();return}render();scrollTo(0,0)};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data-step],[data-bill],[data-dl]');if(!t)return;const a=t.dataset.act;
+ if(t.dataset.step){const n=+t.dataset.step;if(n>1&&!ST.D)return;go(n);return}
+ if(t.dataset.bill){ST.annual=t.dataset.bill==='y';render();return}
+ if(a==='sample'){const s=sample();location.hash='app';load(s.name,s.cols,s.rows);toast('Sample study loaded: 1,000 made-up participants')}
+ if(a==='paste'){const b=$('#pastebox');b.hidden=!b.hidden;b.hidden||$('#pasted').focus()}
+ if(a==='parsepaste'){const p=parseCSV($('#pasted').value);load('Pasted data',p.cols,p.rows)}
+ if(a==='unload'){ST.D=null;ST.C=[];ST.M=null;ST.search=null;ST.step=1;render()}
+ if(a==='applysaved')applySaved();
+ if(a==='search')runSearch(()=>{ST.step=4});
+ if(a==='plan')toast('Plans open soon. Everything is unlocked in this preview.');
+ if(a==='copystmt'){const v=$('#stmt').value;try{navigator.clipboard.writeText(v).then(()=>toast('Copied'),()=>toast('Copy was blocked by the browser'))}catch(x){toast('Copy was blocked by the browser')}}
+ if(a==='zip'){const{F}=files();saveFile(`${F[0].name.replace('_deidentified.csv','')}_deposit_package.zip`,zip(F.map(f=>({name:f.name,data:f.data}))))}
+ if(t.dataset.dl){const{F,key}=files();const f=t.dataset.dl==='key'?key:F[+t.dataset.dl];f&&saveFile(f.name,f.data)}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='file'&&t.files[0]){readFile(t.files[0]);return}
+ if(t.dataset.c!=null&&t.dataset.k){const c=ST.C[+t.dataset.c],k=t.dataset.k;
+  if(k==='mode'){const[m,r]=t.value.split(':');c.mode=m;c.ref=r==null?null:+r;if(m==='relative'&&c.role==='quasi')c.role='other';if(m!=='relative'&&c.role==='other'&&c.sh===3)c.role='quasi'}
+  else if(k==='prio')c.prio=+t.value;else{c[k]=t.value;if(k==='role'){if(t.value==='direct')c.act=c.sh===18?'code':'remove';if(t.value==='text')c.act='redact';if(t.value==='quasi'&&!c.prio)c.prio=2}}
+  dirty();if(k==='prio'&&ST.step===4){runSearch();return}ST.search=k==='prio'?ST.search:null;render();return}
+ if(t.name==='preset'){ST.opt.preset=t.value;ST.opt.k=PRESETS[t.value].k;ST.search=null;dirty();render();return}
+ if(t.dataset.opt){const k=t.dataset.opt;ST.opt[k]=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value;ST.search=null;dirty();render();return}
+ if(t.dataset.an){ST[t.dataset.an]=+t.value;render();return}
+ if(t.dataset.q){render();const el=document.querySelector(`[data-q="${t.dataset.q}"]`);el&&el.focus()}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.q){const i=+t.dataset.q,j=+t.dataset.j;ST.C[i].level=+t.value;ST.res=null;current();saveRules();const s=$('#sticky');if(s)s.innerHTML=sticky();const d=document.querySelector(`#qc-${i} .dyn`);if(d)d.innerHTML=qdyn(i,j)}
+ if(t.id==='stmt')ST.stmt=t.value;
+ if(t.dataset.opt&&t.type==='range'){const b=t.parentElement.querySelector('b');if(b)b.textContent=t.value+(t.dataset.opt==='supp'?'%':'')}});
+const tip=$('#tip');tip.style.position='fixed';
+document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.style.opacity=0;return}tip.textContent=t.dataset.tip;tip.style.left=e.clientX+'px';tip.style.top=(e.clientY-8)+'px';tip.style.opacity=1});
+addEventListener('hashchange',()=>{render();if(!['pricing','compare','how'].includes(location.hash.slice(1)))scrollTo(0,0)});
+render();
+window.__clearset=ST;
+})();
+</script></body></html>
