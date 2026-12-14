@@ -18,7 +18,9 @@ function outliers(v){const q1=ST.quantile(v,.25),q3=ST.quantile(v,.75),i=q3-q1;r
 /* choose the test for a goal + variables */
 function recommend(D,goal,o){
  if(goal==='describe'){const t=D.cols.find(c=>c.name===o.y).type;if(t==='cat'){const p0=+o.p0;if(o.p0!==''&&o.p0!=null&&p0>0&&p0<1&&o.lev)return{kind:'prop1',y:o.y,lev:o.lev,p0,why:['⟨b⟩'+(o.y)+'⟨/b⟩ is a category and you gave a share to test against ('+p0+'), so this is a one-proportion z-test, the AP Statistics 1-PropZTest.'],alt:{kind:'freq',y:o.y}};
-   return{kind:'freq',y:o.y,why:['⟨b⟩'+(o.y)+'⟨/b⟩ is a category, so the summary is counts and percentages.','To test one share against a value, type it in "Test the share against".']}}
+   const lv=o.expLv||[];const ex=(o.exp||[]).slice(0,lv.length);if(lv.length>1&&ex.length===lv.length&&ex.every(v=>v!==''&&v!=null&&+v>=0)&&ex.reduce((a,b)=>a+ +b,0)>0&&ex.every(v=>+v>0)){const sm=ex.reduce((a,b)=>a+ +b,0);
+    return{kind:'gof',y:o.y,exp:ex.map(v=>+v/sm),why:['⟨b⟩'+(o.y)+'⟨/b⟩ is a category and you gave an expected share for each one, so this is a chi-square goodness-of-fit test.'],alt:{kind:'freq',y:o.y}}}
+   return{kind:'freq',y:o.y,why:['⟨b⟩'+(o.y)+'⟨/b⟩ is a category, so the summary is counts and percentages, with a test of whether the categories are equally common.','To test one share against a value, type it in "Test the share against". To test your own expected shares, open "Test against expected shares".']}}
   return o.mu!==''&&o.mu!=null&&isFinite(o.mu)?{kind:'one',y:o.y,mu:+o.mu,why:['You gave a value to compare against ('+o.mu+'), so this is a one-sample t-test.']}:{kind:'describe',y:o.y,why:['A full summary with a normality check.']}}
  if(goal==='compare'){if(o.paired){const[a,b]=pairsNum(D,o.a,o.b);const d=a.map((x,i)=>x-b[i]);const n=normOK(d);
    return n.ok?{kind:'paired',a:o.a,b:o.b,why:['The same people were measured twice, so the scores are paired.','The differences look close enough to normal'+(n.big?' (and with 30+ pairs the test is robust anyway)':'')+'.'],alt:{kind:'wil',a:o.a,b:o.b}}
@@ -52,13 +54,14 @@ function run(D,spec,alpha){alpha=alpha||.05;const k=spec.kind;const R={spec,kind
   if(Math.abs(d.skew)>1)R.plain.push('The values are clearly '+(d.skew>0?'right':'left')+'-skewed, so the median describes the middle better than the mean.');
   if(sw)R.checks.push({s:sw.p>=.05?'ok':'warn',t:'Shapiro-Wilk W = '+f2(sw.W,3)+', p '+fp(sw.p)+(sw.p>=.05?': no evidence against normality.':': the values are not normal'+(v.length>=30?', which matters little for means with 30+ values.':'.'))});
   R.charts.push(CH.hist(v,spec.y),CH.qq(v,spec.y));return R}
- if(k==='freq'||k==='gof'){const v=colVals(D,spec.y).filter(x=>x!==''&&x!=null);const g=ST.chisqGOF(v);R.kind='freq';R.title=KIND.freq;const tot=v.length;
-  R.tables.push({cap:'Frequencies of '+spec.y,head:['Category','Count','Percent'],rows:g.cats.map((c,i)=>[c,g.O[i],(g.O[i]/tot*100).toFixed(1)+'%']).concat([['Total',tot,'100%']])});
+ if(k==='freq'||k==='gof'){const v=colVals(D,spec.y).filter(x=>x!==''&&x!=null);const ex=k==='gof'&&spec.exp?spec.exp:null;const g=ST.chisqGOF(v,ex);R.kind=ex?'gof':'freq';R.title=ex?KIND.gof:KIND.freq;const tot=v.length;
+  R.tables.push(ex?{cap:'Observed and expected counts of '+spec.y,head:['Category','Observed','Expected share','Expected count','Contribution to χ²'],rows:g.cats.map((c,i)=>[c,g.O[i],(ex[i]*100).toFixed(1)+'%',f2(g.E[i],1),f2((g.O[i]-g.E[i])**2/g.E[i])]).concat([['Total',tot,'100%',f2(tot,1),f2(g.x2)]])}:{cap:'Frequencies of '+spec.y,head:['Category','Count','Percent'],rows:g.cats.map((c,i)=>[c,g.O[i],(g.O[i]/tot*100).toFixed(1)+'%']).concat([['Total',tot,'100%']])});
   R.stats={x2:g.x2,p:g.p,df:g.df,n:g.n};
-  R.apa='A chi-square goodness-of-fit test '+(yes(g.p)?'showed':'did not show')+' that the categories of '+spec.y+' differ from equal shares, χ²('+g.df+', N = '+g.n+') = '+f2(g.x2)+', p '+fp(g.p)+'.';
+  R.apa='A chi-square goodness-of-fit test '+(yes(g.p)?'showed':'did not show')+' that the categories of '+spec.y+' differ from '+(ex?'the expected shares':'equal shares')+', χ²('+g.df+', N = '+g.n+') = '+f2(g.x2)+', p '+fp(g.p)+'.';
   const top=g.cats[g.O.indexOf(Math.max(...g.O))];R.plain.push('The most common category is '+top+' ('+(Math.max(...g.O)/tot*100).toFixed(0)+'% of '+tot+').');
-  R.plain.push(yes(g.p)?'The categories are not equally common.':'The counts are close enough to equal that the difference could be chance.');
-  R.checks.push({s:Math.min(...g.E)>=5?'ok':'warn',t:'Expected count per category is '+f2(g.E[0],1)+(Math.min(...g.E)>=5?', at least 5.':', below 5, so the test is rough.')});
+  if(ex){let bi=0;g.O.forEach((o,i)=>{if((o-g.E[i])**2/g.E[i]>(g.O[bi]-g.E[bi])**2/g.E[bi])bi=i});R.plain.push(yes(g.p)?'The counts do not match the shares you expected. The biggest gap: '+g.cats[bi]+' has '+g.O[bi]+' against '+f2(g.E[bi],1)+' expected.':'The counts are close enough to the expected shares that the gaps could be chance.')}
+  else R.plain.push(yes(g.p)?'The categories are not equally common.':'The counts are close enough to equal that the difference could be chance.');
+  R.checks.push({s:Math.min(...g.E)>=5?'ok':'warn',t:(ex?'Smallest expected count is '+f2(Math.min(...g.E),1):'Expected count per category is '+f2(g.E[0],1))+(Math.min(...g.E)>=5?', at least 5.':', below 5, so the test is rough.')});
   R.charts.push(CH.bars(g.cats,g.O,spec.y));return R}
  if(k==='prop1'){const v=colVals(D,spec.y).filter(x=>x!==''&&x!=null);const x=v.filter(z=>z===spec.lev).length,n=v.length;const t=ST.propZ1(x,n,spec.p0);
   R.stats={z:t.z,p:t.p,ph:t.ph,h:t.h};
