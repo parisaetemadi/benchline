@@ -135,10 +135,11 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);font-si
   <a href="#reports" data-nav="reports">Reports</a>
   <a href="#pricing" data-nav="pricing">Pricing</a>
  </nav>
+ <label class="who">Rules <select id="rules" aria-label="Rule set"><option value="us">US Common Rule</option><option value="ca">Canada TCPS 2</option></select></label>
  <label class="who">Preview as <select id="who" aria-label="Preview as"></select></label>
 </div></header>
 <main id="view"></main>
-<footer><div class="wrap">ReviewPath demo. Everything you do here is saved only in this browser. Rules quoted from the US Common Rule (45 CFR 46); in Canada the same steps follow TCPS 2. <button class="btn ghost sm" id="reset">Reset demo</button></div></footer>
+<footer><div class="wrap">ReviewPath demo. Everything you do here is saved only in this browser. Rules from the US Common Rule (45 CFR 46) or Canada's TCPS 2 (2022); switch at the top. <button class="btn ghost sm" id="reset">Reset demo</button></div></footer>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -161,8 +162,12 @@ const PEOPLE={
  jay:{name:'Jay Patel',role:'researcher',title:'Grad student, Education',sci:true,aff:true}
 };
 const BOARD=['grace','tom','ruth','omar','ines'];
-const LVL={exempt:'Exempt',expedited:'Expedited',full:'Full board',nhsr:'Not human subjects research'};
-const ST={draft:['Draft',''],submitted:['Submitted','ox'],review:['In review','warn'],mods:['Changes requested','warn'],agenda:['On meeting agenda','ox'],approved:['Approved','ok'],exempted:['Exempt determination','ok'],closed:['Closed','']};
+const CA=()=>typeof S!=='undefined'&&S.rules==='ca';
+const LVL_US={exempt:'Exempt',expedited:'Expedited',full:'Full board',nhsr:'Not human subjects research'},LVL_CA={exempt:'Delegated review',expedited:'Delegated review',full:'Full REB review',nhsr:'No REB review needed'};
+const LVL={};['exempt','expedited','full','nhsr'].forEach(k=>Object.defineProperty(LVL,k,{get:()=>(CA()?LVL_CA:LVL_US)[k]}));
+const catOf=p=>!CA()||p.rules==='ca'?p.cat:p.level==='nhsr'?'No REB review needed (TCPS 2 Articles 2.2 to 2.4)':p.level==='full'?'Above minimal risk: full REB review (TCPS 2 Article 6.12)':'Minimal risk: delegated review (TCPS 2 Article 6.12)';
+const ST={draft:['Draft',''],submitted:['Submitted','ox'],review:['In review','warn'],mods:['Changes requested','warn'],agenda:['On meeting agenda','ox'],approved:['Approved','ok'],closed:['Closed','']};
+Object.defineProperty(ST,'exempted',{get:()=>CA()?['Determination issued','ok']:['Exempt determination','ok']});
 function seed(){
  return {who:'lena',seq:31,plan:'mo',meeting:{date:ahead(9),present:{grace:1,tom:1,ruth:1,omar:0,ines:1},votes:{}},
  protocols:[
@@ -186,7 +191,19 @@ let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on')
 const log=(p,what)=>p.hist.push([iso(today),S.who,what]);
 const trainOk=k=>S.training[k]&&S.training[k]>=iso(today);
 // ---------- wizard logic (45 CFR 46.104(d) and the expedited list) ----------
-function classify(a){
+function classify(a){return CA()?classifyCA(a):classifyUS(a)}
+function classifyCA(a){
+ const why=[],kids=a.pop.includes('minors')||a.pop.includes('impaired');
+ if(a.hs==='no'||(a.method==='secondary'&&a.ident==='no'))return {level:'nhsr',cat:'No REB review needed (TCPS 2 Articles 2.2 to 2.4)',why:['Public or anonymous information with no contact with people does not need REB review. You still get a letter that says so.']};
+ if(a.pop.includes('prisoners')){why.push('People in custody may feel pressure to take part, so the full REB reviews it.');return {level:'full',cat:'Above minimal risk: full REB review (TCPS 2 Article 6.12)',why}}
+ if(a.method==='invasive'||a.risk==='more'){why.push(a.method==='invasive'?'Drugs, devices, supplements or invasive procedures are above minimal risk.':'You said the risk is more than minimal.');return {level:'full',cat:'Above minimal risk: full REB review (TCPS 2 Article 6.12)',why}}
+ why.push('Minimal risk research can go to a delegated reviewer instead of the full board.');
+ if(a.method==='blood')why.push('Many REBs count small blood draws as minimal risk; yours may still send it to the full board.');
+ if(kids)why.push('You need consent from a parent or other authorized person, and the participant\'s own agreement where they can give it.');
+ if(a.ident==='yes'&&a.sensitive==='yes')why.push('Explain how you will keep identifiable, sensitive answers safe.');
+ return {level:'expedited',cat:'Minimal risk: delegated review (TCPS 2 Article 6.12)',why};
+}
+function classifyUS(a){
  const why=[];
  if(a.hs==='no')return {level:'nhsr',cat:'No ethics review needed',why:['No interaction with people and no identifiable private information. You still get a letter that says so.']};
  if(a.pop.includes('prisoners')){why.push('Research with prisoners needs a convened board (Subpart C).');return {level:'full',cat:'Full board',why}}
@@ -233,7 +250,7 @@ V.home=()=>`
 </div></section>
 ${pricingBlock()}
 <section class="band" style="padding-top:0"><div class="wrap"><h2 style="margin-bottom:12px">Questions</h2>
- ${[['Does it decide for the board?','No. It suggests a review level and checks the paperwork. People on your board make every decision, as the rules require.'],['Does it work in Canada?','Yes. Switch the rule set to TCPS 2 and the forms say research ethics board, delegated review and full board.'],['Can researchers use it without training?','The form asks plain questions and explains each answer. Most submissions take under 20 minutes.'],['What about our old paper files?','Upload past approvals as closed or active protocols, and renewal dates start counting right away.'],['Where is data stored?','In Canada or the US, your choice, encrypted at rest. You can export everything at any time.']].map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}
+ ${[['Does it decide for the board?','No. It suggests a review level and checks the paperwork. People on your board make every decision, as the rules require.'],['Does it work in Canada?','Yes. Pick Canada TCPS 2 at the top: the form suggests delegated or full REB review, quorum needs your community member, and letters ask for the annual status report.'],['Can researchers use it without training?','The form asks plain questions and explains each answer. Most submissions take under 20 minutes.'],['What about our old paper files?','Upload past approvals as closed or active protocols, and renewal dates start counting right away.'],['Where is data stored?','In Canada or the US, your choice, encrypted at rest. You can export everything at any time.']].map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}
 </div></section>`;
 function pricingBlock(){
  const y=S.plan==='yr',pr=(m)=>y?`$${(m*10).toLocaleString()}<small>/year</small>`:`$${m}<small>/month</small>`;
@@ -307,7 +324,7 @@ V.p=id=>{
  if(pi&&p.status==='approved')acts.push(`<button class="btn ghost" data-act="close" data-id="${p.id}">Close study</button>`);
  if(p.status==='approved'&&p.expires&&(pi||adm))acts.push(`<button class="btn ghost" data-act="renew" data-id="${p.id}">Submit renewal</button>`);
  return `<div class="wrap app"><p class="small"><a href="#dash">← Dashboard</a></p>
- <div class="apphead"><div><p class="eyebrow">${p.id} · ${LVL[p.level]}</p><h1 style="font-size:clamp(28px,4vw,42px)">${esc(p.title)}</h1><p class="muted" style="margin-top:6px">${nm(p.pi)} · ${esc(p.cat)}</p></div><div>${pill(p.status)}</div></div>
+ <div class="apphead"><div><p class="eyebrow">${p.id} · ${LVL[p.level]}</p><h1 style="font-size:clamp(28px,4vw,42px)">${esc(p.title)}</h1><p class="muted" style="margin-top:6px">${nm(p.pi)} · ${esc(catOf(p))}</p></div><div>${pill(p.status)}</div></div>
  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">${acts.join('')}</div>
  <div class="two"><div>
   <div class="card"><h3>Reviewer comments</h3>${p.comments.length?p.comments.map((c,i)=>`<div class="cmt ${c.done?'done':''}"><div class="by">${nm(c.by)} · ${fmt(c.at)} ${c.done?'· <span class="pill ok">Answered</span>':'· <span class="pill warn">Open</span>'}</div><p style="margin-top:4px">${esc(c.text)}</p>${c.reply?`<div class="reply"><b>${nm(p.pi)}:</b> ${esc(c.reply)}</div>`:''}${pi&&!c.done?`<form class="row" data-reply="${p.id}:${i}" style="display:flex;gap:8px;margin-top:8px"><label class="sr" for="r${i}">Your answer</label><input class="i" id="r${i}" name="r" placeholder="How you changed it" required maxlength="400"><button class="btn sm">Answer</button></form>`:''}</div>`).join(''):'<p class="muted" style="margin-top:8px">No comments yet.</p>'}
@@ -332,7 +349,7 @@ V.rv=id=>{
  if(!p.reviewers.includes(k))return `<div class="wrap app"><p class="small"><a href="#p-${p.id}">← ${p.id}</a></p><h1 style="font-size:36px">Not your review</h1><p class="muted">${esc(me().name)} isn't assigned to ${p.id}. Reviewers: ${p.reviewers.map(nm).join(', ')||'none yet'}.</p></div>`;
  const c=p.checklist[k]||{};const done=CRIT.filter(x=>c[x[0]]).length;
  return `<div class="wrap app"><p class="small"><a href="#p-${p.id}">← ${p.id}</a></p><div class="apphead"><div><p class="eyebrow">Review checklist · ${LVL[p.level]}</p><h1 style="font-size:clamp(28px,4vw,40px)">${esc(p.title)}</h1></div><span class="pill">${done} of ${CRIT.length} answered</span></div>
- <div class="two"><div class="card">${CRIT.map(x=>`<div class="crit"><span>${x[1]}</span><span class="seg" role="group" aria-label="${esc(x[1])}">${[['y','Met'],['q','Question'],['n','Not met']].map(o=>`<button class="${o[0]}" data-crit="${p.id}:${x[0]}:${o[0]}" aria-pressed="${c[x[0]]===o[0]}">${o[1]}</button>`).join('')}</span></div>`).join('')}</div>
+ <div class="two"><div class="card">${CA()?'<p class="small muted">TCPS 2 core principles: respect for persons, concern for welfare, and justice.</p>':''}${CRIT.map(x=>`<div class="crit"><span>${CA()?x[1].replace(/ \(.*\)$/,''):x[1]}</span><span class="seg" role="group" aria-label="${esc(x[1])}">${[['y','Met'],['q','Question'],['n','Not met']].map(o=>`<button class="${o[0]}" data-crit="${p.id}:${x[0]}:${o[0]}" aria-pressed="${c[x[0]]===o[0]}">${o[1]}</button>`).join('')}</span></div>`).join('')}</div>
  <div class="card"><h3>Your recommendation</h3><p class="small muted" style="margin:6px 0 12px">Every rule marked Met lets you approve. A Question or Not met sends comments back.</p>
   <div style="display:grid;gap:10px"><button class="btn ox" data-act="approve" data-id="${p.id}" ${done<CRIT.length||CRIT.some(x=>c[x[0]]!=='y')?'disabled':''}>${p.level==='full'?'Recommend approval to the board':'Approve'}</button>
   <button class="btn" data-act="mods" data-id="${p.id}" ${done<CRIT.length||!CRIT.some(x=>c[x[0]]!=='y')?'disabled':''}>Request changes</button></div>
@@ -340,7 +357,7 @@ V.rv=id=>{
 };
 function quorum(){
  const pres=BOARD.filter(m=>S.meeting.present[m]);const need=Math.floor(BOARD.length/2)+1;
- const nonsci=pres.some(m=>!PEOPLE[m].sci);
+ const nonsci=CA()?pres.some(m=>!PEOPLE[m].aff):pres.some(m=>!PEOPLE[m].sci);
  return {pres,need,nonsci,ok:pres.length>=need&&nonsci};
 }
 V.meeting=()=>{
@@ -354,10 +371,10 @@ V.meeting=()=>{
   <div class="vote"><div><b>${t.for}</b>for</div><div><b>${t.against}</b>against</div><div><b>${t.abstain}</b>abstain</div><div><b>${elig.length}</b>eligible</div></div>
   <p class="small" style="margin-top:10px">${!itemQ?'<span class="pill bad">No quorum for this item</span>':pass?`<span class="pill ok">Approval passes: ${t.for} of ${elig.length}, needs ${q.need}</span>`:`<span class="pill warn">Needs ${q.need} votes for</span>`}</p>
   <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><button class="btn ox" data-act="record" data-id="${p.id}" ${canRun&&pass?'':'disabled'}>Record approval</button><button class="btn ghost" data-act="tabled" data-id="${p.id}" ${canRun&&itemQ&&t.against+t.abstain>0?'':'disabled'}>Send back with changes</button></div></div>`}).join(''):'<div class="card empty">No items on the agenda. Full board studies appear here when the office places them.</div>'}
- </div><div><div class="card"><h3>Quorum</h3><p class="small muted" style="margin:6px 0 12px">Rule 46.108(b): most members present, with at least one non-scientist.</p>
+ </div><div><div class="card"><h3>Quorum</h3><p class="small muted" style="margin:6px 0 12px">${CA()?'TCPS 2 Articles 6.4 and 6.9: quorum must keep the board\'s required mix. Here, most members present, including the community member.':'Rule 46.108(b): most members present, with at least one non-scientist.'}</p>
   <div class="quorum"><div class="qmeter" role="img" aria-label="${q.pres.length} of ${BOARD.length} present, ${q.need} needed"><i style="width:${q.pres.length/BOARD.length*100}%"></i><span class="need" style="left:${q.need/BOARD.length*100}%"></span></div><b>${q.pres.length} of ${BOARD.length}</b></div>
-  <p style="margin-top:10px">${q.ok?'<span class="pill ok">Quorum met</span>':q.pres.length<q.need?`<span class="pill bad">Need ${q.need-q.pres.length} more</span>`:'<span class="pill bad">A non-scientist must be present</span>'}</p>
-  ${BOARD.map(m=>`<div class="mem"><span>${nm(m)}<br><span class="tiny muted">${PEOPLE[m].sci?'Scientist':'Non-scientist'}${PEOPLE[m].aff?'':', unaffiliated'}</span></span><label class="small"><input type="checkbox" data-present="${m}" ${S.meeting.present[m]?'checked':''} ${canRun?'':'disabled'}> Present</label></div>`).join('')}
+  <p style="margin-top:10px">${q.ok?'<span class="pill ok">Quorum met</span>':q.pres.length<q.need?`<span class="pill bad">Need ${q.need-q.pres.length} more</span>`:(CA()?'<span class="pill bad">The community member must be present</span>':'<span class="pill bad">A non-scientist must be present</span>')}</p>
+  ${BOARD.map(m=>`<div class="mem"><span>${nm(m)}<br><span class="tiny muted">${CA()&&!PEOPLE[m].aff?'Community member, unaffiliated':(PEOPLE[m].sci?'Scientist':'Non-scientist')+(PEOPLE[m].aff?'':', unaffiliated')}</span></span><label class="small"><input type="checkbox" data-present="${m}" ${S.meeting.present[m]?'checked':''} ${canRun?'':'disabled'}> Present</label></div>`).join('')}
   <button class="btn ghost" style="margin-top:14px;width:100%" data-act="minutes">Draft the minutes</button></div></div></div></div>`;
 };
 V.reports=()=>{
@@ -382,9 +399,11 @@ function render(){
 }
 $('#who').innerHTML=Object.entries(PEOPLE).map(([k,p])=>`<option value="${k}">${esc(p.name)}, ${p.role==='admin'?'ethics office':p.role==='chair'?'board chair':p.role==='member'?'board member':'researcher'}</option>`).join('');
 $('#who').value=S.who;
+$('#rules').value=S.rules||'us';
+$('#rules').addEventListener('change',e=>{S.rules=e.target.value;save();render();toast(S.rules==='ca'?'Now using Canada\'s TCPS 2 rules':'Now using the US Common Rule')});
 $('#who').addEventListener('change',e=>{S.who=e.target.value;save();if(['','#home','#pricing'].includes(location.hash))location.hash='#dash';else render();toast('Now previewing as '+me().name)});
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
-$('#reset').addEventListener('click',()=>{S=seed();save();W={hs:'yes',pop:['adults'],method:'survey',ident:'no',sensitive:'no',risk:'minimal',title:'',lay:''};$('#who').value=S.who;render();toast('Demo reset')});
+$('#reset').addEventListener('click',()=>{const r=S.rules;S=seed();S.rules=r;save();W={hs:'yes',pop:['adults'],method:'survey',ident:'no',sensitive:'no',risk:'minimal',title:'',lay:''};$('#who').value=S.who;render();toast('Demo reset')});
 // wizard live updates
 document.addEventListener('input',e=>{const f=e.target.closest('#wiz');if(!f)return;const t=e.target;
  if(t.name==='pop'){W.pop=$$('#wiz input[name=pop]:checked').map(x=>x.value)}else if(t.name)W[t.name]=t.value;
@@ -395,7 +414,7 @@ document.addEventListener('submit',e=>{
   if(!W.title.trim()){toast('Add a study title first');$('#w-title').focus();return}
   if(!W.pop.length&&W.hs==='yes'){toast('Tick who takes part');return}
   const c=classify(W),id='2026-0'+(++S.seq);
-  const p={id,title:W.title.trim(),pi:S.who,level:c.level,cat:c.cat,status:c.level==='nhsr'?'exempted':'submitted',submitted:iso(today),reviewers:[],pop:W.hs==='no'?['none']:W.pop.slice(),risk:W.risk==='more'?'More than minimal':'Minimal',docs:DOCS[c.level].map(d=>[d,1,iso(today)]),comments:[],hist:[[iso(today),S.who,'Submitted']],checklist:{}};
+  const p={id,title:W.title.trim(),pi:S.who,level:c.level,cat:c.cat,rules:S.rules||'us',status:c.level==='nhsr'?'exempted':'submitted',submitted:iso(today),reviewers:[],pop:W.hs==='no'?['none']:W.pop.slice(),risk:W.risk==='more'?'More than minimal':'Minimal',docs:DOCS[c.level].map(d=>[d,1,iso(today)]),comments:[],hist:[[iso(today),S.who,'Submitted']],checklist:{}};
   if(c.level==='nhsr'){p.approved=iso(today);p.hist.push([iso(today),'lena','Not human subjects research letter issued'])}
   S.protocols.unshift(p);save();W={hs:'yes',pop:['adults'],method:'survey',ident:'no',sensitive:'no',risk:'minimal',title:'',lay:''};location.hash='#p-'+id;toast(c.level==='nhsr'?'Done: no review needed, your letter is ready':`Submitted ${id}. The office usually triages within 1 working day.`);return}
  if(f.dataset.reply){const [id,i]=f.dataset.reply.split(':');const p=P(id),c=p.comments[+i];const v=f.querySelector('[name=r]').value.trim();if(!v)return;c.reply=v;c.done=true;log(p,'Answered a reviewer comment');save();render();toast('Answer saved');return}
@@ -404,6 +423,8 @@ document.addEventListener('submit',e=>{
 function openDlg(html){$('#dlgBody').innerHTML=html;const d=$('#dlg');d.showModal?d.showModal():d.setAttribute('open','')}
 function closeDlg(){const d=$('#dlg');d.close?d.close():d.removeAttribute('open')}
 function letter(p){
+ if(CA()){const body=p.level==='nhsr'?`Determination: REB review is not required.\n\nYour project uses only public or anonymous information, so it falls outside REB review under TCPS 2 Articles 2.2 to 2.4. Tell the office if the project changes.`:`Determination: approved (${LVL[p.level].toLowerCase()}).\n\n${catOf(p)}.\n\nApproved on ${fmt(p.approved)}. Send an annual status report by ${fmt(p.expires||iso(new Date(p.approved+'T12:00').getTime()+365*DAY))} (TCPS 2 Article 6.14), and an end-of-study report when you finish.`;
+  return `Northgate College Research Ethics Board\n${fmt(p.approved||iso(today))}\n\nTo: ${nm(p.pi)}\nProtocol: ${p.id}\nTitle: ${p.title}\n\n${body}\n\nReport any unexpected problem or harm to participants within 5 working days.\n\nDr. Grace Kim\nChair, Research Ethics Board`}
  const lines=p.level==='nhsr'?`Determination: not human subjects research.\n\nThe ethics office reviewed your project summary and found that it does not involve human subjects as defined in 45 CFR 46.102. No further review is needed unless the project changes.`:
  p.level==='exempt'?`Determination: exempt.\n\nCategory: ${p.cat}.\n\nYour study is exempt under 45 CFR 46.104(d). It does not need continuing review. Tell the office before you make changes that could affect this determination.`:
  `Determination: approved (${LVL[p.level].toLowerCase()} review).\n\n${p.cat}.\n\nApproved on ${fmt(p.approved)}.${p.expires?` Approval ends on ${fmt(p.expires)}. Submit a renewal at least 30 days before that date.`:' No continuing review is required, but report changes and problems promptly.'}\n\nUse only the stamped consent form, version ${(p.docs.find(d=>/consent/i.test(d[0]))||['',1])[1]}.`;
@@ -428,13 +449,13 @@ document.addEventListener('click',e=>{
  if(a==='train'){S.training[S.who]=ahead(3*365);save();render();toast('Certificate uploaded. Training valid for 3 years.');return}
  if(a==='triage'){const cands=BOARD.filter(m=>m!==p.pi&&trainOk(m));
   openDlg(`<h2>Triage ${p.id}</h2><p class="muted">${esc(p.title)}</p>
-  <label class="f" for="t-l">Review level</label><select class="i" id="t-l">${['exempt','expedited','full'].map(l=>`<option value="${l}" ${p.level===l?'selected':''}>${LVL[l]}${p.level===l?' (suggested)':''}</option>`).join('')}</select>
+  <label class="f" for="t-l">Review level</label><select class="i" id="t-l">${(CA()?['expedited','full']:['exempt','expedited','full']).map(l=>`<option value="${l}" ${p.level===l?'selected':''}>${LVL[l]}${p.level===l?' (suggested)':''}</option>`).join('')}</select>
   <label class="f" for="t-r">Reviewer</label><select class="i" id="t-r">${cands.map(m=>{const load=S.protocols.filter(x=>x.reviewers.includes(m)&&x.status==='review').length;return `<option value="${m}">${nm(m)} · ${load} open review${load===1?'':'s'}</option>`}).join('')}</select>
   <p class="small muted">${trainOk(p.pi)?`✓ ${nm(p.pi)}'s ethics training is valid until ${fmt(S.training[p.pi])}.`:`⚠ ${nm(p.pi)}'s ethics training expired ${fmt(S.training[p.pi])}. You can triage, but approval waits for a new certificate.`}</p>
   <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="t-c"> The reviewer has a conflict of interest with this study</label>
   <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" data-act="close-dlg">Cancel</button><button class="btn ox" data-act="do-triage" data-id="${p.id}">Assign</button></div>`);return}
  if(a==='do-triage'){const l=$('#t-l').value,r=$('#t-r').value;if($('#t-c').checked){toast(`${nm(r)} has a conflict. Pick another reviewer.`);return}
-  p.level=l;if(l==='exempt'){p.reviewers=['lena'];p.status='exempted';p.approved=iso(today);log(p,'Exempt determination issued');closeDlg();save();render();toast('Exempt letter sent to '+nm(p.pi));return}
+  p.level=l;if(CA())p.rules='ca';if(l==='exempt'){p.reviewers=['lena'];p.status='exempted';p.approved=iso(today);log(p,'Exempt determination issued');closeDlg();save();render();toast('Exempt letter sent to '+nm(p.pi));return}
   p.reviewers=[r];p.status='review';log(p,`Triaged as ${LVL[l].toLowerCase()}, assigned to ${nm(r)}`);closeDlg();save();render();toast(`Assigned to ${nm(r)}. They got an email.`);return}
  if(a==='approve'){if(p.level==='full'){p.status='agenda';log(p,'Reviewer recommended approval; placed on the agenda');save();location.hash='#meeting';toast('On the agenda for '+fmt(S.meeting.date));return}
   if(!trainOk(p.pi)){toast(`Hold: ${nm(p.pi)}'s ethics training has expired`);return}
