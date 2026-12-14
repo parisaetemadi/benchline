@@ -1,0 +1,8 @@
+{
+  // Pitch In Worker. database_id is filled in once the D1 database is created (needs owner's yes).
+  "name": "pitchin",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "pitchin", "database_id": "00000000-0000-0000-0000-000000000000" }],
+  "observability": { "enabled": true }
+}
