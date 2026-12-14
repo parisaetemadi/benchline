@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudyMatch</title>
+<meta name="claude:search" content="StudyMatch is a clickable website that matches volunteers with paid, in-person and online research studies nearby, and gives research labs a simple pipeline to screen, book and pay participants. You can browse sample studies with filters, take a quick eligibility check, book a session, and open the lab dashboard. Deep teal and coral design with a live list of studies as the hero.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1517);--ink:light-dark(#0f2326,#eaf4f3);--mute:light-dark(#566b6e,#9db3b4);--line:light-dark(#dfe8e7,#1f3134);--card:light-dark(#ffffff,#122023);--soft:light-dark(#eef5f4,#16282b);--teal:light-dark(#0d5c63,#0f4d53);--tealInk:#f2fbfa;--coral:light-dark(#e8553a,#ff7a5c);--ok:light-dark(#0f7a43,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--coral)}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;letter-spacing:-.015em;margin:0}
+h1{font-size:clamp(36px,6vw,56px);font-weight:700}
+h2{font-size:clamp(28px,4vw,40px);font-weight:700}
+h3{font-size:19px;font-weight:600}
+p{margin:0}
+.band{padding:clamp(28px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header{position:sticky;top:0;z-index:20;background:var(--teal);color:var(--tealInk)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font:700 21px Outfit,sans-serif;color:inherit;text-decoration:none}
+.logo svg{width:30px;height:30px}
+nav{display:flex;gap:4px;align-items:center}
+nav a{color:inherit;text-decoration:none;font-weight:600;padding:10px 12px;border-radius:10px}
+nav a:hover,nav a[aria-current=page]{background:rgba(255,255,255,.12)}
+@media(max-width:600px){nav a.hide{display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:12px;border:0;background:var(--coral);color:#fff;font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.light{background:#fff;color:#0f2326}
+.btn.line{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.hero{background:var(--teal);color:var(--tealInk)}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:900px){.hero .grid{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:19px;opacity:.9;margin:18px 0 24px;max-width:34em}
+.search{display:flex;gap:8px;background:#fff;border-radius:16px;padding:8px;flex-wrap:wrap}
+.search input,.search select{border:0;background:transparent;color:#0f2326;min-height:44px;padding:0 10px;font-size:16px;flex:1 1 160px}
+.figs{display:flex;gap:28px;flex-wrap:wrap;margin-top:26px}
+.figs b{display:block;font:700 30px Outfit,sans-serif}
+.figs span{opacity:.8;font-size:14px}
+.list{display:grid;gap:12px}
+.study{background:var(--card);color:var(--ink);border-radius:18px;padding:18px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;box-shadow:0 0 0 1px var(--line);text-decoration:none}
+.study:hover{box-shadow:0 0 0 2px var(--coral)}
+.hero .study{box-shadow:0 18px 40px -20px rgba(0,0,0,.5)}
+.ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center}
+.ico svg{width:28px;height:28px}
+.study .t{font-weight:700;font-size:17px}
+.study .m{color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px}
+.pay{text-align:right}
+.pay b{display:block;font:700 22px Outfit,sans-serif;color:var(--coral)}
+.pay span{font-size:13px;color:var(--mute)}
+.fit{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok);margin-top:6px}
+@media(max-width:520px){.study{grid-template-columns:auto minmax(0,1fr)}.pay{grid-column:2;text-align:left;display:flex;gap:8px;align-items:baseline}}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;font-weight:600;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.steps{display:grid;gap:14px;counter-reset:s}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.step i{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font:700 18px Outfit,sans-serif;font-style:normal;color:var(--teal)}
+.step p{color:var(--mute)}
+.cmp .r{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(4,minmax(0,1fr));gap:8px;padding:12px 0;border-top:1px solid var(--line);font-size:15px;align-items:center}
+.cmp .r.h{font-weight:700;color:var(--mute);font-size:13px;border-top:0}
+.cmp .us{font-weight:700;color:var(--ok)}
+.cmp .no{color:var(--mute)}
+.coralband{background:var(--coral);color:#fff}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan{background:var(--card);color:var(--ink);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.plan.hl{background:#0f2326;color:#fff}
+.price{font:700 44px Outfit,sans-serif;letter-spacing:-.02em;line-height:1}
+.price small{font-size:16px;opacity:.7}
+.plan ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.plan li{padding-left:22px;position:relative}
+.plan li::before{content:"";position:absolute;left:0;top:.5em;width:11px;height:6px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg)}
+.plan .btn{margin-top:auto}
+.page{max-width:860px;margin:0 auto}
+.card{background:var(--card);border-radius:18px;box-shadow:0 0 0 1px var(--line);padding:22px}
+.crumb{display:flex;gap:8px;color:var(--mute);font-size:14px;margin-bottom:14px;flex-wrap:wrap}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+@media(max-width:600px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.facts div{background:var(--soft);border-radius:14px;padding:14px}
+.facts b{display:block;font:700 22px Outfit,sans-serif}
+.facts span{font-size:13px;color:var(--mute)}
+.q{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--line)}
+.q:first-child{border-top:0}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.time{min-height:52px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer;font-weight:600}
+.time[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.note{font-size:13px;color:var(--mute)}
+.banner{border-radius:14px;padding:12px 16px;font-weight:600;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);margin:14px 0}
+.banner.no{background:color-mix(in srgb,var(--coral) 14%,transparent);color:var(--coral)}
+.kan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:860px){.kan{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.col{background:var(--soft);border-radius:16px;padding:12px;display:grid;gap:8px;align-content:start}
+.col h3{font-size:15px;display:flex;justify-content:space-between}
+.pc{background:var(--card);border-radius:12px;padding:10px 12px;box-shadow:0 0 0 1px var(--line);font-size:14px;display:grid;gap:6px}
+.pc b{font-size:15px}
+.pc .row{display:flex;gap:6px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--soft);border-radius:14px;padding:14px}
+.stat b{display:block;font:700 28px Outfit,sans-serif}
+.stat span{font-size:13px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0f2326;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100% - 32px)}
+.toast.on{opacity:1}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:600px){.cmp .r{font-size:13px;grid-template-columns:minmax(0,1.2fr) repeat(4,minmax(0,.8fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <a class="logo" href="#home"><svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="#e8553a"/><circle cx="11" cy="15" r="5" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="19" cy="15" r="5" fill="none" stroke="#fff" stroke-width="2.5"/></svg>StudyMatch</a>
+ <nav><a href="#studies" data-n="studies">Find studies</a><a class="hide" href="#labs" data-n="labs">For labs</a><a href="#dash" data-n="dash">Lab dashboard</a></nav>
+</div></header>
+<main id="app"><p class="band">Loading StudyMatch…</p></main>
+<footer class="band"><div class="wrap"><span>StudyMatch · Real people, real science, near you</span><span>Working preview with sample studies. Bookings are saved in this browser only.</span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON={
+ brain:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5a4 4 0 0 0-4 4 4 4 0 0 0-2 7 4 4 0 0 0 4 6 3 3 0 0 0 5 0V7a3 3 0 0 0-3-2Z"/><path d="M17 5a4 4 0 0 1 4 4 4 4 0 0 1 2 7 4 4 0 0 1-4 6 3 3 0 0 1-5 0"/></svg>',
+ moon:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 17A9 9 0 0 1 11 7a8 8 0 1 0 10 10Z"/></svg>',
+ run:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="17" cy="5" r="2.5"/><path d="M9 25l4-7 4 3 1 4M8 14l4-4 5 2 3 4M13 18l2-6"/></svg>',
+ ear:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 11a6 6 0 1 1 12 0c0 4-4 5-4 9a3 3 0 0 1-6 0"/><path d="M12 11a2 2 0 1 1 4 0"/></svg>',
+ eye:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 14s4-8 11-8 11 8 11 8-4 8-11 8S3 14 3 14Z"/><circle cx="14" cy="14" r="3.5"/></svg>',
+ chat:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 6h18v12H12l-5 4v-4H5Z"/></svg>',
+ apple:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 9c-3-2-8-1-8 5 0 5 3 9 5 9 1 0 2-1 3-1s2 1 3 1c2 0 5-4 5-9 0-6-5-7-8-5Z"/><path d="M14 9c0-3 1-5 3-6"/></svg>'
+};
+const TINT={brain:'#ffe2d9',moon:'#dfe4ff',run:'#d8f3e6',ear:'#fff0c9',eye:'#e3f1ff',chat:'#f4e1ff',apple:'#ffe0e6'};
+const day=(o,h)=>{const d=new Date();d.setDate(d.getDate()+o);d.setHours(h,0,0,0);return d.getTime()};
+const STUDIES=[
+ {id:'mem',icon:'brain',t:'Memory and music',lab:'Cognition Lab, Bow River University',area:'Beltline',km:2.1,mode:'In person',min:60,pay:30,ages:[18,40],about:'Listen to short songs and play a memory game on a laptop while a cap records brain activity. Nothing goes through your skin.',q:[['Are you between 18 and 40?','yes'],['Do you have normal or corrected hearing?','yes']],slots:[day(2,10),day(2,13),day(3,9),day(4,15),day(5,11)]},
+ {id:'sleep',icon:'moon',t:'Sleep and screens at night',lab:'Sleep Health Group, Foothills Research Centre',area:'Online',km:0,mode:'Online',min:20,pay:15,ages:[16,70],about:'Answer a 20-minute survey about your evening routine, then log your sleep for 7 nights with a free app.',q:[['Do you use a phone or tablet in bed?','any'],['Are you 16 or older?','yes']],slots:[day(1,9),day(1,19),day(2,19),day(3,19)]},
+ {id:'walk',icon:'run',t:'Walking speed and balance',lab:'Movement Science Lab, Bow River University',area:'University District',km:7.4,mode:'In person',min:45,pay:25,ages:[50,85],about:'Walk on a sensor mat and do simple balance tasks. Wear comfortable shoes. Free parking pass included.',q:[['Are you 50 or older?','yes'],['Can you walk 10 metres without help?','yes']],slots:[day(3,10),day(3,14),day(6,10)]},
+ {id:'speech',icon:'chat',t:'How bilingual people read',lab:'Language Lab, Mount Royal Campus',area:'Lincoln Park',km:5.8,mode:'In person',min:50,pay:20,ages:[18,35],about:'Read sentences in English and another language you speak while an eye tracker follows where you look.',q:[['Do you speak a second language every week?','yes'],['Are you between 18 and 35?','yes']],slots:[day(2,11),day(4,11),day(4,16),day(7,10)]},
+ {id:'hear',icon:'ear',t:'Hearing in noisy places',lab:'Audiology Research Unit, Foothills Research Centre',area:'Foothills',km:6.3,mode:'In person',min:75,pay:40,ages:[18,65],about:'Repeat words played through headphones with café noise in the background. Includes a free hearing check.',q:[['Are you between 18 and 65?','yes'],['Do you use hearing aids?','no']],slots:[day(5,9),day(5,13),day(8,9)]},
+ {id:'vision',icon:'eye',t:'Colour and shape in 10 minutes',lab:'Perception Lab, Bow River University',area:'Online',km:0,mode:'Online',min:10,pay:5,ages:[18,80],about:'A short online game on your computer. Not for phones.',q:[['Do you have access to a laptop or desktop?','yes']],slots:[day(0,20),day(1,12),day(1,20)]},
+ {id:'food',icon:'apple',t:'Taste tests for low-sugar snacks',lab:'Nutrition Lab, Bow River University',area:'University District',km:7.1,mode:'In person',min:40,pay:25,ages:[18,60],about:'Taste and rate 6 snack samples. Not suitable for people with food allergies.',q:[['Do you have any food allergies?','no'],['Are you between 18 and 60?','yes']],slots:[day(2,15),day(3,15),day(6,15)]}
+];
+const KEY='studymatch.v1';
+const seedLab=()=>({study:'mem',people:[
+ {id:'a1',name:'Jordan M.',stage:'new',at:'2h ago'},{id:'a2',name:'Priya S.',stage:'new',at:'5h ago'},{id:'a3',name:'Sam T.',stage:'eligible',at:'1d ago'},
+ {id:'a4',name:'Alex R.',stage:'booked',when:STUDIES[0].slots[0]},{id:'a5',name:'Mina K.',stage:'booked',when:STUDIES[0].slots[2]},
+ {id:'a6',name:'Chris D.',stage:'done',paid:true},{id:'a7',name:'Lee W.',stage:'done',paid:false}]});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S.booked??=[];S.lab??=seedLab();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const fmt=t=>new Date(t).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
+const perHr=s=>Math.round(s.pay/(s.min/60));
+const card=s=>`<a class="study" href="#study-${s.id}"><div class="ico" style="background:${TINT[s.icon]};color:#0f2326">${ICON[s.icon]}</div>
+ <div><div class="t">${esc(s.t)}</div><div class="m"><span>${s.mode==='Online'?'Online':esc(s.area)+' · '+s.km+' km'}</span><span>${s.min} min</span><span>Ages ${s.ages[0]} to ${s.ages[1]}</span></div>
+ ${S.booked.find(b=>b.id===s.id)?'<span class="fit">Booked</span>':''}</div>
+ <div class="pay"><b>$${s.pay}</b><span>about $${perHr(s)}/hr</span></div></a>`;
+
+let F={mode:'all',sort:'near',q:''};
+function list(){
+ let r=STUDIES.filter(s=>(F.mode==='all'||s.mode===F.mode)&&(!F.q||(s.t+s.about+s.lab).toLowerCase().includes(F.q.toLowerCase())));
+ r=[...r].sort((a,b)=>F.sort==='pay'?b.pay-a.pay:F.sort==='short'?a.min-b.min:F.sort==='hour'?perHr(b)-perHr(a):a.km-b.km);
+ return r;
+}
+function home(){
+ return `<section class="hero band"><div class="wrap grid">
+ <div><h1>Get paid to help science, near you.</h1>
+ <p class="lead">Find research studies at universities and hospitals in your city. See the pay, time and place up front, check if you qualify in 30 seconds, and book a session on the spot.</p>
+ <form class="search" id="hs" role="search"><input id="hq" placeholder="Try memory, sleep, music" aria-label="Search studies"><select id="hm" aria-label="Where"><option value="all">In person and online</option><option>In person</option><option>Online</option></select><button class="btn">Find studies</button></form>
+ <div class="figs"><div><b>${STUDIES.length}</b><span>studies open now</span></div><div><b>$${Math.max(...STUDIES.map(perHr))}/hr</b><span>top pay this week</span></div><div><b>30 sec</b><span>to check if you qualify</span></div></div></div>
+ <div class="list">${STUDIES.slice(0,4).map(card).join('')}<p class="note" style="color:inherit;opacity:.75">Sample studies for this preview.</p></div>
+ </div></section>
+ <section class="band"><div class="wrap two">
+ <div><h2>For volunteers</h2><div class="steps" style="margin-top:20px">
+  <div class="step"><i>1</i><div><h3>Tell us a little</h3><p>Age range, neighbourhood and what you're into. No medical history needed to start.</p></div></div>
+  <div class="step"><i>2</i><div><h3>Get matched</h3><p>New studies you qualify for arrive by email or text, with pay and time shown first.</p></div></div>
+  <div class="step"><i>3</i><div><h3>Book and get paid</h3><p>Pick a time, get reminders, and see when your payment is on its way.</p></div></div></div></div>
+ <div id="labs"><h2>For research labs</h2><div class="steps" style="margin-top:20px">
+  <div class="step"><i>1</i><div><h3>Post in minutes</h3><p>Paste your ethics-approved ad. We turn eligibility into a short quiz.</p></div></div>
+  <div class="step"><i>2</i><div><h3>Only see people who fit</h3><p>Screened applicants land in a pipeline: new, eligible, booked, done.</p></div></div>
+  <div class="step"><i>3</i><div><h3>Fewer no-shows</h3><p>Automatic reminders, one-tap reschedule, and a payment checklist for every session.</p></div></div></div>
+  <a class="btn" href="#dash" style="margin-top:22px">See the lab dashboard</a></div>
+ </div></section>
+ <section class="band" style="background:var(--soft)"><div class="wrap cmp">
+ <h2 style="margin-bottom:8px">Why labs switch</h2><p class="note" style="font-size:17px;margin-bottom:18px">Today, in-person studies run on flyers, campus-only pools and online panels built for surveys.</p>
+ <div class="r h"><span></span><span>StudyMatch</span><span>Campus pools (SONA)</span><span>Prolific</span><span>University listing pages</span></div>
+ ${[['In-person studies','Yes','Students only','No','Yes'],['Reaches the whole city','Yes','No','Online only','Yes'],['Auto-matching and alerts','Yes','No','Yes','No'],['Booking and reminders','Yes','Yes','No','No'],['Cost','$39/mo per lab','Yearly campus quote','33% fee on pay','Free, no tools']].map(r=>`<div class="r"><span>${r[0]}</span>${r.slice(1).map((c,i)=>`<span class="${i===0?'us':(c==='No'?'no':'')}">${c}</span>`).join('')}</div>`).join('')}
+ <p class="note" style="margin-top:12px">Prolific's 33% academic fee from its help centre; SONA prices are quoted per school. December 2026.</p>
+ </div></section>
+ <section class="band coralband"><div class="wrap">
+ <h2>Free for volunteers. Simple for labs.</h2><p style="font-size:18px;opacity:.9;margin:10px 0 24px">Labs pay a flat monthly price. We never take a cut of participant pay.</p>
+ <div class="plans">
+  <div class="plan"><h3>Volunteer</h3><div class="price">$0</div><ul><li>Matches by email or text</li><li>Book and reschedule</li><li>Payment tracking</li></ul><a class="btn" href="#studies">Find studies</a></div>
+  <div class="plan hl"><h3>Lab</h3><div class="price">$39<small> a month</small></div><ul><li>3 open studies</li><li>Screening quiz and pipeline</li><li>Reminders and calendar sync</li><li>Payment checklist</li></ul><button class="btn" data-act="trial">Start 30-day trial</button></div>
+  <div class="plan"><h3>Department</h3><div class="price">$249<small> a month</small></div><ul><li>Unlimited studies and labs</li><li>Shared participant registry</li><li>Ethics-ready reports</li></ul><button class="btn" data-act="trial">Talk to us</button></div>
+ </div></div></section>`;
+}
+function studies(){
+ const r=list();
+ return `<section class="band"><div class="wrap" style="max-width:900px">
+ <h1 style="font-size:clamp(32px,5vw,46px)">Studies open now</h1>
+ <div class="search" style="margin-top:18px;box-shadow:0 0 0 1px var(--line)"><input id="fq" placeholder="Search topics" value="${esc(F.q)}" aria-label="Search studies"></div>
+ <div class="filters" role="group" aria-label="Filters">${[['all','All'],['In person','In person'],['Online','Online']].map(([v,l])=>`<button class="chip" data-mode="${v}" aria-pressed="${F.mode===v}">${l}</button>`).join('')}
+ <span style="flex:1"></span><label class="note" for="fs" style="align-self:center">Sort</label><select id="fs" class="chip" style="min-height:40px">${[['near','Closest'],['pay','Highest pay'],['hour','Best hourly'],['short','Shortest']].map(([v,l])=>`<option value="${v}" ${F.sort===v?'selected':''}>${l}</option>`).join('')}</select></div>
+ <div class="list">${r.map(card).join('')||'<div class="card note">No studies match. Try another word.</div>'}</div>
+ <p class="note" style="margin-top:12px">Sample studies for this preview.</p>
+ </div></section>`;
+}
+let quiz={},pick=null;
+function study(s){
+ const b=S.booked.find(x=>x.id===s.id);
+ const ans=s.q.map((_,i)=>quiz[s.id+i]);
+ const done=ans.every(a=>a);
+ const ok=done&&s.q.every(([,need],i)=>need==='any'||ans[i]===need);
+ return `<section class="band"><div class="page">
+ <div class="crumb"><a href="#studies">Studies</a><span>›</span><span>${esc(s.lab)}</span></div>
+ <div style="display:flex;gap:16px;align-items:center"><div class="ico" style="background:${TINT[s.icon]};color:#0f2326;flex:none">${ICON[s.icon]}</div><h1 style="font-size:clamp(30px,5vw,44px)">${esc(s.t)}</h1></div>
+ <div class="facts"><div><b>$${s.pay}</b><span>paid by e-transfer</span></div><div><b>${s.min} min</b><span>one visit</span></div><div><b>${s.mode==='Online'?'Online':s.km+' km'}</b><span>${esc(s.area)}</span></div><div><b>${s.ages[0]}–${s.ages[1]}</b><span>ages</span></div></div>
+ <p style="font-size:17px">${esc(s.about)}</p>
+ ${b?`<div class="banner">You're booked for ${esc(fmt(b.when))}. We'll remind you the day before. <button class="btn sm ghost" data-act="unbook" data-id="${s.id}" style="margin-left:6px">Cancel</button></div>`:`
+ <div class="card" style="margin-top:20px"><h3>Check if you qualify</h3><p class="note">Your answers go only to this lab.</p>
+ ${s.q.map(([q],i)=>`<div class="q"><b>${esc(q)}</b><div class="opts">${['yes','no'].map(v=>`<button class="chip" data-q="${s.id+i}" data-v="${v}" aria-pressed="${quiz[s.id+i]===v}">${v==='yes'?'Yes':'No'}</button>`).join('')}</div></div>`).join('')}
+ ${done?(ok?`<div class="banner">You qualify. Pick a time below.</div>`:`<div class="banner no">This one isn't a fit, but we'll tell you when a similar study opens.</div>`):''}
+ </div>
+ ${ok?`<div class="card" style="margin-top:14px"><h3 style="margin-bottom:12px">Pick a time</h3><div class="times">${s.slots.map(t=>`<button class="time" data-t="${t}" aria-pressed="${pick===t}">${esc(fmt(t))}</button>`).join('')}</div>
+ <button class="btn" data-act="book" data-id="${s.id}" style="margin-top:14px" ${pick?'':'disabled'}>Book this time</button></div>`:''}`}
+ </div></section>`;
+}
+const STAGES=[['new','New'],['eligible','Eligible'],['booked','Booked'],['done','Done']];
+function dash(){
+ const L=S.lab,s=STUDIES.find(x=>x.id===L.study);
+ const by=k=>L.people.filter(p=>p.stage===k);
+ const unpaid=by('done').filter(p=>!p.paid).length;
+ return `<section class="band"><div class="wrap">
+ <div class="crumb"><span>Cognition Lab</span><span>›</span><span>Lab dashboard</span></div>
+ <h1 style="font-size:clamp(30px,5vw,44px)">${esc(s.t)}</h1>
+ <div class="stats"><div class="stat"><b>${L.people.length}</b><span>applicants</span></div><div class="stat"><b>${by('booked').length}</b><span>sessions booked</span></div><div class="stat"><b>${by('done').length}</b><span>completed of 40 needed</span></div><div class="stat"><b>${unpaid}</b><span>${unpaid===1?'person':'people'} to pay</span></div></div>
+ <div class="kan">${STAGES.map(([k,l],si)=>`<div class="col"><h3>${l}<span class="note">${by(k).length}</span></h3>
+ ${by(k).map(p=>`<div class="pc"><b>${esc(p.name)}</b><span class="note">${k==='booked'?esc(fmt(p.when)):k==='done'?(p.paid?'Paid $'+s.pay:'Payment due $'+s.pay):'Applied '+esc(p.at||'just now')}</span>
+ <div class="row">${k==='new'?`<button class="btn sm" data-mv="${p.id}" data-to="eligible">Eligible</button><button class="btn sm ghost" data-rm="${p.id}">Decline</button>`:''}${k==='eligible'?`<button class="btn sm" data-mv="${p.id}" data-to="booked">Book first open time</button>`:''}${k==='booked'?`<button class="btn sm" data-mv="${p.id}" data-to="done">Mark done</button><button class="btn sm ghost" data-act="remind" data-n="${esc(p.name)}">Remind</button>`:''}${k==='done'&&!p.paid?`<button class="btn sm" data-pay="${p.id}">Mark paid</button>`:''}</div></div>`).join('')||'<span class="note">Nobody here</span>'}</div>`).join('')}</div>
+ <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn line" data-act="reset">Reset sample data</button></div>
+ <p class="note" style="margin-top:10px">Sample lab data for this preview.</p>
+ </div></section>`;
+}
+function render(){
+ const h=location.hash.slice(1)||'home';let html;
+ if(h==='studies')html=studies();
+ else if(h==='dash')html=dash();
+ else if(h.startsWith('study-')&&STUDIES.find(s=>s.id===h.slice(6)))html=study(STUDIES.find(s=>s.id===h.slice(6)));
+ else html=home();
+ $('#app').innerHTML=html;
+ document.querySelectorAll('nav a').forEach(a=>a.dataset.n===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(h==='labs')$('#labs')?.scrollIntoView();else if(!keep)scrollTo(0,0);keep=false;
+}
+let keep=false;const re=()=>{const y=scrollY;keep=true;render();scrollTo(0,y)};
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-act],[data-mode],[data-q],[data-t],[data-mv],[data-rm],[data-pay]');if(!t)return;
+ const a=t.dataset.act;
+ if(t.dataset.mode){F.mode=t.dataset.mode;re()}
+ if(t.dataset.q){quiz[t.dataset.q]=t.dataset.v;pick=null;re()}
+ if(t.dataset.t){pick=+t.dataset.t;re()}
+ if(a==='book'&&pick){const s=STUDIES.find(x=>x.id===t.dataset.id);S.booked.push({id:s.id,when:pick});save();pick=null;re();toast(`Booked: ${s.t}. Check your email for the address.`)}
+ if(a==='unbook'){S.booked=S.booked.filter(b=>b.id!==t.dataset.id);save();re();toast('Your booking is cancelled')}
+ if(t.dataset.mv){const p=S.lab.people.find(x=>x.id===t.dataset.mv);p.stage=t.dataset.to;if(p.stage==='booked'){const s=STUDIES.find(x=>x.id===S.lab.study);const taken=S.lab.people.filter(x=>x.when).map(x=>x.when);p.when=s.slots.find(x=>!taken.includes(x))||s.slots.at(-1)}if(p.stage==='done')p.paid=false;save();re();toast(`${p.name} moved to ${t.dataset.to}`)}
+ if(t.dataset.rm){const p=S.lab.people.find(x=>x.id===t.dataset.rm);S.lab.people=S.lab.people.filter(x=>x.id!==t.dataset.rm);save();re();toast(`${p.name} declined with a kind note`)}
+ if(t.dataset.pay){const p=S.lab.people.find(x=>x.id===t.dataset.pay);p.paid=true;save();re();toast(`${p.name} marked paid`)}
+ if(a==='remind')toast(`Reminder sent to ${t.dataset.n}`);
+ if(a==='trial')toast('Lab sign-ups open soon. This preview is free to explore.');
+ if(a==='reset'){S.lab=seedLab();S.booked=[];save();re();toast('Sample data reset')}
+});
+document.addEventListener('submit',e=>{if(e.target.id==='hs'){e.preventDefault();F.q=$('#hq').value.trim();F.mode=$('#hm').value;location.hash='studies'}});
+document.addEventListener('input',e=>{if(e.target.id==='fq'){F.q=e.target.value;const y=scrollY;$('#app').innerHTML=studies();scrollTo(0,y);const i=$('#fq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}});
+document.addEventListener('change',e=>{if(e.target.id==='fs'){F.sort=e.target.value;re()}});
+addEventListener('hashchange',render);
+render();
+}
+</script>
+</body>
+</html>
