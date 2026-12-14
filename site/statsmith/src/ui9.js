@@ -1,5 +1,6 @@
+let PRAND=Math.random;
 /* ================= Practice: fresh AP-style probability problems that name the mistake ================= */
-const rI=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const pk=a=>a[Math.floor(Math.random()*a.length)];const prRd=(v,d)=>+(+v).toFixed(d);
+const rI=(a,b)=>a+Math.floor(PRAND()*(b-a+1));const pk=a=>a[Math.floor(PRAND()*a.length)];const prRd=(v,d)=>+(+v).toFixed(d);
 const pct=p=>gN(+(p*100).toFixed(1))+'%';
 function withDist(cfg,fn){const save=S.dist;S.dist={...DS0,...cfg};try{return fn()}finally{S.dist=save}}
 const probOf=cfg=>withDist(cfg,()=>distCalc().prob);
@@ -11,10 +12,10 @@ function genNorm(){const C=pk([
  {mu:180,sd:22,d:0,u:'cm',lead:'The heights of sunflowers in a large field',one:'sunflower',many:'sunflowers',w:['is shorter than','is taller than','is between']},
  {mu:9.5,sd:1.2,d:1,u:'hours',lead:'Battery lives of one phone model',one:'phone',many:'phones',w:['lasts less than','lasts more than','lasts between']},
  {mu:500,sd:100,d:0,u:'points',lead:'Scores on a national test',one:'student',many:'scores',w:['scores below','scores above','scores between']}]);
- const mu=C.mu,sd=C.sd;const cutAt=()=>{let k;do{k=(Math.random()*4.4-2.2)}while(Math.abs(k)<.25);return prRd(mu+k*sd,C.d)};
+ const mu=C.mu,sd=C.sd;const cutAt=()=>{let k;do{k=(PRAND()*4.4-2.2)}while(Math.abs(k)<.25);return prRd(mu+k*sd,C.d)};
  const lead=C.lead+' are approximately Normal with mean '+gN(mu)+' '+C.u+' and standard deviation '+gN(sd)+' '+C.u+'. ';
  const m=pk(['left','right','between','inv','inv']);const base={k:'norm',mu,sd};
- if(m==='inv'){const top=Math.random()<.6;const q=pk([.01,.025,.05,.1,.15,.2,.25]);const cfg={...base,mode:'inv',side:top?'right':'left',area:q};const ans=cutOf(cfg);
+ if(m==='inv'){const top=PRAND()<.6;const q=pk([.01,.025,.05,.1,.15,.2,.25]);const cfg={...base,mode:'inv',side:top?'right':'left',area:q};const ans=cutOf(cfg);
   const zq=(ans-mu)/sd;return{text:lead+'What value separates the '+(top?'highest':'lowest')+' '+pct(q)+' of '+C.many+' from the rest?',cfg,ans,kind:'value',unit:C.u,tol:Math.max(.02*sd,Math.abs(ans)*.002),
    wrongs:[[2*mu-ans,'That value cuts off '+pct(q)+' on the other side. "'+(top?'Highest':'Lowest')+'" means the '+(top?'right':'left')+' tail.'],[zq,'That is the z-score. Turn it back into '+C.u+': x = μ + zσ.'],[-zq,'That is a z-score, and on the wrong side. Turn it back into '+C.u+': x = μ + zσ.'],[mu+sd*ST.qnorm(q)*(top?-1:1)*-1,'Check which tail you used.']]}}
  if(m==='between'){let a=cutAt(),b=cutAt();while(Math.abs(a-b)<sd*.4)b=cutAt();if(a>b)[a,b]=[b,a];const cfg={...base,mode:'between',a,b};const ans=probOf(cfg);
@@ -40,7 +41,7 @@ function genBinom(){const C=pk([
  {s:p=>pct(p)+' of seeds of a plant sprout. A gardener plants ',x:'seeds that sprout',ps:[.8,.85,.9],ns:[10,20],tail:' seeds.'},
  {s:p=>'In a large town, '+pct(p)+' of adults read a book last month. A survey picks ',x:'adults who read a book',ps:[.25,.3,.4,.45],ns:[10,25],tail:' adults at random.'},
  {s:p=>'A machine makes a defective part '+pct(p)+' of the time. An inspector checks ',x:'defective parts',ps:[.04,.05,.08,.1],ns:[15,40],tail:' parts at random.'}]);
- const p=pk(C.ps),n=rI(C.ns[0],C.ns[1]);const mean=n*p,sdv=Math.sqrt(n*p*(1-p));let k=Math.round(mean+(Math.random()*2.4-1.2)*sdv);k=Math.max(1,Math.min(n-1,k));
+ const p=pk(C.ps),n=rI(C.ns[0],C.ns[1]);const mean=n*p,sdv=Math.sqrt(n*p*(1-p));let k=Math.round(mean+(PRAND()*2.4-1.2)*sdv);k=Math.max(1,Math.min(n-1,k));
  const mode=pk(['eq','le','lt','ge','gt']);const base={k:'binom',n,p};const cfg={...base,mode,a:k};
  return{text:C.s(p)+n+C.tail+' What is the probability that the number of '+C.x+' is '+DPH[mode](k)+'?',cfg,ans:probOf(cfg),kind:'prob',
   wrongs:countWrongs(base,mode,k,'binom').concat([[probOf({...cfg,p:1-p}),'It looks like you used the chance of failure, 1 − p, as p.']])}}
@@ -51,11 +52,11 @@ function genGeom(){const C=pk([
  const w=countWrongs(base,mode,k,'geom');if(mode==='eq')w.unshift([Math.pow(1-p,k)*p,'The first success on trial '+k+' needs '+(k-1)+' failures first: (1 − p)^'+(k-1)+' × p.']);
  if(mode==='gt')w.push([probOf({...base,mode:'ge',a:k}),'"More than '+k+'" means the first '+k+' all fail, so P = (1 − p)^'+k+'.']);
  return{text:C.lead(p)+' What is the probability that '+C[mode](k)+'?',cfg,ans:probOf(cfg),kind:'prob',wrongs:w}}
-function genPval(){if(Math.random()<.5){const n=rI(8,30),df=n-1;const two=Math.random()<.5;const tail=pk([.008,.015,.02,.03,.04,.06,.08,.12]);let t=prRd(ST.qt(1-tail,df),2);const neg=two&&Math.random()<.4;if(neg)t=-t;
+function genPval(){if(PRAND()<.5){const n=rI(8,30),df=n-1;const two=PRAND()<.5;const tail=pk([.008,.015,.02,.03,.04,.06,.08,.12]);let t=prRd(ST.qt(1-tail,df),2);const neg=two&&PRAND()<.4;if(neg)t=-t;
   const cfg={k:'t',df,mode:'right',a:Math.abs(t)};const one=probOf(cfg);const ans=two?2*one:one;const wdf=probOf({...cfg,df:n});
   return{text:'A one-sample t-test on '+n+' people gives t = '+mN(t)+'. Find the P-value for the alternative Hₐ: μ '+(two?'≠':'>')+' μ₀.',cfg,ans,kind:'prob',extra:two?'This test is two-sided, so double the tail area: 2 × '+fPr(one)+' = '+fPr(ans)+'.':'Degrees of freedom are n − 1 = '+df+'.',
    wrongs:[[two?one:2*one,two?'The alternative is ≠, so the test is two-sided. Double the tail area.':'The alternative is >, so the test is one-sided. Do not double the tail area.'],[two?2*wdf:wdf,'Check the degrees of freedom: for a one-sample t-test, df = n − 1 = '+df+'.'],[1-one,'That is the area to the left. Use the area beyond '+mN(Math.abs(t))+'.'],[two?2*probOf({k:'norm',mu:0,sd:1,mode:'right',a:Math.abs(t)}):probOf({k:'norm',mu:0,sd:1,mode:'right',a:Math.abs(t)}),'That uses the Normal curve. With σ unknown, use the t distribution with df = '+df+'.']]}}
- const gof=Math.random()<.5;let df,txt,wdf,why;if(gof){const c=rI(3,7);df=c-1;wdf=c;txt='A chi-square goodness-of-fit test with '+c+' categories gives χ² = ';why='df = number of categories − 1 = '+df+'.'}
+ const gof=PRAND()<.5;let df,txt,wdf,why;if(gof){const c=rI(3,7);df=c-1;wdf=c;txt='A chi-square goodness-of-fit test with '+c+' categories gives χ² = ';why='df = number of categories − 1 = '+df+'.'}
  else{const r=rI(2,4),c=rI(2,4);df=(r-1)*(c-1);wdf=r*c-1;txt='A chi-square test of independence on a '+r+' × '+c+' table gives χ² = ';why='df = (rows − 1)(columns − 1) = '+df+'.'}
  const x=prRd(ST.qchisq(1-pk([.006,.012,.02,.035,.05,.08,.15,.25]),df),2);const cfg={k:'chisq',df,mode:'right',a:x};const ans=probOf(cfg);
  return{text:txt+gN(x)+'. Find the P-value.',cfg,ans,kind:'prob',extra:why,wrongs:[[1-ans,'That is the area to the left. The P-value of a chi-square test is the area to the right of χ².'],[probOf({...cfg,df:wdf}),'Check the degrees of freedom: '+why]]}}
@@ -66,7 +67,7 @@ function judge(q,raw){const s=String(raw).trim().replace(/,/g,'').replace(/^\./,
  const isPct=/%$/.test(s);const tol=tolOf(q);const near=(x,y)=>Math.abs(x-y)<=tol;
  if(q.kind==='prob'){if(isPct||v>1){if(near(v/100,q.ans))return{st:'pct'};if(v>1)return{st:'range'};v=v/100}if(v<0)return{st:'range'}}
  if(near(v,q.ans))return{st:'ok'};
- const w=q.wrongs.find(x=>isFinite(x[0])&&near(v,x[0])&&!near(x[0],q.ans));if(w)return{st:'named',msg:w[1]};
+ const w=q.wrongs.find(x=>isFinite(x[0])&&near(v,x[0])&&!near(x[0],q.ans));if(w)return{st:'named',msg:w[1],key:misKey(w[1])};
  return{st:'no'}}
 function solHTML(q){return withDist(q.cfg,()=>{const d=dsd();const cmd=tiCmd();
  return'<div class="chart" style="margin-top:12px">'+(d.cont?contChart():discChart())+'</div>'+(cmd&&cmd!=='1'?'<h4 style="margin-top:12px">On a TI-84</h4><div class="apa" style="font-family:\'Geist Mono\',monospace;font-size:14px">'+esc(cmd)+'</div>':'')+
@@ -97,3 +98,18 @@ function pracAfter(){const P=S.prac;
  const nx=$('#prNext');if(nx)nx.onclick=()=>{newProblem();render();setTimeout(()=>{const i=$('#prAns');if(i)i.focus()},0)};
  const cl=$('#prCalc');if(cl)cl.onclick=()=>{S.dist={...DS0,...P.q.cfg};S.dsTab='calc';render()}}
 function dsTabs(){const t=S.dsTab||'calc';return'<div class="pl-seg" role="tablist" aria-label="Mode" style="margin-top:14px">'+[['calc','Calculator'],['prac','Practice']].map(x=>'<button role="tab" data-dstab="'+x[0]+'" aria-selected="'+(t===x[0])+'" aria-pressed="'+(t===x[0])+'">'+x[1]+'</button>').join('')+'</div>'}
+
+/* ---- class mode: probability questions, seeded so each student gets their own numbers ---- */
+function misKey(m){const R=[[/Normal curve/,'normal'],[/Do not double/,'nodouble'],[/Double the tail/,'double'],[/degrees of freedom/,'df'],[/variance/,'variance'],[/z-score/,'z'],[/height of the curve/,'height'],[/only P\(|outside the interval/,'part'],[/opposite event/,'complement'],[/does not include|includes/,'boundary'],[/pdf|cdf/,'pdfcdf'],[/1 − p, as p/,'failp'],[/failures first|all fail/,'geomexp'],[/other side|area to the left|tail/,'tail']];const f=R.find(r=>r[0].test(m));return f?f[1]:'other'}
+const PMIS={tail:'used the wrong tail',variance:'used the variance instead of the standard deviation',z:'gave a z-score instead of the answer',height:'used normalpdf instead of normalcdf',part:'found only part of the area',boundary:'got the boundary wrong (< versus ≤)',pdfcdf:'mixed up pdf and cdf',complement:'mixed up an event and its complement',failp:'used 1 − p as p',geomexp:'used the wrong power in the geometric formula',double:'did not double a two-sided P-value',nodouble:'doubled a one-sided P-value',df:'used the wrong degrees of freedom',normal:'used the Normal curve instead of t'};
+function genSeeded(topic,seed){const save=PRAND;PRAND=rng(seed);try{const t=topic==='all'?pk(['norm','norm','binom','binom','geom','pval']):topic;const q=({norm:genNorm,binom:genBinom,geom:genGeom,pval:genPval})[t]();q.topic=t;return q}finally{PRAND=save}}
+function stuProb(st,q){return genSeeded(q.spec.topic,hashStr((st.seed||0)+':'+q.id))}
+function pracCheck(st,q,raw){const P=stuProb(st,q),r=judge(P,raw);
+ if(r.st==='ok')return{ok:true,msg:'Correct.'};if(r.st==='empty'||r.st==='nan')return{ok:false,msg:'Type a number.'};
+ if(r.st==='pct')return{ok:false,msg:'Right value, but give it as a proportion between 0 and 1.'};if(r.st==='range')return{ok:false,msg:'A probability is between 0 and 1.'};
+ if(r.st==='named')return{ok:false,msg:r.msg,mis:r.key};return{ok:false,msg:['binom','geom'].includes(P.topic)?'Not quite. Write the event with ≤ or ≥ first, then decide between pdf, cdf and 1 − cdf.':'Not quite. Sketch the curve, shade the area the question asks for, and try again.',mis:'other'}}
+function addProbModal(){let topic='all';modal('<h3>Add probability questions</h3><p class="note" style="margin:6px 0 10px">Each student gets their own numbers, and Statsmith names the mistake when an answer is wrong. The class view shows the most common mistake.</p><div class="pl-seg" role="group" aria-label="Topic">'+PTOPICS.map(t=>'<button data-pt="'+t[0]+'" aria-pressed="'+(t[0]==='all')+'">'+t[1]+'</button>').join('')+'</div><label class="f" for="pcnt" style="margin-top:12px">How many questions</label><input id="pcnt" type="number" min="1" max="10" value="3"><div class="row" style="margin-top:14px"><button class="btn sm acc" id="padd">Add to assignment</button></div>',(m,close)=>{
+  $$('[data-pt]',m).forEach(b=>b.onclick=()=>{topic=b.dataset.pt;$$('[data-pt]',m).forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+  $('#padd',m).onclick=()=>{const cnt=Math.max(1,Math.min(10,Math.round(+$('#pcnt',m).value||3)));if(!S.draft)S.draft=newDraft(S.D);const nm=PTOPICS.find(t=>t[0]===topic)[1];
+   for(let i=0;i<cnt;i++)S.draft.qs.push({id:'q'+Math.random().toString(36).slice(2,7),prompt:'Probability: '+nm.toLowerCase(),spec:{kind:'prob',topic},goal:null,o:{},parts:['prob']});
+   saveDraft();close();render();toast(cnt+' probability '+(cnt===1?'question':'questions')+' added')}})}
