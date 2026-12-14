@@ -42,7 +42,7 @@ function homeHTML(){return`
  <div class="feat">
   <div><h3>It explains itself</h3><p>Every result comes with what it means in everyday words, how big the effect is, and what the confidence interval says.</p></div>
   <div><h3>Assumption checks with a fix</h3><p>When a check fails, Statsmith says which test to use instead and switches with one click.</p></div>
-  <div><h3>Plan studies, find probabilities</h3><p>Plan a study works out how many people you need. Distributions shades any Normal, t, chi-square, binomial or geometric probability, with the TI-84 command and the work. All 130 reference results match SciPy and statsmodels.</p></div>
+  <div><h3>Plan studies, find probabilities</h3><p>Plan a study works out how many people you need. Distributions shades any Normal, t, chi-square, binomial or geometric probability with the TI-84 command and the work, and Practice gives endless problems that name the mistake. All 130 reference results match SciPy and statsmodels.</p></div>
   <div><h3>Assignments that grade themselves</h3><p>Teachers pick the questions. Students get instant feedback that names the mistake, not just "wrong".</p></div>
   <div><h3>Everyone gets their own numbers</h3><p>Each student works on a resampled copy of the class data, so one answer cannot be passed around.</p></div>
   <div><h3>See where the class is stuck</h3><p>The class view shows which question tripped people up and the most common mistake on it.</p></div>

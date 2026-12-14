@@ -126,10 +126,10 @@ function discChart(){const D=DSS(),c=distCalc();const W=560,H=250,M={l:44,r:12,t
  s+='<text x="'+(M.l+IW/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="12" fill="#666">'+(D.k==='binom'?'Number of successes':'Trial of the first success')+(hi<(D.k==='binom'?D.n:Infinity)&&D.k==='binom'?' (values outside are close to 0)':'')+'</text>';
  return'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Probability bars" font-family="Geist,system-ui,sans-serif">'+s+'</svg>'}
 /* ---- screen ---- */
-function distHTML(){const D=DSS(),d=dsd();const num=(id,v,lab,step,min,max,help)=>'<label class="pl-f"><span>'+lab+'</span><input type="number" inputmode="decimal" id="'+id+'" value="'+v+'" step="'+step+'"'+(min!=null?' min="'+min+'"':'')+(max!=null?' max="'+max+'"':'')+'>'+(help?'<small>'+help+'</small>':'')+'</label>';
+function distHTML(){if(S.dsTab==='prac')return pracHTML();const D=DSS(),d=dsd();const num=(id,v,lab,step,min,max,help)=>'<label class="pl-f"><span>'+lab+'</span><input type="number" inputmode="decimal" id="'+id+'" value="'+v+'" step="'+step+'"'+(min!=null?' min="'+min+'"':'')+(max!=null?' max="'+max+'"':'')+'>'+(help?'<small>'+help+'</small>':'')+'</label>';
  const modes=d.cont?[['left','Area to the left'],['right','Area to the right'],['between','Area between'],['inv','Find the value']]:[['eq','Exactly'],['le','At most (≤)'],['lt','Fewer than (<)'],['ge','At least (≥)'],['gt','More than (>)'],['between','Between']];
  const step=d.cont?'any':'1';
- return`<div class="wrap"><div style="padding:26px 0 4px"><div class="eyebrow">Distributions</div><h2 style="font:40px/1.1 'Instrument Serif',serif;margin:6px 0">Find any probability, and show your work</h2><p class="note" style="max-width:660px">The five distributions in AP Statistics, with the shaded picture, the exact calculator command and the work an AP grader looks for. Results match SciPy.</p></div>
+ return`<div class="wrap"><div style="padding:26px 0 4px"><div class="eyebrow">Distributions</div><h2 style="font:40px/1.1 'Instrument Serif',serif;margin:6px 0">Find any probability, and show your work</h2><p class="note" style="max-width:660px">The five distributions in AP Statistics, with the shaded picture, the exact calculator command and the work an AP grader looks for. Results match SciPy.</p>${dsTabs()}</div>
 <div class="lab"><section class="pane" aria-label="Distribution"><div class="hd"><h3>1. Distribution</h3></div><div class="bd">
  <div class="goals" role="group" aria-label="Distribution">${DISTS.map(x=>'<button class="goal" data-dist="'+x.k+'" aria-pressed="'+(D.k===x.k)+'"><div><b>'+x.t+'</b><span>'+x.s+'</span></div></button>').join('')}</div>
  <div class="pl-two">${D.k==='norm'?num('dMu',D.mu,'Mean (μ)','any')+num('dSd',D.sd,'Standard deviation (σ)','any','0'):D.k==='t'||D.k==='chisq'?num('dDf',D.df,'Degrees of freedom','any','0.1')+'<span></span>':D.k==='binom'?num('dN',D.n,'Number of trials (n)','1','1')+num('dP',D.p,'Chance of success (p)','any','0','1'):num('dP',D.p,'Chance of success (p)','any','0','1')+'<span></span>'}</div>
@@ -148,7 +148,7 @@ function distOut(){const D=DSS(),d=dsd(),el=$('#dsOut');if(!el)return;const c=di
  '<h4 style="margin-top:14px">Show your work</h4><div class="apa" id="dsWork">'+distWork().map(esc).join('<br>')+'</div>'+
  '<div class="copyrow"><button class="btn xs line" id="dsCopy">Copy work</button><button class="btn xs line" id="dsShare">Copy link to this problem</button></div>'+
  (tips.length?'<h4 style="margin-top:14px">Good to know</h4><div class="checks">'+tips.map(t=>'<div class="ck info"><i>i</i><span><b>'+esc(t[0])+'.</b> '+esc(t[1])+'</span></div>').join('')+'</div>':'')}
-function distAfter(){const D=DSS(),d=dsd();
+function distAfter(){if(S.dsTab==='prac'){pracAfter();return}const D=DSS(),d=dsd();$$('[data-dstab]').forEach(b=>b.onclick=()=>{S.dsTab=b.dataset.dstab;render()});
  $$('[data-dist]').forEach(b=>b.onclick=()=>{const k=b.dataset.dist;if(k===D.k)return;const n=DISTS.find(x=>x.k===k);Object.assign(D,{k,mode:n.cont?'left':'le'},n.def);render()});
  $$('[data-dmode]').forEach(b=>b.onclick=()=>{D.mode=b.dataset.dmode;render()});
  $$('[data-dside]').forEach(b=>b.onclick=()=>{D.side=b.dataset.dside;render()});
@@ -163,4 +163,4 @@ function distHash(h){const D={...DS0};h.slice(3).split('&').forEach(kv=>{const[k
  if(!DISTS.find(x=>x.k===D.k))return;Object.keys(DS0).forEach(k=>{if(typeof DS0[k]==='number'&&!isFinite(D[k]))D[k]=DS0[k]});
  const okM=DISTS.find(x=>x.k===D.k).cont?['left','right','between','inv']:['eq','le','lt','ge','gt','between'];if(!okM.includes(D.mode))D.mode=okM[0];if(!['left','right','middle'].includes(D.side))D.side='left';
  if(!(D.sd>0))D.sd=1;if(!(D.df>0))D.df=10;if(!(D.p>0&&D.p<1))D.p=.5;if(!(D.n>=1))D.n=10;D.n=Math.round(D.n);if(!(D.area>0&&D.area<1))D.area=.95;
- S.dist=D;go('dist')}
+ S.dist=D;S.dsTab='calc';go('dist')}
