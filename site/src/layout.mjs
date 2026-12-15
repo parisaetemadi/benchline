@@ -22,7 +22,7 @@ export const I = { // small line icons (24x24, stroke)
 };
 export const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const mark = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b2545"/><path d="M8 22h16" stroke="#8fe0c9" stroke-width="2.4" stroke-linecap="round"/><path d="M11 18V10M16 18V7M21 18v-5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`;
-const FAV = "data:image/svg+xml," + encodeURIComponent(mark.replace('aria-hidden="true"', 'xmlns="http://www.w3.org/2000/svg"'));
+export const FAVICON_SVG = mark.replace('aria-hidden="true"', 'xmlns="http://www.w3.org/2000/svg"');
 
 const NAV = [['clients.html','For clients'],['experts.html','For experts'],['how-it-works.html','How it works'],['trust.html','Trust'],['pricing.html','Pricing'],['about.html','About']];
 
@@ -40,7 +40,7 @@ export function page({ file, title, desc, body, schema }) {
 <meta property="og:type" content="website"><meta property="og:site_name" content="${BRAND}"><meta property="og:title" content="${full}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0b2545">
-<link rel="icon" href="${FAV}">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
 <link rel="stylesheet" href="styles.css">

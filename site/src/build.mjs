@@ -1,6 +1,6 @@
 // Builds the site into site/dist: node site/src/build.mjs
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
-import { page, SITE } from './layout.mjs'; import { PAGES } from './pages.mjs';
+import { page, SITE, BRAND, FAVICON_SVG } from './layout.mjs'; import { PAGES } from './pages.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), out = path.join(here, '../dist');
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out);
 for (const p of PAGES) fs.writeFileSync(path.join(out, p.file), page(p));
@@ -16,6 +16,9 @@ fs.copyFileSync(path.join(here, 'app.js'), path.join(out, 'app.js'));
     fs.writeFileSync(fp, fs.readFileSync(fp, 'utf8').replace('href="styles.css"', `href="styles.css?v=${vs}"`).replace('src="app.js"', `src="app.js?v=${va}"`));
   }
 }
+fs.writeFileSync(path.join(out, 'favicon.svg'), FAVICON_SVG);
+fs.writeFileSync(path.join(out, 'site.webmanifest'), JSON.stringify({ name: BRAND, short_name: BRAND, start_url: '/', display: 'standalone', background_color: '#ffffff', theme_color: '#0b2545',
+  icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }] }));
 fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.map((p) => `<url><loc>${SITE}${p.file === 'index.html' ? '/' : '/' + p.file.replace('.html', '')}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log(fs.readdirSync(out).map((f) => f + ' ' + fs.statSync(path.join(out, f)).size).join('\n'));

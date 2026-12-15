@@ -63,6 +63,7 @@ Standing rules from the owner (Parisa). Read this first. Don't re-ask her about 
 | `worker/src/redirect.js` | Old benchline address: 301 to the same page on Assaycall |
 | `worker/schema.sql` | D1 tables: experts, requests, messages, prospects, cache |
 | `worker/tools/og.py` | Makes the share image `site/src/og.png` (served at /og.png from GitHub) |
+| `worker/tools/icons.py` | Makes `site/src/icons/` (favicon.ico, app icons), served from GitHub like og.png; `favicon.svg` and `site.webmanifest` come from `build.mjs` |
 | `test/` | `npm test` |
 
 ## Deploy
