@@ -8,11 +8,12 @@
 //   Each row keeps its source link and the date found, as proof for Canada's anti-spam law (CASL).
 //   Nothing is ever emailed from here. The owner reads the list in the Cloudflare dashboard.
 // - Caches live in the D1 table "cache" (works on workers.dev, unlike the Cache API).
-import { OG_PNG_B64 } from './og.js';
+// - /og.png is served from the public GitHub repo (site/src/og.png) so the image needn't be bundled.
 
 const SITE = 'https://benchline.ridgeline-labs.workers.dev';
 const BRAND = 'Benchline';
 const CT = 'https://clinicaltrials.gov/api/v2/studies';
+const OG_SRC = 'https://raw.githubusercontent.com/parisaetemadi/benchline/main/site/src/og.png';
 const EUTILS = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils';
 const UA = { 'user-agent': `Benchline/1.0 (+${SITE})` };
 const H = 3600e3;
@@ -42,7 +43,10 @@ export function makeWorker(site) {
       const get = req.method === 'GET' || req.method === 'HEAD';
       const p = url.pathname.replace(/\/+$/, '') || '/';
       if (get) {
-        if (p === '/og.png') return bytes(req, Uint8Array.from(atob(OG_PNG_B64), (c) => c.charCodeAt(0)), 'image/png', 86400);
+        if (p === '/og.png') {
+          const r = await fetch(OG_SRC, { cf: { cacheTtl: 86400, cacheEverything: true } });
+          return r.ok ? plain(req, r.body, 'image/png', 86400) : new Response('not found', { status: 404 });
+        }
         if (p === '/robots.txt') return plain(req, ROBOTS, 'text/plain; charset=utf-8');
         if (p === '/llms.txt') return plain(req, llms(await trialList(env, ctx)), 'text/plain; charset=utf-8');
         if (p === '/sitemap.xml') return plain(req, await sitemap(site, req, env, ctx), 'application/xml');
@@ -63,7 +67,6 @@ export function makeWorker(site) {
 const BASE_HEAD = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'strict-transport-security': 'max-age=31536000' };
 const plain = (req, body, type, age = 3600) =>
   new Response(req.method === 'HEAD' ? null : body, { headers: { ...BASE_HEAD, 'content-type': type, 'cache-control': `public, max-age=${age}` } });
-const bytes = plain;
 
 const ROBOTS = `# Search and AI search crawlers are welcome.
 User-agent: *

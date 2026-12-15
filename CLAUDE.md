@@ -60,7 +60,7 @@ Standing rules from the owner (Parisa). Read this first. Don't re-ask her about 
 | `worker/src/site.js` | Serves the pages, saves the 3 forms to D1 |
 | `worker/src/grow.js` | Trial readout pages, SEO, and the expert-list job every 3 hours |
 | `worker/schema.sql` | D1 tables: experts, requests, messages, prospects, cache |
-| `worker/tools/og.py` | Makes the share image (`src/og.js`) |
+| `worker/tools/og.py` | Makes the share image `site/src/og.png` (served at /og.png from GitHub) |
 | `test/` | `npm test` |
 
 ## Deploy

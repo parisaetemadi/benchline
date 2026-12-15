@@ -1,4 +1,4 @@
-# Makes the 1200x630 share image (og.png) and writes it into src/og.js.
+# Makes the 1200x630 share image: site/src/og.png (served at /og.png via GitHub, see grow.js).
 # Run: python3 workers/benchline/tools/og.py
 import base64, io, os
 from PIL import Image, ImageDraw, ImageFont
@@ -35,6 +35,5 @@ d.text((80, 548), 'benchline.ridgeline-labs.workers.dev', font=ImageFont.truetyp
 img = img.quantize(colors=48, method=Image.Quantize.MEDIANCUT)
 buf = io.BytesIO(); img.save(buf, 'PNG', optimize=True)
 here = os.path.dirname(os.path.abspath(__file__))
-img.save('/tmp/og-preview.png')
-open(os.path.join(here, '../src/og.js'), 'w').write('// Share image (1200x630 PNG), made by tools/og.py. Do not edit.\nexport const OG_PNG_B64 = ' + repr(base64.b64encode(buf.getvalue()).decode()).replace("'", '"') + ';\n')
-print('og.png bytes', len(buf.getvalue()))
+img.save(os.path.join(here, '../../site/src/og.png'), optimize=True)
+print('og.png bytes', os.path.getsize(os.path.join(here, '../../site/src/og.png')))

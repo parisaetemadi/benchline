@@ -48,6 +48,7 @@ globalThis.fetch = async (u) => {
   if (u.startsWith('https://clinicaltrials.gov/api/v2/studies/')) return new Response('nf', { status: 404 });
   if (u.includes('esearch.fcgi')) return j({ esearchresult: { count: '40', idlist: ['41000001'] } });
   if (u.includes('efetch.fcgi')) return new Response(PUBMED);
+  if (u.endsWith('/site/src/og.png')) return new Response(fs.readFileSync(new URL('../site/src/og.png', import.meta.url)));
   throw new Error('unexpected fetch ' + u);
 };
 const env = { DB: d1() };
