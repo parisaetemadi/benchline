@@ -1,5 +1,5 @@
 # Makes the 1200x630 share image: site/src/og.png (served at /og.png via GitHub, see grow.js).
-# Run: python3 workers/benchline/tools/og.py
+# Run: python3 worker/tools/og.py
 import base64, io, os
 from PIL import Image, ImageDraw, ImageFont
 W, H = 1200, 630
@@ -26,12 +26,12 @@ for x, top in ((104, 113), (116, 104), (128, 121)):
 serif = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', 40)
 big = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', 64)
 sans = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 30)
-d.text((172, 104), 'Benchline', font=serif, fill='#ffffff')
+d.text((172, 104), 'Assaycall', font=serif, fill='#ffffff')
 d.text((80, 230), 'Biotech experts,', font=big, fill='#ffffff')
 d.text((80, 310), 'checked and on call', font=big, fill='#8fe0c9')
 d.text((80, 420), 'One-hour calls with doctors, scientists', font=sans, fill='#c7d6e8')
 d.text((80, 462), 'and former industry staff.', font=sans, fill='#c7d6e8')
-d.text((80, 548), 'benchline.ridgeline-labs.workers.dev', font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 22), fill='#7f95b0')
+d.text((80, 548), 'assaycall.ridgeline-labs.workers.dev', font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 22), fill='#7f95b0')
 img = img.quantize(colors=48, method=Image.Quantize.MEDIANCUT)
 buf = io.BytesIO(); img.save(buf, 'PNG', optimize=True)
 here = os.path.dirname(os.path.abspath(__file__))

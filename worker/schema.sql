@@ -1,4 +1,4 @@
--- Benchline database (Cloudflare D1, free plan). One table per form.
+-- Assaycall database (Cloudflare D1, free plan). One table per form.
 CREATE TABLE IF NOT EXISTS experts (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   created_at TEXT NOT NULL,
