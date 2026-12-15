@@ -1,12 +1,13 @@
 {
-  "name": "pitchin",
+  "name": "benchline",
   "private": true,
   "type": "module",
   "scripts": {
-    "db:local": "wrangler d1 execute pitchin --local --file=schema.sql",
-    "dev": "wrangler dev",
-    "test": "node test/smoke.mjs",
-    "deploy": "wrangler deploy"
+    "build": "node site/src/build.mjs && node worker/build.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "dev": "npm run build && wrangler dev -c worker/wrangler.jsonc",
+    "db:local": "wrangler d1 execute benchline --local -c worker/wrangler.jsonc --file=worker/schema.sql",
+    "deploy": "npm run build && wrangler deploy -c worker/wrangler.jsonc"
   },
   "devDependencies": { "wrangler": "^4" }
 }

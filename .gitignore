@@ -2,3 +2,6 @@ node_modules/
 .wrangler/
 .dev.vars
 .env
+# built by npm run build
+site/dist/
+worker/src/files.js

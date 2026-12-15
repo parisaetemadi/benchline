@@ -1,10 +1,12 @@
-# Pitch In
+# Benchline
 
-Ad-free sign-up sheets for volunteers, potlucks, schools and teams. See [PLAN.md](PLAN.md).
+Expert calls with checked biotech experts. Live at https://benchline.ridgeline-labs.workers.dev
 
 ```
 npm install
-npm run db:local
-npm run dev     # http://127.0.0.1:8787
-npm test        # smoke test against the dev server
+npm test        # build + tests (no network)
+npm run dev     # local server
+npm run deploy  # Cloudflare (free plan)
 ```
+
+See [CLAUDE.md](CLAUDE.md) for how the code is laid out and the rules for working on it.
