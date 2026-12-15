@@ -4,6 +4,8 @@ Standing instructions from the owner. Read this first; don't re-confirm them in 
 Copied from the token-saving rules in parisaetemadi/options/CLAUDE.md, plus this repo's own notes.
 
 ## Building websites (owner's standing instructions)
+- **Ideas only, don't build (since 2026-12-15).** "Maybe from now on just give me ideas and don't build the whole thing", "so we save money." Bring a researched shortlist (market size, competitors, chatbot risk, a pick) and stop there. Build nothing new unless she asks for a build. Keep research runs lean; scheduled runs do idea research only.
+- **Think much bigger.** "They're all tiny. I think we should think bigger": aim for markets with millions of users (consumers or very large professional groups), not single niches.
 - **Research first.** Before any design, feature or pricing choice, study the best existing products in that space. "Even for design or anything, always research the best ones out there."
 - **Hard to copy, done extremely well.** "It should be something good and not easily replaceable by AI, so it should be extremely well done." Top effort: "nowhere to better or perfect."
 - **Think big and smart.** "Build something way more complicated and harder so people easily cannot make the same." Skip simple tools (sign-up sheets, booking, scheduling); other websites already include them.
@@ -11,8 +13,8 @@ Copied from the token-saving rules in parisaetemadi/options/CLAUDE.md, plus this
 - **Users first.** It doesn't have to be a subscription: "getting users is very important", and selling it can come later.
 - **Website ideas page.** Every idea gets a short summary and a link on the main page; the link opens the full, polished website.
 - **Numbers for every site.** On the Website ideas page: market size, margins, competitors, marketing channels and how much marketing can be automated. "All visuals, graphs and quantitative."
-- **Work non-stop.** "If I'm not answering your question, I'm not on my laptop. Don't wait, continue and do more research and build more." Pick the sensible option, say which, keep going.
-- **Use the credit.** "We have credit so use it": spend the Claude Duet credit on deeper research and bigger builds.
+- **Work non-stop.** "If I'm not answering your question, I'm not on my laptop. Don't wait, continue and do more research." Pick the sensible option, say which, keep going (research only, per the rule above).
+- **Use the credit on research, not builds.** Earlier: "we have credit so use it". Now spend it on deeper idea research; building is paused to save money.
 - **Wait for her yes** before anything that costs money, signs her up for something, or makes a site public.
 - **Code lives here** (parisaetemadi/test). Merges happen on GitHub.
 - **Replies:** short and simple, with tables and visuals.
