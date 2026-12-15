@@ -92,13 +92,13 @@ export function idScan(checks) {
 /* Ring chart: share of the fee that goes to the expert. Values are ranges from public sources. */
 export function shareRing() {
   const C = 2 * Math.PI * 54, c2 = 2 * Math.PI * 38;
-  return `<figure class="ring2 play-on-view" role="img" aria-label="Share of the fee paid to the expert: large networks 15 to 25 percent, Benchline plan about 40 percent">
+  return `<figure class="ring2 play-on-view" role="img" aria-label="Share of the fee paid to the expert: large networks 15 to 25 percent, Assaycall plan about 40 percent">
   <svg viewBox="0 0 140 140" aria-hidden="true">
     <circle cx="70" cy="70" r="54" class="trk"/><circle cx="70" cy="70" r="54" class="arc us" style="--len:${(C * 0.4).toFixed(1)};--c:${C.toFixed(1)}"/>
     <circle cx="70" cy="70" r="38" class="trk"/><circle cx="70" cy="70" r="38" class="arc them" style="--len:${(c2 * 0.2).toFixed(1)};--c:${c2.toFixed(1)}"/>
     <text x="70" y="68" text-anchor="middle" class="big">~40%</text><text x="70" y="86" text-anchor="middle" class="sm">to the expert</text>
   </svg>
-  <figcaption><span class="lgi"><span class="lg us"></span>Benchline plan: ~40%</span><span class="lgi"><span class="lg them"></span>Big networks: 15–25%</span></figcaption>
+  <figcaption><span class="lgi"><span class="lg us"></span>Assaycall plan: ~40%</span><span class="lgi"><span class="lg them"></span>Big networks: 15–25%</span></figcaption>
 </figure>`;
 }
 

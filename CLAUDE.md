@@ -1,11 +1,11 @@
-# Benchline: rules for Claude
+# Assaycall: rules for Claude
 
 Standing rules from the owner (Parisa). Read this first. Don't re-ask her about them.
 
-## What Benchline is
+## What Assaycall is
 - An expert network for biotech: funds, investors and consultants pay for one-hour calls with checked doctors, scientists and former industry staff.
-- Starts with brain and nerve medicine, will grow to all of biotech. So the brand stays broad, not neuro-only. "Benchline" is a placeholder name and can change later (rename in `site/src/layout.mjs`).
-- Live (free Cloudflare): https://benchline.ridgeline-labs.workers.dev
+- Starts with brain and nerve medicine, will grow to all of biotech. So the brand stays broad, not neuro-only. Name: Assaycall (her pick, Dec 15, 2026; was Benchline). To rename, change `BRAND` and `SITE` in `site/src/layout.mjs`, `worker/src/grow.js` and `worker/src/indexnow.js`. No domain bought yet: buying one waits for her yes.
+- Live (free Cloudflare): https://assaycall.ridgeline-labs.workers.dev (Worker "assaycall"). The old address https://benchline.ridgeline-labs.workers.dev is a 301 redirect (Worker "benchline", code in `worker/src/redirect.js`, no cron). The D1 database keeps the name "benchline".
 - Getting users on both sides comes first. Selling or subscriptions can come later.
 
 ## How she wants the work done
@@ -18,7 +18,7 @@ Standing rules from the owner (Parisa). Read this first. Don't re-ask her about 
 - **Wait for her yes** before anything that costs money, signs her up for a service, posts publicly elsewhere, or sends emails or messages to people.
 - **Free only** unless she says otherwise: Cloudflare free plan, D1, no paid domains or tools.
 
-## New business ideas (outside Benchline)
+## New business ideas (outside Assaycall)
 - Ideas only, don't build, unless she asks for a build.
 - Think big: markets with millions of users or very large professional groups.
 - Each idea needs a real defence: data nobody else has, a network that grows with each user, or a hard-to-get licence or partner.
@@ -32,7 +32,7 @@ Standing rules from the owner (Parisa). Read this first. Don't re-ask her about 
 - Lead with the answer. No preamble, no recap.
 
 ## Git
-- This repo: `parisaetemadi/benchline` (was `test`). Merges happen on GitHub.
+- This repo: `parisaetemadi/benchline` (was `test`; repo name kept, the brand is Assaycall). Merges happen on GitHub.
 - Work on a branch, open a PR, merge it (squash). Auto-merge is on.
 - **Never watch a PR.** Don't call `subscribe_pr_activity`.
 - **One commit per session**, not per fix.
@@ -60,6 +60,7 @@ Standing rules from the owner (Parisa). Read this first. Don't re-ask her about 
 | `worker/src/site.js` | Serves the pages, saves the 3 forms to D1 |
 | `worker/src/grow.js` | Trial readout pages, SEO, and the expert-list job every 3 hours |
 | `worker/src/indexnow.js` | Daily IndexNow ping to Bing and others, plus the key file |
+| `worker/src/redirect.js` | Old benchline address: 301 to the same page on Assaycall |
 | `worker/schema.sql` | D1 tables: experts, requests, messages, prospects, cache |
 | `worker/tools/og.py` | Makes the share image `site/src/og.png` (served at /og.png from GitHub) |
 | `test/` | `npm test` |

@@ -56,12 +56,12 @@ globalThis.fetch = async (u, init) => {
 };
 const env = { DB: d1() };
 const ctx = { waitUntil() {} };
-const get = async (path, method = 'GET') => worker.fetch(new Request('https://benchline.ridgeline-labs.workers.dev' + path, { method }), env, ctx);
+const get = async (path, method = 'GET') => worker.fetch(new Request('https://assaycall.ridgeline-labs.workers.dev' + path, { method }), env, ctx);
 
 test('static pages get the trials link, share image and FAQ data', async () => {
   const home = await (await get('/')).text();
   assert.match(home, /<a href="\/trials">Trial readouts<\/a><\/nav>/);
-  assert.match(home, /og:image" content="https:\/\/benchline\.ridgeline-labs\.workers\.dev\/og\.png/);
+  assert.match(home, /og:image" content="https:\/\/assaycall\.ridgeline-labs\.workers\.dev\/og\.png/);
   assert.match(home, /"@type":"WebSite"/);
   const faq = await (await get('/faq')).text();
   assert.match(faq, /"@type":"FAQPage"/);
@@ -73,7 +73,7 @@ test('trial list, disease and trial pages', async () => {
   assert.equal(r.status, 200);
   assert.match(r.headers.get('content-security-policy') || '', /default-src/);
   const h = await r.text();
-  assert.match(h, /<title>Neuro trial readouts in the next 12 months \| Benchline<\/title>/);
+  assert.match(h, /<title>Neuro trial readouts in the next 12 months \| Assaycall<\/title>/);
   assert.match(h, /2 company-funded phase 2 and 3 trials/); // lung cancer dropped
   assert.match(h, /href="\/trials\/NCT01234567"/);
   assert.match(h, /href="\/styles\.css\?v=/); // relative links fixed for nested paths
@@ -104,7 +104,7 @@ test('sitemap, robots, llms.txt, og.png', async () => {
 });
 
 test('forms still save', async () => {
-  const r = await worker.fetch(new Request('https://benchline.ridgeline-labs.workers.dev/api/messages', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'A', email: 'a@b.co', message: 'hi' }) }), env, ctx);
+  const r = await worker.fetch(new Request('https://assaycall.ridgeline-labs.workers.dev/api/messages', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'A', email: 'a@b.co', message: 'hi' }) }), env, ctx);
   assert.deepEqual(await r.json(), { ok: true });
 });
 
@@ -128,8 +128,8 @@ test('IndexNow key file and daily ping', async () => {
   const day = new Date('2026-12-16T00:17:00Z');
   const n = await ping(env, day);
   assert.ok(n >= 15); // list + 12 disease pages + trials
-  assert.equal(indexnowBody.host, 'benchline.ridgeline-labs.workers.dev');
-  assert.ok(indexnowBody.urlList.includes('https://benchline.ridgeline-labs.workers.dev/trials/NCT01234567'));
+  assert.equal(indexnowBody.host, 'assaycall.ridgeline-labs.workers.dev');
+  assert.ok(indexnowBody.urlList.includes('https://assaycall.ridgeline-labs.workers.dev/trials/NCT01234567'));
   assert.equal(await ping(env, day), null); // once a day
   const next = await ping(env, new Date('2026-12-17T00:17:00Z'));
   assert.equal(next, 13); // nothing changed since: only the list pages
@@ -140,4 +140,11 @@ test('unknown trial path gives a 404 with working links', async () => {
   assert.equal(r.status, 404);
   const h = await r.text();
   assert.doesNotMatch(h, /href="(index|clients|contact)\.html/);
+});
+
+test('old benchline address sends people to the same page on the new address', async () => {
+  const { default: old } = await import('../worker/src/redirect.js');
+  const r = await old.fetch(new Request('https://benchline.ridgeline-labs.workers.dev/trials/als?x=1'));
+  assert.equal(r.status, 301);
+  assert.equal(r.headers.get('location'), 'https://assaycall.ridgeline-labs.workers.dev/trials/als?x=1');
 });

@@ -1,4 +1,4 @@
-// Benchline growth layer: wraps the site Worker (site.js) with free, automatic marketing.
+// Assaycall growth layer: wraps the site Worker (site.js) with free, automatic marketing.
 // - Trial readout pages from ClinicalTrials.gov (public registry), refreshed every 12 hours:
 //   /trials, /trials/<disease>, /trials/NCT00000000. Written for Google and AI search.
 // - SEO on every page: share image (/og.png), structured data (FAQ, website, breadcrumbs, trial),
@@ -10,12 +10,12 @@
 // - Caches live in the D1 table "cache" (works on workers.dev, unlike the Cache API).
 // - /og.png is served from the public GitHub repo (site/src/og.png) so the image needn't be bundled.
 
-const SITE = 'https://benchline.ridgeline-labs.workers.dev';
-const BRAND = 'Benchline';
+const SITE = 'https://assaycall.ridgeline-labs.workers.dev';
+const BRAND = 'Assaycall';
 const CT = 'https://clinicaltrials.gov/api/v2/studies';
 const OG_SRC = 'https://raw.githubusercontent.com/parisaetemadi/benchline/main/site/src/og.png';
 const EUTILS = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils';
-const UA = { 'user-agent': `Benchline/1.0 (+${SITE})` };
+const UA = { 'user-agent': `Assaycall/1.0 (+${SITE})` };
 const H = 3600e3;
 const LIST_FIELDS = 'NCTId,BriefTitle,Acronym,LeadSponsorName,Phase,Condition,PrimaryCompletionDate,PrimaryCompletionDateType,OverallStatus,EnrollmentCount,EnrollmentType,InterventionName,LastUpdatePostDate,OverallOfficialName,OverallOfficialAffiliation,OverallOfficialRole';
 const ONE_FIELDS = LIST_FIELDS + ',PrimaryOutcomeMeasure,PrimaryOutcomeTimeFrame,BriefSummary,LocationCountry';
@@ -431,14 +431,14 @@ async function pubmed(env, d, at) {
   let offset = 0;
   try { offset = JSON.parse((await env.DB.prepare('SELECT body FROM cache WHERE key=?').bind(key).first('body')) || '0'); } catch {}
   const term = `"${d.mesh}"[majr] AND "last 2 years"[dp] AND english[la] AND hasabstract`;
-  const s = await fetch(`${EUTILS}/esearch.fcgi?db=pubmed&retmode=json&tool=benchline&sort=pub_date&retmax=${PM_BATCH}&retstart=${offset}&term=${encodeURIComponent(term)}`, { headers: UA });
+  const s = await fetch(`${EUTILS}/esearch.fcgi?db=pubmed&retmode=json&tool=assaycall&sort=pub_date&retmax=${PM_BATCH}&retstart=${offset}&term=${encodeURIComponent(term)}`, { headers: UA });
   if (!s.ok) throw new Error('esearch ' + s.status);
   const sj = (await s.json()).esearchresult || {};
   const ids = sj.idlist || [];
   const next = ids.length && offset + PM_BATCH < Math.min(Number(sj.count) || 0, 600) ? offset + PM_BATCH : 0;
   await env.DB.prepare('INSERT OR REPLACE INTO cache (key, body, fetched_at) VALUES (?,?,?)').bind(key, String(next), Date.now()).run();
   if (!ids.length) return 0;
-  const f = await fetch(`${EUTILS}/efetch.fcgi?db=pubmed&retmode=xml&tool=benchline&id=${ids.join(',')}`, { headers: UA });
+  const f = await fetch(`${EUTILS}/efetch.fcgi?db=pubmed&retmode=xml&tool=assaycall&id=${ids.join(',')}`, { headers: UA });
   if (!f.ok) throw new Error('efetch ' + f.status);
   return insert(env, parsePubmed(await f.text()).map((x) => ({ at, name: x.name, email: x.email, aff: x.aff, area: d.name, source: 'pubmed', id: 'PMID' + x.pmid, url: `https://pubmed.ncbi.nlm.nih.gov/${x.pmid}/`, evidence: clip(x.title, 300) })));
 }

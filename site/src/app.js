@@ -1,7 +1,7 @@
-/* Benchline site script: menu, charts, and the three forms.
+/* Assaycall site script: menu, charts, and the three forms.
    Forms send to the site's server (/api/...). In the Claude preview they don't send. */
 (()=>{
-const BRAND=document.documentElement.dataset.brand||'Benchline';
+const BRAND=document.documentElement.dataset.brand||'Assaycall';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const EMAIL=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
