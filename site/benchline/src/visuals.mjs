@@ -98,7 +98,7 @@ export function shareRing() {
     <circle cx="70" cy="70" r="38" class="trk"/><circle cx="70" cy="70" r="38" class="arc them" style="--len:${(c2 * 0.2).toFixed(1)};--c:${c2.toFixed(1)}"/>
     <text x="70" y="68" text-anchor="middle" class="big">~40%</text><text x="70" y="86" text-anchor="middle" class="sm">to the expert</text>
   </svg>
-  <figcaption><span class="lg us"></span>Our plan, about 40%<br><span class="lg them"></span>Large networks, 15–25%</figcaption>
+  <figcaption><span class="lgi"><span class="lg us"></span>Benchline plan: ~40%</span><span class="lgi"><span class="lg them"></span>Big networks: 15–25%</span></figcaption>
 </figure>`;
 }
 
