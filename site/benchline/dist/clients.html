@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-brand="Benchline">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>For clients | Benchline</title>
+<meta name="description" content="Request one-hour calls with checked biotech experts for investment research, due diligence and strategy. Pay per call, no prepaid credits.">
+<link rel="canonical" href="https://benchline.quillbill.workers.dev/clients">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Benchline"><meta property="og:title" content="For clients | Benchline"><meta property="og:description" content="Request one-hour calls with checked biotech experts for investment research, due diligence and strategy. Pay per call, no prepaid credits."><meta property="og:url" content="https://benchline.quillbill.workers.dev/clients">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0b2545">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2032%2032%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%230b2545%22%2F%3E%3Cpath%20d%3D%22M8%2022h16%22%20stroke%3D%22%238fe0c9%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M11%2018V10M16%2018V7M21%2018v-5%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<link rel="stylesheet" href="styles.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="banner">Early access: <b>Benchline</b> is now taking expert sign-ups and call requests. Prices and terms are drafts.</div>
+<header class="site"><div class="wrap">
+  <a class="logo" href="index.html" aria-label="Benchline home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b2545"/><path d="M8 22h16" stroke="#8fe0c9" stroke-width="2.4" stroke-linecap="round"/><path d="M11 18V10M16 18V7M21 18v-5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Benchline</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mainnav">Menu</button>
+  <nav class="main" id="mainnav" aria-label="Main"><a href="clients.html" aria-current="page">For clients</a><a href="experts.html">For experts</a><a href="how-it-works.html">How it works</a><a href="trust.html">Trust</a><a href="pricing.html">Pricing</a><a href="about.html">About</a></nav>
+  <a class="btn cta-top" href="clients.html#request">Request a call</a>
+</div></header>
+<main id="main">
+
+<section class="hero"><div class="wrap split">
+  <div>
+    <div class="eyebrow">For investors and consultants</div>
+    <h1>Biotech answers from people who do the work</h1>
+    <p class="lede">Hear how doctors and scientists see a disease, a drug or a device before you invest or advise. Every expert is checked, every call is recorded, and you pay per call.</p>
+    <ul class="ticks"><li>See background, checks and conflict answers before you book</li><li>Pay only for calls you take, billed after the call</li><li>Your compliance team can review any recording</li></ul>
+  </div>
+  <div class="card" id="request" style="scroll-margin-top:90px">
+  <h3 style="font-size:22px">Request an expert call</h3>
+  <p class="muted small">Free to ask. You pay only for calls you take.</p>
+  <form id="reqForm" novalidate>
+    <label for="rq-topic">What do you want to understand?<span class="h">For example: how neurologists choose between two migraine drugs</span><textarea id="rq-topic" maxlength="2000"></textarea></label>
+    <div class="row2">
+      <label for="rq-area">Area<select id="rq-area"><option>Alzheimer's and dementia</option><option>Parkinson's and movement disorders</option><option>Epilepsy</option><option>Multiple sclerosis</option><option>ALS</option><option>Migraine and headache</option><option>Pain</option><option>Depression and anxiety</option><option>Schizophrenia and bipolar</option><option>Sleep</option><option>Stroke</option><option>Brain tumours</option><option>Rare neurological diseases</option><option>Neuro devices and brain-computer interfaces</option><option>Cancer</option><option>Immunology</option><option>Cardiology</option><option>Other biotech area</option></select></label>
+      <label for="rq-who">Expert you want<select id="rq-who"><option>Practising neurologist</option><option>Psychiatrist</option><option>Neurosurgeon</option><option>Doctor, other specialty</option><option>Neuroscience researcher</option><option>Other life science researcher</option><option>Former pharma or biotech staff</option><option>Pharmacist or nurse</option><option>Hospital buyer or administrator</option><option>Not sure</option></select></label>
+    </div>
+    <label for="rq-when">When<select id="rq-when"><option>This week</option><option>Next 2 weeks</option><option>This month</option></select></label>
+    <div class="row2">
+      <label for="rq-name">Your name<input id="rq-name" autocomplete="name" maxlength="200"></label>
+      <label for="rq-firm">Firm<input id="rq-firm" autocomplete="organization" maxlength="200"></label>
+    </div>
+    <label for="rq-email">Work email<input id="rq-email" type="email" autocomplete="email" maxlength="200"></label>
+    <div class="err" id="rqErr" role="alert" aria-live="polite"></div>
+    <button class="btn" type="submit" style="width:100%">Send request</button>
+    <p class="small muted" style="margin:12px 0 0">We use your details only to answer this request. See our <a href="privacy.html">privacy notice</a>.</p>
+  </form>
+  <div id="reqDone" class="done" hidden tabindex="-1"></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="head"><div class="eyebrow">Use cases</div><h2>What clients ask experts</h2></div>
+  <div class="grid g3"><div class="card"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4M4 20h16"/><path d="M8 16l3-4 3 2 5-7"/></svg></div><h3>Investment research</h3><p class="muted" style="margin:0">How do doctors see a new drug against current treatments? Who will switch, and why?</p></div><div class="card"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 14.5h7M9 18h4"/></svg></div><h3>Due diligence</h3><p class="muted" style="margin:0">Test a company's story with clinicians and former staff before a deal.</p></div><div class="card"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.5 14.6c2.2.2 3.8 1.6 4.5 4.4"/></svg></div><h3>Prescriber views</h3><p class="muted" style="margin:0">Learn how neurologists and psychiatrists choose treatments and what holds them back.</p></div><div class="card"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 14h9"/></svg></div><h3>Trial and science questions</h3><p class="muted" style="margin:0">Understand trial design, endpoints and what results mean, from researchers who know the field.</p></div><div class="card"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg></div><h3>Market access</h3><p class="muted" style="margin:0">Hear from hospital buyers, pharmacists and administrators on price, access and uptake.</p></div><div class="card"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.3 3.6 5.2 3.6 8.5s-1.1 6.2-3.6 8.5c-2.5-2.3-3.6-5.2-3.6-8.5S9.5 5.8 12 3.5z"/></svg></div><h3>Device adoption</h3><p class="muted" style="margin:0">Find out how clinics decide on new devices, and what training and billing they need.</p></div></div>
+</div></section>
+
+<section class="soft"><div class="wrap">
+  <div class="head"><div class="eyebrow">Compared</div><h2>How Benchline differs from large networks</h2></div>
+  <div class="tbl card" style="padding:0"><table>
+    <thead><tr><th scope="col"></th><th scope="col">Large general networks</th><th scope="col">Benchline</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Focus</th><td>Every industry</td><td class="yes">Biotech only, brain and nerve first</td></tr>
+      <tr><th scope="row">How you pay</th><td>Often prepaid credits or yearly contracts</td><td class="yes">Per call, after the call</td></tr>
+      <tr><th scope="row">Expert ID check</th><td>Varies</td><td class="yes">Live video ID for every expert</td></tr>
+      <tr><th scope="row">Recording</th><td>Often optional</td><td class="yes">Every call, with transcript</td></tr>
+      <tr><th scope="row">Intro price per hour</th><td>About $350 to $1,800</td><td class="yes">$600 (draft)</td></tr>
+    </tbody></table></div>
+  <p class="small muted" style="margin-top:12px">Public estimates of what clients pay per hour, by Woozle Research as quoted by Unanswered (2025). Real prices vary by contract.</p>
+</div></section>
+
+<section><div class="wrap narrow">
+  <div class="head"><h2>Client questions</h2></div>
+  <details><summary>How fast can I speak with an expert?</summary><div><p>We send profiles as soon as we find good matches. While we are building the network, some topics may take longer. We tell you up front.</p></div></details><details><summary>Can my compliance team review calls?</summary><div><p>Yes. Every call is recorded and transcribed, and your compliance team can review it.</p></div></details><details><summary>What can experts not talk about?</summary><div><p>Confidential information from their employer, trials they help run, and anything their topic block covers. Read the <a href="trust.html">rules</a>.</p></div></details><details><summary>Do I have to buy credits?</summary><div><p>No. You pay per call. Short calls are billed by the half hour.</p></div></details>
+</div></section>
+<section class="tight"><div class="wrap"><div class="cta-band"><div><h2>Ready to ask your question?</h2><p style="margin:0">It takes two minutes, and asking is free.</p></div><div class="ctas" style="margin:0"><a class="btn light" href="#request">Request a call</a></div></div></div></section>
+</main>
+<footer class="site"><div class="wrap">
+  <div class="grid g4">
+    <div><a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b2545"/><path d="M8 22h16" stroke="#8fe0c9" stroke-width="2.4" stroke-linecap="round"/><path d="M11 18V10M16 18V7M21 18v-5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Benchline</a><p style="margin-top:14px">Expert calls with checked biotech experts. Starting with brain and nerve medicine.</p></div>
+    <div><h4>Clients</h4><a href="clients.html">Why Benchline</a><a href="clients.html#request">Request a call</a><a href="pricing.html">Pricing</a><a href="how-it-works.html">How it works</a></div>
+    <div><h4>Experts</h4><a href="experts.html">Why join</a><a href="experts.html#join">Join as an expert</a><a href="trust.html">How we check experts</a><a href="faq.html">Questions</a></div>
+    <div><h4>Company</h4><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy (draft)</a><a href="terms.html">Terms (draft)</a></div>
+  </div>
+  <div class="base"><span>© <span id="yr">2026</span> Benchline. Early access.</span><span>Benchline does not give investment advice. Experts share their own views.</span></div>
+</div></footer>
+<input id="hp" class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<script src="app.js" defer></script>
+</body>
+</html>
