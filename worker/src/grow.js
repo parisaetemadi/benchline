@@ -8,12 +8,14 @@
 //   Each row keeps its source link and the date found, as proof for Canada's anti-spam law (CASL).
 //   Nothing is ever emailed from here. The owner reads the list in the Cloudflare dashboard.
 // - Caches live in the D1 table "cache" (works on workers.dev, unlike the Cache API).
-// - /og.png is served from the public GitHub repo (site/src/og.png) so the image needn't be bundled.
+// - /og.png and the icons (favicon.ico, icon-192/512.png, apple-touch-icon.png) are served from the
+//   public GitHub repo (site/src/) so the images needn't be bundled.
 
 const SITE = 'https://assaycall.com';
 const BRAND = 'Assaycall';
 const CT = 'https://clinicaltrials.gov/api/v2/studies';
-const OG_SRC = 'https://raw.githubusercontent.com/parisaetemadi/benchline/main/site/src/og.png';
+const RAW = 'https://raw.githubusercontent.com/parisaetemadi/benchline/main/site/src/';
+const IMGS = { '/og.png': ['og.png', 'image/png'], '/favicon.ico': ['icons/favicon.ico', 'image/x-icon'], '/icon-192.png': ['icons/icon-192.png', 'image/png'], '/icon-512.png': ['icons/icon-512.png', 'image/png'], '/apple-touch-icon.png': ['icons/apple-touch-icon.png', 'image/png'] };
 const EUTILS = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils';
 const UA = { 'user-agent': `Assaycall/1.0 (+${SITE})` };
 const H = 3600e3;
@@ -43,9 +45,9 @@ export function makeWorker(site) {
       const get = req.method === 'GET' || req.method === 'HEAD';
       const p = url.pathname.replace(/\/+$/, '') || '/';
       if (get) {
-        if (p === '/og.png') {
-          const r = await fetch(OG_SRC, { cf: { cacheTtl: 86400, cacheEverything: true } });
-          return r.ok ? plain(req, r.body, 'image/png', 86400) : new Response('not found', { status: 404 });
+        if (IMGS[p]) {
+          const r = await fetch(RAW + IMGS[p][0], { cf: { cacheTtl: 86400, cacheEverything: true } });
+          return r.ok ? plain(req, r.body, IMGS[p][1], 86400) : new Response('not found', { status: 404 });
         }
         if (p === '/robots.txt') return plain(req, ROBOTS, 'text/plain; charset=utf-8');
         if (p === '/llms.txt') return plain(req, llms(await trialList(env, ctx)), 'text/plain; charset=utf-8');

@@ -77,7 +77,7 @@ const bento = `<div class="bento">
 export const PAGES = [
 /* ---------------- HOME ---------------- */
 { file:'index.html', title:'Home', desc:`${B} connects investors and consultants with checked doctors, scientists and former industry staff for one-hour expert calls. Starting with brain and nerve medicine.`,
-schema:{'@context':'https://schema.org','@type':'Organization',name:B,url:SITE+'/',description:'Expert network for biotech and life science expert calls.'},
+schema:{'@context':'https://schema.org','@type':'Organization',name:B,url:SITE+'/',logo:SITE+'/icon-512.png',description:'Expert network for biotech and life science expert calls.'},
 body:`
 ${dhero('Expert network for biotech','Biotech experts, <em>checked</em> and on call','One-hour calls with doctors, scientists and former industry staff. Every expert checked on live video.', heroNet(),
 `<div class="ctas"><a class="btn glow-btn" href="clients.html#request">Request a call</a><a class="btn outline-light" href="experts.html#join">I'm an expert</a></div>
@@ -172,6 +172,17 @@ ${dhero('For doctors, scientists and industry staff','Get paid for what you alre
   <div class="head center rv"><div class="eyebrow">Who we're looking for</div><h2>Clinicians, scientists, industry</h2></div>
   ${tiles([['brain','Neurologists, psychiatrists, neurosurgeons'],['flask','Researchers and postdocs'],['card','Former pharma, biotech, device staff'],['lic','Pharmacists, nurses, trial staff'],['people','Hospital buyers'],['globe','Cancer, immunology, cardiology: next']])}
   <p class="small muted center" style="margin-top:18px">Postdocs: most universities allow paid consulting with your supervisor's OK. Visa holders may need extra approval.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="head center rv"><div class="eyebrow">Handled with care</div><h2>Your details stay with us</h2></div>
+  ${tiles([
+    ['id','Contact details private','Clients see your background, never your email or phone'],
+    ['people','You speak for yourself','Not for your employer'],
+    ['ban','Nothing confidential','We never ask for it, and clients agree not to'],
+    ['card','No selling of data','Not to anyone, ever'],
+  ],'t4')}
+  <p class="small muted center" style="margin-top:18px">Details in our <a href="privacy.html">privacy notice</a> and <a href="trust.html">expert rules</a>.</p>
 </div></section>
 
 <section class="soft"><div class="wrap narrow">

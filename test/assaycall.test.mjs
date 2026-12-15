@@ -1,7 +1,7 @@
 // End-to-end tests of the Worker in Node, with no network:
 // - D1 is faked with node:sqlite and the real worker/schema.sql.
 // - ClinicalTrials.gov and PubMed are faked with fixed sample answers.
-// Covers: static pages + SEO, trial list/disease/trial pages, sitemap, robots, llms.txt, og.png,
+// Covers: static pages + SEO, trial list/disease/trial pages, sitemap, robots, llms.txt, og.png, icons,
 // the forms still saving, the expert-list job (dedupe, sponsor staff skipped, emails parsed) and IndexNow.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -51,7 +51,8 @@ globalThis.fetch = async (u, init) => {
   if (u.startsWith('https://clinicaltrials.gov/api/v2/studies/')) return new Response('nf', { status: 404 });
   if (u.includes('esearch.fcgi')) return j({ esearchresult: { count: '40', idlist: ['41000001'] } });
   if (u.includes('efetch.fcgi')) return new Response(PUBMED);
-  if (u.endsWith('/site/src/og.png')) return new Response(fs.readFileSync(new URL('../site/src/og.png', import.meta.url)));
+  const raw = u.match(/\/main\/site\/src\/((?:icons\/)?[\w.-]+\.(?:png|ico))$/);
+  if (raw) return new Response(fs.readFileSync(new URL('../site/src/' + raw[1], import.meta.url)));
   throw new Error('unexpected fetch ' + u);
 };
 const env = { DB: d1() };
@@ -154,5 +155,22 @@ test('www and the workers.dev address send people to the same page on assaycall.
     const r = await worker.fetch(new Request(h + '/trials/als?x=1'), env, ctx);
     assert.equal(r.status, 301);
     assert.equal(r.headers.get('location'), 'https://assaycall.com/trials/als?x=1');
+  }
+});
+
+test('site icons and web manifest', async () => {
+  const home = await (await get('/')).text();
+  for (const h of ['/favicon.ico', '/favicon.svg', '/apple-touch-icon.png', '/site.webmanifest']) assert.ok(home.includes(`href="${h}"`), h);
+  assert.ok(home.includes('"logo":"https://assaycall.com/icon-512.png"'));
+  const svg = await get('/favicon.svg');
+  assert.equal(svg.headers.get('content-type'), 'image/svg+xml');
+  assert.ok((await svg.text()).startsWith('<svg'));
+  const man = await get('/site.webmanifest');
+  assert.equal(man.headers.get('content-type'), 'application/manifest+json');
+  assert.equal(JSON.parse(await man.text()).icons.length, 2);
+  for (const [p, t] of [['/favicon.ico', 'image/x-icon'], ['/icon-192.png', 'image/png'], ['/icon-512.png', 'image/png'], ['/apple-touch-icon.png', 'image/png']]) {
+    const r = await get(p);
+    assert.equal(r.status, 200, p); assert.equal(r.headers.get('content-type'), t, p);
+    assert.ok((await r.arrayBuffer()).byteLength > 1000, p);
   }
 });
