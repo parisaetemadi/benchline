@@ -1,5 +1,6 @@
 // Page content. Facts with numbers carry their public source. No made-up clients, experts or stats.
 import { BRAND as B, SITE, icon } from './layout.mjs';
+import { heroNet, marquee, stepAsk, stepScreen, stepCall, idScan, shareRing, brainVis, waveVis, receiptVis, timeline, tiles, earnVis } from './visuals.mjs';
 
 const AREAS = ["Alzheimer's and dementia","Parkinson's and movement disorders","Epilepsy","Multiple sclerosis","ALS","Migraine and headache","Pain","Depression and anxiety","Schizophrenia and bipolar","Sleep","Stroke","Brain tumours","Rare neurological diseases","Neuro devices and brain-computer interfaces","Cancer","Immunology","Cardiology","Other biotech area"];
 const ROLES = ['Neurologist','Psychiatrist','Neurosurgeon','Doctor, other specialty','Neuroscience researcher','Other life science researcher','Postdoc','Former pharma or biotech staff','Pharmacist','Nurse','Clinical trial staff','Hospital buyer or administrator','Other'];
@@ -54,111 +55,82 @@ const joinForm = `<div class="card" id="join" style="scroll-margin-top:90px">
   <p class="small muted" style="margin:12px 0 0">Only the ${B} team sees your answers. See our <a href="privacy.html">privacy notice</a>.</p>
 </div>`;
 
+const dhero = (eb, h1, lede, right, after = '') => `<section class="hx"><div class="glow g1"></div><div class="glow g2"></div><div class="wrap split">
+  <div class="rv"><div class="pill">${eb}</div><h1>${h1}</h1><p class="lede">${lede}</p>${after}</div>
+  <div class="rv" style="--d:.12s">${right}</div>
+</div></section>`;
+const dheroN = (eb, h1, lede, after = '') => `<section class="hx short"><div class="glow g1"></div><div class="wrap narrow center rv"><div class="pill">${eb}</div><h1>${h1}</h1>${lede ? `<p class="lede">${lede}</p>` : ''}${after}</div></section>`;
+const MQ = [['brain',"Alzheimer's"],['brain',"Parkinson's"],['brain','Epilepsy'],['brain','Multiple sclerosis'],['brain','ALS'],['brain','Migraine'],['clock','Sleep'],['shield','Stroke'],['chat','Depression'],['chat','Schizophrenia'],['flask','Neuro devices'],['globe','Brain-computer interfaces'],['flask','Cancer · next'],['shield','Immunology · next'],['chart','Cardiology · next']];
+const CHK = CHECKS.map(([k, t]) => [k, t]);
+const stepsBlock = `<div class="steps3">
+  <div class="st rv"><div class="st-n">1</div><h3>Ask</h3><p>Your question, the expert you want, your deadline.</p>${stepAsk}</div>
+  <div class="st rv" style="--d:.1s"><div class="st-n">2</div><h3>Pick</h3><p>Checked profiles with conflicts shown.</p>${stepScreen}</div>
+  <div class="st rv" style="--d:.2s"><div class="st-n">3</div><h3>Talk</h3><p>One hour, recorded, transcript after.</p>${stepCall}</div>
+</div>`;
+const bento = `<div class="bento">
+  <div class="bx b-wide rv"><div class="bx-t"><span class="pill sm">Biotech only</span><h3>Brain and nerve medicine first</h3><p>Then cancer, immunology and the rest of biotech.</p></div>${brainVis}</div>
+  <div class="bx rv" style="--d:.08s"><span class="pill sm">Pricing</span><h3>Pay per call</h3>${receiptVis}</div>
+  <div class="bx rv" style="--d:.16s"><span class="pill sm">Experts</span><h3>Experts keep more</h3>${shareRing()}<p class="src">Large-network share: Woozle Research via Unanswered. Ours is a plan.</p></div>
+  <div class="bx b-wide dk rv" style="--d:.24s"><div class="bx-t"><span class="pill sm">Compliance</span><h3>Every call recorded</h3><p>Rules shown at the start. Transcript after. Your compliance team can review it.</p></div>${waveVis}</div>
+</div>`;
+
 export const PAGES = [
 /* ---------------- HOME ---------------- */
 { file:'index.html', title:'Home', desc:`${B} connects investors and consultants with checked doctors, scientists and former industry staff for one-hour expert calls. Starting with brain and nerve medicine.`,
 schema:{'@context':'https://schema.org','@type':'Organization',name:B,url:SITE+'/',description:'Expert network for biotech and life science expert calls.'},
 body:`
-<section class="hero"><div class="wrap split">
-  <div>
-    <div class="eyebrow">Expert network for biotech</div>
-    <h1>Talk to a checked biotech expert this week</h1>
-    <p class="lede">${B} connects investors and consultants with doctors, scientists and former industry staff for one-hour calls. We confirm every expert's identity and licence on live video before their first call.</p>
-    <div class="ctas"><a class="btn" href="clients.html#request">Request an expert call</a><a class="btn ghost" href="experts.html#join">I'm an expert</a></div>
-    <div class="proof"><span>${icon('check')}Pay per call</span><span>${icon('check')}No prepaid credits</span><span>${icon('check')}Every call recorded</span></div>
-  </div>
-  <div class="panel" aria-label="Example of the checks on an expert profile">
-    <div class="who"><div class="avatar" aria-hidden="true">N</div><div><b style="color:var(--ink)">Example profile</b><div class="small muted">Neurologist · movement disorders</div></div></div>
-    <div class="row"><span>Live video ID check</span><span class="ok">Passed</span></div>
-    <div class="row"><span>Licence in public register</span><span class="ok">Found</span></div>
-    <div class="row"><span>Work history</span><span class="ok">Confirmed</span></div>
-    <div class="row"><span>Topics blocked</span><span>Own employer · Trial they run</span></div>
-    <div class="row"><span>Rules signed</span><span class="ok">Yes</span></div>
-    <p class="small muted" style="margin:10px 0 0">An illustration of what you see before you book. Not a real person.</p>
-  </div>
-</div></section>
+${dhero('Expert network for biotech','Biotech experts, <em>checked</em> and on call','One-hour calls with doctors, scientists and former industry staff. Every expert checked on live video.', heroNet(),
+`<div class="ctas"><a class="btn glow-btn" href="clients.html#request">Request a call</a><a class="btn outline-light" href="experts.html#join">I'm an expert</a></div>
+<div class="stats"><div><b>1 hr</b><span>calls</span></div><div><b>6</b><span>checks per expert</span></div><div><b>$0</b><span>to prepay</span></div></div>`)}
+
+<section class="mqs"><div class="wrap"><p class="mq-l">Areas we cover</p></div>${marquee(MQ)}</section>
 
 <section><div class="wrap">
-  <div class="head"><div class="eyebrow">Why ${B}</div><h2>Fewer, better checked experts in one field</h2><p class="lede">Big networks cover every industry. We go deep in biotech, check every expert in person, and charge per call.</p></div>
-  ${cards([
-    ['brain','Built for biotech','We start with brain and nerve medicine: drugs, devices and care. Then cancer, immunology and the rest of biotech.'],
-    ['id','Every expert checked live','AI-made fake experts have reached other networks. A live video ID check and licence lookup stop that.'],
-    ['card','Pay only for calls','No prepaid credits that expire, no yearly minimum. One invoice per call.'],
-    ['dollar','Experts keep more','We plan to pass about 40% of the fee to the expert. Better pay brings better experts.'],
-    ['shield','Compliance first','Signed rules, conflict checks, blocked topics and recorded calls, on every call.'],
-    ['clock','Fast matching','Send a question and get profiles to screen. You choose who to speak with.'],
-  ])}
+  <div class="head center rv"><div class="eyebrow">How it works</div><h2>Question to call in three steps</h2></div>
+  ${stepsBlock}
 </div></section>
 
 <section class="soft"><div class="wrap">
-  <div class="head"><div class="eyebrow">How it works</div><h2>From question to call in three steps</h2></div>
-  <div class="grid g3">
-    <div class="card"><div class="num">1</div><h3 style="margin-top:14px">Send your question</h3><p class="muted" style="margin:0">Tell us the topic, the kind of expert and your deadline.</p></div>
-    <div class="card"><div class="num">2</div><h3 style="margin-top:14px">Screen checked profiles</h3><p class="muted" style="margin:0">See each expert's background, checks and conflict answers. Pick who you want.</p></div>
-    <div class="card"><div class="num">3</div><h3 style="margin-top:14px">Take the call</h3><p class="muted" style="margin:0">A one-hour phone or video call, recorded, with a transcript after. Pay for that call only.</p></div>
-  </div>
-  <p style="margin-top:28px"><a href="how-it-works.html">See the full process →</a></p>
+  <div class="head rv"><div class="eyebrow">Why ${B}</div><h2>Deep in one field. Checked in person.</h2></div>
+  ${bento}
 </div></section>
 
-<section><div class="wrap split">
-  <div>
-    <div class="eyebrow">Areas</div><h2>Starting with brain and nerve medicine</h2>
-    <p class="lede">Brain and nerve drugs and devices are some of the hardest areas to judge from outside. That's where expert views help most.</p>
-    <ul class="ticks"><li>Alzheimer's, Parkinson's, epilepsy and multiple sclerosis</li><li>Migraine, pain, sleep and stroke</li><li>Depression, schizophrenia and bipolar</li><li>Neuro devices and brain-computer interfaces</li></ul>
-    <p class="muted">Next: cancer, immunology, cardiology and rare disease. Experts in any biotech area can <a href="experts.html#join">join now</a>.</p>
-  </div>
-  <div class="card">
-    <h3>Who you can speak with</h3>
-    <ul class="ticks"><li>Practising neurologists, psychiatrists and neurosurgeons</li><li>Researchers and postdocs in neuroscience and life science</li><li>Former pharma, biotech and device staff</li><li>Pharmacists, nurses and clinical trial staff</li><li>Hospital buyers and administrators</li></ul>
-    <p class="small muted" style="margin:0">We are building our expert network now, so the first calls may take longer to match.</p>
-  </div>
+<section class="dark trustx"><div class="glow g2"></div><div class="wrap split">
+  <div class="rv"><div class="eyebrow" style="color:#8fe0c9">Trust</div><h2>Six checks before any call</h2><p class="muted">AI-made fake experts are a new risk. A live ID check stops them.</p><a class="btn outline-light" href="trust.html">How we check experts</a></div>
+  <div class="rv" style="--d:.1s">${idScan(CHK)}</div>
 </div></section>
 
-<section class="dark"><div class="wrap">
-  <div class="head"><div class="eyebrow" style="color:#8fe0c9">Trust</div><h2>Six checks on every expert</h2><p class="muted">Insider trading cases in 2010–2012 showed what goes wrong without them. Today, AI-made impostors are the new risk.</p></div>
-  ${cards(CHECKS)}
-  <p style="margin-top:28px"><a href="trust.html">Read how we check experts →</a></p>
+<section><div class="wrap">
+  <div class="head center rv"><div class="eyebrow">Who you can speak with</div><h2>People who do the work</h2></div>
+  ${tiles([['brain','Neurologists'],['chat','Psychiatrists'],['shield','Neurosurgeons'],['flask','Researchers'],['card','Former pharma staff'],['lic','Pharmacists and nurses'],['doc','Trial staff'],['people','Hospital buyers']],'t4')}
 </div></section>
-
 ${ctaClient}`},
 
 /* ---------------- CLIENTS ---------------- */
 { file:'clients.html', title:'For clients', desc:`Request one-hour calls with checked biotech experts for investment research, due diligence and strategy. Pay per call, no prepaid credits.`,
 body:`
-<section class="hero"><div class="wrap split">
-  <div>
-    <div class="eyebrow">For investors and consultants</div>
-    <h1>Biotech answers from people who do the work</h1>
-    <p class="lede">Hear how doctors and scientists see a disease, a drug or a device before you invest or advise. Every expert is checked, every call is recorded, and you pay per call.</p>
-    <ul class="ticks"><li>See background, checks and conflict answers before you book</li><li>Pay only for calls you take, billed after the call</li><li>Your compliance team can review any recording</li></ul>
-  </div>
-  ${requestForm}
-</div></section>
+${dhero('For investors and consultants','Biotech answers from people who do the work','Checked experts. Recorded calls. Pay per call.', requestForm,
+`<div class="minis"><div class="mini">${icon('id')}<b>Checked live</b></div><div class="mini">${icon('rec')}<b>Recorded</b></div><div class="mini">${icon('card')}<b>Per call</b></div></div>`)}
 
 <section><div class="wrap">
-  <div class="head"><div class="eyebrow">Use cases</div><h2>What clients ask experts</h2></div>
-  ${cards([
-    ['chart','Investment research','How do doctors see a new drug against current treatments? Who will switch, and why?'],
-    ['doc','Due diligence','Test a company\'s story with clinicians and former staff before a deal.'],
-    ['people','Prescriber views','Learn how neurologists and psychiatrists choose treatments and what holds them back.'],
-    ['flask','Trial and science questions','Understand trial design, endpoints and what results mean, from researchers who know the field.'],
-    ['card','Market access','Hear from hospital buyers, pharmacists and administrators on price, access and uptake.'],
-    ['globe','Device adoption','Find out how clinics decide on new devices, and what training and billing they need.'],
+  <div class="head center rv"><div class="eyebrow">Use cases</div><h2>What clients ask experts</h2></div>
+  ${tiles([
+    ['chart','Investment research','Will doctors switch to a new drug?'],
+    ['doc','Due diligence','Test a company story before a deal'],
+    ['people','Prescriber views','How treatments get chosen'],
+    ['flask','Trial questions','Design, endpoints, what results mean'],
+    ['card','Market access','Price, access and uptake'],
+    ['globe','Device adoption','How clinics pick new devices'],
   ])}
 </div></section>
 
 <section class="soft"><div class="wrap">
-  <div class="head"><div class="eyebrow">Compared</div><h2>How ${B} differs from large networks</h2></div>
-  <div class="tbl card" style="padding:0"><table>
-    <thead><tr><th scope="col"></th><th scope="col">Large general networks</th><th scope="col">${B}</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Focus</th><td>Every industry</td><td class="yes">Biotech only, brain and nerve first</td></tr>
-      <tr><th scope="row">How you pay</th><td>Often prepaid credits or yearly contracts</td><td class="yes">Per call, after the call</td></tr>
-      <tr><th scope="row">Expert ID check</th><td>Varies</td><td class="yes">Live video ID for every expert</td></tr>
-      <tr><th scope="row">Recording</th><td>Often optional</td><td class="yes">Every call, with transcript</td></tr>
-      <tr><th scope="row">Intro price per hour</th><td>About $350 to $1,800</td><td class="yes">$600 (draft)</td></tr>
-    </tbody></table></div>
-  <p class="small muted" style="margin-top:12px">${SRC_PRICES}</p>
+  <div class="head center rv"><div class="eyebrow">Compared</div><h2>${B} vs large networks</h2></div>
+  <div class="vs rv">
+    <div class="vs-h"><span></span><span>Large networks</span><span class="us">${B}</span></div>
+    ${[['Focus','Every industry','Biotech only'],['Payment','Credits or yearly deals','Per call, after the call'],['Expert ID','Varies','Live video, every expert'],['Recording','Often optional','Every call'],['Per hour','About $350–1,800','$600 (draft)']].map(([a,b,c])=>`<div class="vs-r"><span>${a}</span><span class="no">${b}</span><span class="yes">${icon('check')}${c}</span></div>`).join('')}
+  </div>
+  <p class="small muted center" style="margin-top:14px">${SRC_PRICES}</p>
 </div></section>
 
 <section><div class="wrap narrow">
@@ -170,49 +142,39 @@ body:`
     ['Do I have to buy credits?','No. You pay per call. Short calls are billed by the half hour.'],
   ])}
 </div></section>
-${cta('Ready to ask your question?','It takes two minutes, and asking is free.','<a class="btn light" href="#request">Request a call</a>')}`},
+${cta('Ready to ask your question?','Two minutes. Asking is free.','<a class="btn light" href="#request">Request a call</a>')}`},
 
 /* ---------------- EXPERTS ---------------- */
 { file:'experts.html', title:'For experts', desc:`Doctors, scientists and former industry staff: get paid for one-hour calls about your field, at the rate you set. Free to join.`,
 body:`
-<section class="hero"><div class="wrap split">
-  <div>
-    <div class="eyebrow">For doctors, scientists and industry staff</div>
-    <h1>Get paid for what you already know</h1>
-    <p class="lede">Investors and strategy teams want to hear how real clinicians and scientists see a disease, a treatment or a device. Share your view in a one-hour call, at the rate you set.</p>
-    <ul class="ticks"><li>Free to join. Say no to any call.</li><li>No selling, no slides, no reports</li><li>We plan to pay you about 40% of the fee, more than large networks</li></ul>
-    <p class="small muted">Doctors on expert networks often get $200–500 an hour (Residency Advisor).</p>
-  </div>
-  ${joinForm}
-</div></section>
+${dhero('For doctors, scientists and industry staff','Get paid for what you already know','One-hour calls about your field, at the rate you set.', joinForm,
+`<div class="minis"><div class="mini">${icon('dollar')}<b>Your rate</b></div><div class="mini">${icon('ban')}<b>Say no any time</b></div><div class="mini">${icon('card')}<b>Free to join</b></div></div>
+<p class="small hx-note">Doctors on expert networks often get $200–500 an hour (Residency Advisor).</p>`)}
 
 <section><div class="wrap">
-  <div class="head"><div class="eyebrow">Why join</div><h2>Built around your time and your rules</h2></div>
-  ${cards([
-    ['dollar','You set your rate','Pick an hourly rate between $100 and $2,000. Change it any time.'],
-    ['clock','Short calls','Usually one hour, by phone or video, at a time that suits you.'],
-    ['chat','No prep','Answer questions from what you already know. No slides, no reports.'],
-    ['card','Paid fast','We aim to pay within 7 days of each call.'],
-    ['ban','Say no any time','Every request is an invitation. Decline anything for any reason.'],
-    ['shield','Protected by rules','Clients sign rules too. They can\'t ask for confidential information.'],
+  <div class="head center rv"><div class="eyebrow">Why join</div><h2>Your time, your rules</h2></div>
+  ${tiles([
+    ['dollar','You set your rate','$100 to $2,000 an hour'],
+    ['clock','Short calls','Usually one hour'],
+    ['chat','No prep','No slides, no reports'],
+    ['card','Paid fast','Within 7 days, our aim'],
+    ['ban','Say no any time','Every call is an invite'],
+    ['shield','Protected','Clients sign rules too'],
   ])}
 </div></section>
 
 <section class="soft"><div class="wrap split">
-  <div>
-    <div class="eyebrow">Pay</div><h2>What experts earn</h2>
-    <p>Large networks keep most of what clients pay. We plan to pass on a bigger share.</p>
-    <div class="bars" data-bars='${attr(SHARE)}' data-max="60"></div>
-    <p class="small muted">The 15–25% share is a public estimate by Woozle Research as quoted by Unanswered. Our share is a plan, not yet final.</p>
-  </div>
-  <div class="card">
-    <h3>Who we're looking for</h3>
-    <ul class="ticks"><li>Neurologists, psychiatrists and neurosurgeons</li><li>Neuroscience and life science researchers, including postdocs</li><li>Former pharma, biotech and device staff</li><li>Pharmacists, nurses and clinical trial staff</li><li>Hospital buyers and administrators</li><li>Experts in cancer, immunology and cardiology, for our next areas</li></ul>
-    <p class="small muted" style="margin:0">Postdocs and university staff: most universities allow paid consulting with your supervisor's OK. Stanford, for example, asks postdocs to get their faculty sponsor's permission, and visa holders may need extra approval.</p>
-  </div>
+  <div class="rv"><div class="eyebrow">Pay</div><h2>A bigger share of the fee</h2>${shareRing()}<p class="src">Large-network share: public estimate by Woozle Research as quoted by Unanswered. Ours is a plan, not final.</p></div>
+  <div class="rv" style="--d:.1s">${earnVis}</div>
 </div></section>
 
-<section><div class="wrap narrow">
+<section><div class="wrap">
+  <div class="head center rv"><div class="eyebrow">Who we're looking for</div><h2>Clinicians, scientists, industry</h2></div>
+  ${tiles([['brain','Neurologists, psychiatrists, neurosurgeons'],['flask','Researchers and postdocs'],['card','Former pharma, biotech, device staff'],['lic','Pharmacists, nurses, trial staff'],['people','Hospital buyers'],['globe','Cancer, immunology, cardiology: next']])}
+  <p class="small muted center" style="margin-top:18px">Postdocs: most universities allow paid consulting with your supervisor's OK. Visa holders may need extra approval.</p>
+</div></section>
+
+<section class="soft"><div class="wrap narrow">
   <div class="head"><h2>Expert questions</h2></div>
   ${faq([
     ['Is joining free?','Yes. Experts never pay anything.'],
@@ -222,52 +184,49 @@ body:`
     ['How do I get paid?','By bank transfer after each call. We aim to pay within 7 days.'],
   ])}
 </div></section>
-${cta('Join the network','About 5 minutes, and free.','<a class="btn light" href="#join">Join as an expert</a>')}`},
+${cta('Join the network','About 5 minutes. Free.','<a class="btn light" href="#join">Join as an expert</a>')}`},
 
 /* ---------------- HOW IT WORKS ---------------- */
 { file:'how-it-works.html', title:'How it works', desc:`How ${B} expert calls work for clients and experts: request, screen, call, pay. Every expert is checked and every call recorded.`,
 body:`
-<section class="hero"><div class="wrap narrow">
-  <div class="eyebrow">How it works</div><h1>Simple for clients, fair for experts</h1>
-  <p class="lede">One process for both sides, with checks and rules built in at every step.</p>
-</div></section>
-<section><div class="wrap split">
-  <div><div class="eyebrow">Clients</div><h2>For clients</h2>
-    <div class="grid" style="gap:18px">${[['Send your question','Topic, kind of expert and deadline. Two minutes.'],['Screen profiles','We send checked experts with their background, checks and conflict answers.'],['Book and talk','Pick a time. One-hour call by phone or video, recorded, with a transcript.'],['Pay for that call','One invoice per call. No credits. Rate the call so we keep quality high.']].map((s,i)=>`<div class="card" style="display:flex;gap:16px"><div class="num" style="flex:none">${i+1}</div><div><h3 style="margin:0 0 4px">${s[0]}</h3><p class="muted" style="margin:0">${s[1]}</p></div></div>`).join('')}</div>
-    <div class="ctas"><a class="btn" href="clients.html#request">Request a call</a></div>
-  </div>
-  <div><div class="eyebrow">Experts</div><h2>For experts</h2>
-    <div class="grid" style="gap:18px">${[['Sign up','Five short steps: about you, your areas, conflicts, licence and rate.'],['Get checked','A 10-minute video ID check, a licence lookup and a work history check.'],['Accept calls you want','We send invitations that fit your areas. Say yes or no.'],['Get paid','We aim to pay within 7 days of each call.']].map((s,i)=>`<div class="card" style="display:flex;gap:16px"><div class="num" style="flex:none;background:var(--accent)">${i+1}</div><div><h3 style="margin:0 0 4px">${s[0]}</h3><p class="muted" style="margin:0">${s[1]}</p></div></div>`).join('')}</div>
-    <div class="ctas"><a class="btn ghost" href="experts.html#join">Join as an expert</a></div>
-  </div>
+${dheroN('How it works','Simple for clients. Fair for experts.','Checks and rules built into every step.')}
+<section><div class="wrap">
+  <div class="head center rv"><div class="eyebrow">Clients</div><h2>Four steps to an answer</h2></div>
+  ${timeline([['chat','Ask','Topic, expert, deadline'],['people','Screen','Checked profiles'],['rec','Talk','1 hour, recorded'],['card','Pay','Per call, after']])}
+  <div class="ctas center"><a class="btn" href="clients.html#request">Request a call</a></div>
 </div></section>
 <section class="soft"><div class="wrap">
-  <div class="head"><h2>On every call</h2></div>
-  ${cards([['shield','Rules reminder','Both sides see the rules at the start of the call.'],['rec','Recorded','Every call is recorded and transcribed for compliance review.'],['ban','Blocked topics','Experts never discuss their employer\'s confidential plans or trials they run.'],['check','After the call','The expert confirms they kept to the rules. The client rates the call.']],'g4')}
+  <div class="head center rv"><div class="eyebrow">Experts</div><h2>Four steps to your first call</h2></div>
+  ${timeline([['doc','Sign up','5 short steps'],['id','Get checked','10-minute video ID'],['check','Accept','Only calls you want'],['dollar','Get paid','Within 7 days, our aim']])}
+  <div class="ctas center"><a class="btn ghost" href="experts.html#join">Join as an expert</a></div>
+</div></section>
+<section><div class="wrap">
+  <div class="head center rv"><div class="eyebrow">On every call</div><h2>What happens in the call</h2></div>
+  ${stepsBlock}
+  <div style="margin-top:40px">${tiles([['shield','Rules shown first'],['rec','Recorded'],['ban','Topics blocked'],['check','Expert confirms rules after']],'t4')}</div>
 </div></section>
 ${ctaClient}`},
 
 /* ---------------- TRUST ---------------- */
 { file:'trust.html', title:'Trust and compliance', desc:`How ${B} checks every expert and keeps calls compliant: live ID checks, licence lookups, conflict screens, signed rules and recorded calls.`,
 body:`
-<section class="hero"><div class="wrap narrow">
-  <div class="eyebrow">Trust and compliance</div><h1>Every expert is who they say they are</h1>
-  <p class="lede">Expert calls only work if clients can trust the expert and nobody shares what they shouldn't. Here's how we make sure.</p>
-</div></section>
+${dhero('Trust and compliance','Every expert is who they say they are','Six checks before any call. Rules on every call.', idScan(CHK))}
 <section><div class="wrap">
-  <div class="head"><h2>Six checks</h2></div>${cards(CHECKS)}
+  <div class="head center rv"><div class="eyebrow">The checks</div><h2>What each check does</h2></div>
+  ${tiles(CHECKS.map(([k,h,p])=>[k,h,p.split('. ')[0].replace(/\.$/,'')]))}
 </div></section>
-<section class="soft"><div class="wrap split">
-  <div><div class="eyebrow">Why it matters</div><h2>Two risks we design against</h2>
-    <h3>Insider information</h3><p>In 2012 the US SEC charged a case in which a neurologist leaked secret drug trial results through expert calls. It led to the strict rules networks use today: no confidential information, no talk about trials an expert runs, and recorded calls.</p>
-    <h3>Fake experts</h3><p>In 2026, Semafor reported that AI-made impostors had posed as experts at a large network. A live video ID check and a licence lookup are our answer.</p>
+<section class="soft"><div class="wrap">
+  <div class="head center rv"><div class="eyebrow">Why it matters</div><h2>Two risks we design against</h2></div>
+  <div class="risk rv">
+    <div class="rk"><div class="rk-y">2012</div><span class="tl-ic">${icon('ban')}</span><b>Insider information</b><span>The US SEC charged a case where a neurologist leaked secret trial results through expert calls.</span></div>
+    <div class="rk"><div class="rk-y">2026</div><span class="tl-ic">${icon('id')}</span><b>Fake experts</b><span>Semafor reported AI-made impostors posing as experts at a large network.</span></div>
   </div>
-  <div class="card"><h3>What we never do</h3><ul class="ticks"><li>Pass on confidential company information</li><li>Let experts talk about trials they help run</li><li>Sell expert or client data</li><li>Keep a copy of your photo ID</li><li>Hide a call from compliance review</li></ul></div>
+  <div style="margin-top:32px">${tiles([['ban','No confidential company info'],['flask','No talk about trials they run'],['card','No selling of data'],['id','No copy of your photo ID kept']],'t4')}</div>
 </div></section>
 <section><div class="wrap narrow">
-  <div class="head"><h2>Our rules <span class="tag">Draft for a lawyer to review</span></h2><p class="muted">These rules are drafts. A securities lawyer will review them before the first paid call.</p></div>
+  <div class="head"><h2>Our rules <span class="tag">Draft for a lawyer to review</span></h2><p class="muted">A securities lawyer will review these before the first paid call.</p></div>
   ${faq([
-    ['Expert rules','Do not share confidential information from any employer or company. Do not discuss trials you help run or results that are not public. Follow your employer\'s rules on outside work. Tell us about new conflicts straight away. End a call if a question crosses a line.'],
+    ['Expert rules','Do not share confidential information from any employer or company. Do not discuss trials you help run or results that are not public. Follow your employer\'s rules on outside work. Tell us about new conflicts straight away. End a call if asked for something you should not share.'],
     ['Client rules','Do not ask for confidential or non-public information. Do not ask about trials the expert helps run. Accept that calls are recorded. Report any call where an expert shared something they shouldn\'t have.'],
     ['Who can\'t take calls','Government staff who regulate or pay for the topic, unless their employer allows it in writing. Anyone who works for the company being discussed. Experts who help run the trial being discussed.'],
     ['Records we keep','Signed terms, conflict answers, ID check results (pass or fail only) and call recordings. We keep them for a period agreed with our lawyer, then delete them.'],
@@ -278,21 +237,18 @@ ${ctaClient}`},
 /* ---------------- PRICING ---------------- */
 { file:'pricing.html', title:'Pricing', desc:`${B} pricing: pay per expert call, no prepaid credits or yearly minimum. Intro rate $600 an hour (draft).`,
 body:`
-<section class="hero"><div class="wrap narrow center">
-  <div class="eyebrow">Pricing <span class="tag">Draft</span></div><h1>Pay per call. Nothing to prepay.</h1>
-  <p class="lede" style="margin:0 auto">One simple rate while we launch. You pay after each call.</p>
-</div></section>
-<section><div class="wrap split">
-  <div class="card" style="padding:36px">
+${dheroN('Pricing · draft','Pay per call. Nothing to prepay.','')}
+<section class="pull"><div class="wrap split">
+  <div class="price rv">
     <div class="small muted">Intro rate for new clients</div>
-    <div style="font:600 56px var(--serif);color:var(--ink);margin:6px 0">$600<span style="font-size:20px;color:var(--muted)"> / hour</span></div>
-    <ul class="ticks"><li>Billed after the call</li><li>No prepaid credits or yearly minimum</li><li>Recording and transcript included</li><li>Short calls billed by the half hour</li><li>Cancel free up to 24 hours before</li></ul>
+    <div class="pnum">$<span class="count" data-to="600">600</span><span> / hour</span></div>
+    <ul class="ticks"><li>Billed after the call</li><li>No credits or yearly minimum</li><li>Recording and transcript included</li><li>Short calls billed by the half hour</li><li>Free cancel up to 24 hours before</li></ul>
     <div class="ctas"><a class="btn" href="clients.html#request">Request a call</a></div>
-    <p class="small muted" style="margin:16px 0 0">Draft price. The final price is set before the first paid call.</p>
+    <p class="small muted" style="margin:16px 0 0">Draft price, set before the first paid call.</p>
   </div>
-  <div>
+  <div class="rv" style="--d:.1s">
     <h2 style="font-size:26px">What large networks charge per hour</h2>
-    <div class="bars" data-bars='${attr(PRICES)}' data-max="2000"></div>
+    <div class="bars play-on-view" data-bars='${attr(PRICES)}' data-max="2000"></div>
     <p class="small muted">${SRC_PRICES}</p>
   </div>
 </div></section>
@@ -305,16 +261,15 @@ ${ctaClient}`},
 /* ---------------- ABOUT ---------------- */
 { file:'about.html', title:'About', desc:`About ${B}: a new expert network for biotech, starting with brain and nerve medicine.`,
 body:`
-<section class="hero"><div class="wrap narrow">
-  <div class="eyebrow">About</div><h1>Better expert calls for biotech</h1>
-  <p class="lede">${B} is a new expert network. We think biotech investors deserve experts who are checked in person, and experts deserve a fair share of the fee.</p>
+${dheroN('About','Better expert calls for biotech','Checked experts for investors. A fair share for experts.')}
+<section><div class="wrap">
+  <div class="head center rv"><h2>What we believe</h2></div>
+  ${tiles([['shield','Trust is the product','A call is only useful if the expert is real'],['dollar','Experts\' time is valuable','Fair pay brings the best people'],['card','Simple pricing','Pay for what you use'],['brain','Depth over breadth','One field, done well']],'t4')}
 </div></section>
-<section><div class="wrap narrow">
+<section class="soft"><div class="wrap narrow rv">
   <h2>Why we started</h2>
-  <p>Expert calls help investors and consultants understand diseases, drugs and devices. But large networks cover every industry, often sell prepaid credits, and keep most of what clients pay. And as AI makes fake profiles easier, checking experts matters more than ever.</p>
-  <p>So we chose one field, biotech, and started with brain and nerve medicine, where expert views help most. We check every expert live, we charge per call, and we plan to pay experts more.</p>
-  <h2 style="margin-top:40px">What we believe</h2>
-  <ul class="ticks"><li><b>Trust is the product.</b> A call is only useful if the expert is real and the rules are kept.</li><li><b>Experts' time is valuable.</b> Fair pay brings the best people.</li><li><b>Simple pricing.</b> Pay for what you use, nothing more.</li><li><b>Honest about where we are.</b> We are early, and we will say so.</li></ul>
+  <p>Large networks cover every industry, often sell prepaid credits, and keep most of what clients pay. As AI makes fake profiles easier, checking experts matters more.</p>
+  <p>So we chose biotech, starting with brain and nerve medicine. We check every expert live, charge per call, and plan to pay experts more.</p>
   <div class="ctas"><a class="btn" href="contact.html">Contact us</a></div>
 </div></section>
 ${ctaClient}`},
@@ -323,7 +278,7 @@ ${ctaClient}`},
 { file:'faq.html', title:'Questions', desc:`Answers to common questions about ${B} expert calls, for clients and for experts.`,
 schema:null,
 body:`
-<section class="hero"><div class="wrap narrow"><div class="eyebrow">Questions</div><h1>Frequently asked questions</h1></div></section>
+${dheroN('Questions','Frequently asked questions','')}
 <section><div class="wrap narrow">
   <h2>Clients</h2>
   ${faq([['What is an expert call?','A one-hour phone or video call with a doctor, scientist or former industry worker, to hear their view on a topic you are researching.'],['How do I pay?','Per call, by invoice after the call. No prepaid credits.'],['Are calls recorded?','Yes, every call, with a transcript.'],['Which areas do you cover?','We start with brain and nerve drugs, devices and care, then add the rest of biotech, such as cancer, immunology and rare disease.'],['Does '+B+' give investment advice?','No. Experts share their own views. You make your own decisions.']])}
@@ -335,10 +290,7 @@ ${ctaClient}`},
 /* ---------------- CONTACT ---------------- */
 { file:'contact.html', title:'Contact', desc:`Contact ${B} about expert calls, joining as an expert, or partnerships.`,
 body:`
-<section class="hero"><div class="wrap split">
-  <div><div class="eyebrow">Contact</div><h1>Talk to us</h1><p class="lede">Questions about expert calls, joining, or working together. We reply by email.</p>
-    <ul class="ticks"><li>Clients: for a call, the <a href="clients.html#request">request form</a> is fastest</li><li>Experts: to join, use the <a href="experts.html#join">sign-up</a></li><li>Everything else: send a message here</li></ul></div>
-  <div class="card">
+${dhero('Contact','Talk to us','We reply by email.', `<div class="card">
     <form id="contactForm" novalidate>
       <div class="row2"><label for="ct-name">Your name<input id="ct-name" autocomplete="name" maxlength="200"></label><label for="ct-email">Email<input id="ct-email" type="email" autocomplete="email" maxlength="200"></label></div>
       <label for="ct-topic">About<select id="ct-topic">${opts(['A question as a client','A question as an expert','Partnership','Press','Something else'])}</select></label>
@@ -347,9 +299,8 @@ body:`
       <button class="btn" type="submit" style="width:100%">Send message</button>
     </form>
     <div id="ctDone" class="done" hidden tabindex="-1"></div>
-  </div>
-</div></section>`},
-
+  </div>`,
+`<div class="minis col"><a class="mini" href="clients.html#request">${icon('chat')}<b>Need a call?</b><span>Use the request form</span></a><a class="mini" href="experts.html#join">${icon('people')}<b>Want to join?</b><span>Use the expert sign-up</span></a><div class="mini">${icon('doc')}<b>Anything else</b><span>Send a message here</span></div></div>`)}`},
 /* ---------------- PRIVACY ---------------- */
 { file:'privacy.html', title:'Privacy notice (draft)', desc:`How ${B} collects, uses and protects personal information. Draft for legal review.`,
 body:`
