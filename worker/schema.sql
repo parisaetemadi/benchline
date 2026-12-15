@@ -25,3 +25,19 @@ CREATE TABLE IF NOT EXISTS messages (
   ip_hash TEXT
 );
 CREATE INDEX IF NOT EXISTS messages_ip ON messages(ip_hash, created_at);
+
+-- Growth layer (grow.js).
+-- Possible experts found in public sources. Nothing is sent from the site; the owner reviews them.
+-- found_at + source_url are the proof of where each address was published (Canada's anti-spam law).
+CREATE TABLE IF NOT EXISTS prospects (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  found_at TEXT NOT NULL,
+  name TEXT NOT NULL, email TEXT, affiliation TEXT, area TEXT,
+  source TEXT NOT NULL, source_id TEXT NOT NULL, source_url TEXT NOT NULL, evidence TEXT,
+  status TEXT NOT NULL DEFAULT 'new',
+  UNIQUE(name, source_id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS prospects_email ON prospects(email) WHERE email IS NOT NULL;
+CREATE INDEX IF NOT EXISTS prospects_area ON prospects(area, found_at);
+-- Cached copies of ClinicalTrials.gov answers and PubMed paging.
+CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, body TEXT NOT NULL, fetched_at INTEGER NOT NULL);

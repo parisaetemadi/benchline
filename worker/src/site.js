@@ -1,5 +1,5 @@
-// Benchline Worker: serves the site and saves its three forms to D1.
-// - GET /, /clients, /clients.html ...   pages from site/benchline/dist (packed into src/files.js)
+// Benchline site: serves the pages and saves its three forms to D1. Wrapped by grow.js (see index.js).
+// - GET /, /clients, /clients.html ...   pages from site/dist (packed into src/files.js by worker/build.mjs)
 // - POST /api/experts, /api/requests, /api/messages   save a form; JSON in, JSON out
 // - Nothing is ever read back out over the web: the owner reads submissions in the
 //   Cloudflare dashboard (D1 > benchline), so there is no admin page to break into.

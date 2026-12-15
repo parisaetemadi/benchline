@@ -1,4 +1,4 @@
-// Builds the site into ../dist: node site/benchline/src/build.mjs
+// Builds the site into site/dist: node site/src/build.mjs
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 import { page, SITE } from './layout.mjs'; import { PAGES } from './pages.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), out = path.join(here, '../dist');
