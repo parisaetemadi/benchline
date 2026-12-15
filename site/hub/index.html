@@ -144,6 +144,7 @@ const IDEAS=[
  {name:'Rostra',bot:'Medium',botWhy:'A chatbot can draft one assignment from a sheet, but not run the offers and refills.',status:'live',weak:8,ai:7.5,sum:'Matches teaching assistants to labs, tutorials and grading for a department: checks each TA\'s own class times, meets funded hours first, explains every pick, sends offers that TAs accept or decline, and refills a declined spot with the next best person.',pays:'University departments, $79 a month; free up to 10 TAs',beats:'No product to buy: Illinois, Waterloo, Toronto, Duke and UT Austin each built their own tool, and most departments use a spreadsheet',why:'Hard rules (clashes, union hours, budget) and a live offer process with real people. A chatbot can\'t run the term\'s hiring.',site:'https://claude.ai/artifact/1d2cse5Nw49groqkKBALR2'},
  {name:'Clearset',bot:'Medium',botWhy:'A chatbot with code tools can clean a file, but ethics boards often forbid uploading participant data, and it gives no risk proof or report.',status:'live',weak:8.5,ai:9,sum:'De-identifies study data so researchers can share it: finds names, contact details, ID numbers, dates and postal codes (also inside notes), measures how easy each person is to re-identify, searches thousands of settings for the one that keeps the most detail while meeting the rule, checks that results survive, and builds the deposit package with codebook, report and data statement.',pays:'Researchers $19 a month, labs $59, institutions from $4,800 a year; free up to 1,000 rows',beats:'ARX, Amnesia and sdcMicro are free but need an expert, hand-built rules or code; Privacy Analytics and other enterprise suites are quote only',why:'Real privacy maths (group sizes, risk, diversity), a search over thousands of options, and rules from NIH, the Tri-Agencies, Health Canada and HIPAA. A chatbot can\'t safely clean 1,000 rows or prove the risk.',site:'https://claude.ai/artifact/SKD8YBio9BZk6duRYmK7nG'},
  {name:'Statsmith',bot:'Low',botWhy:'Each student gets their own copy of the data, answers are checked against that copy, and it gives the same right answer every time, even where chatbots are blocked.',status:'live',weak:8,ai:8.5,sum:'A free statistics lab in the browser for AP Statistics and intro stats: paste data, pick a goal, and it suggests the right test, runs it, checks the assumptions and writes the APA sentence. Teachers turn any analysis into an assignment where every student gets their own data and step-by-step feedback. It runs the AP one- and two-proportion z-tests and goodness of fit, shades any Normal, t, chi-square, binomial or geometric probability with the TI-84 command and the work, gives endless practice problems that name the mistake (also as class assignments with each student\'s own numbers), Plan a study works out how many people a study needs, like G*Power but in the browser, and Epi 2×2 gives risk ratios, odds ratios, NNT and diagnostic-test accuracy with the results sentence.',pays:'Free now to win users. Later, teachers $12 a month for class history and gradebook export',beats:'JASP and jamovi need installing, which school Chromebooks block; jamovi Cloud\'s free plan queues and times out; MetricGate allows 10 free runs a month; SPSS is paid',why:'A real stats engine, checked against SciPy and statsmodels on 222 results, plus per-student data and auto-marking.',site:'https://claude.ai/artifact/3G6jSFCd6cE26azPhxXE33'},
+ {name:'Legible',bot:'Low',botWhy:'A chatbot can write poster text, but can\'t lay out a 48-inch poster, test it at reading distance, or make a print-ready PDF with a working QR code.',status:'live',weak:8,ai:8,sum:'Builds conference posters that people can read from across the room: you type your findings, it lays them out at real print size, checks every text size against walk-by and reading distance, flags long paragraphs, undefined acronyms, low contrast and small figures, adds a scannable QR code, and prints a full-size PDF and a one-page handout.',pays:'Free for students to win users; later a Lab plan of about $8 a month and a share of poster printing',beats:'BioRender charges $35 a month for a PDF and its free plan exports 72 DPI only; PowerPoint and Canva templates don\'t check whether text is readable at a distance',why:'Real print geometry (A0 to 56x42 inches), reading-distance maths for every text size, a QR encoder tested with 600 scans, and a fix list tied to each part of the poster. A chatbot gives text, not a print file.',site:'https://claude.ai/artifact/KKVceiazwF2mppsM8w3zQT'},
 ];
 const SKIP=[
  {name:'Systematic review screening',weak:5,ai:2,why:'AI already screens papers; Rayyan is cheap'},
@@ -216,6 +217,25 @@ const BIZ={
    ['Google Ads',150,80,'Auto bidding; cost per teacher is my estimate'],
    ['Teacher conferences (NCTM, ASA)',400,10,'Booth and travel; a person has to be there (estimate)']],
   growth:{start:40,add:40,refer:.06,perTeacher:100,months:12,note:'Estimate: 40 teachers a month from search and posts, each active teacher brings 6% of a new teacher a month, about 100 students per teacher. Summer breaks are ignored.'}
+ },
+ 'Legible':{
+  free:1,price:8,unit:'lab',hosting:.05,email:.05,support:.5,churn:.0205,churnNote:'education software churn: 22% a year (Lighter Capital 2025)',
+  counts:[['several million','conference posters made each year (Frontiers in Communication 2023)'],['21,093','people at one meeting, Neuroscience 2025 (SfN)'],['$35 a month','for a 300 DPI PDF from BioRender; its free plan exports 72 DPI only']],
+  market:[['30,000 human and life-science labs on the later $8 Lab plan (estimate)',30000*96,true],['A $3 share of 1 million printed posters a year (estimate)',1000000*3,true]],
+  comp:[
+   {n:'Legible',us:1,price:'free; later $8 a month per lab',pmo:0,pnote:'free for students',rating:null,rv:0},
+   {n:'BioRender poster builder',price:'$35 a month (Academic), $99 for a 5-seat lab',pmo:35,pnote:'free plan: 3 figures, 72 DPI, no publication use',rating:null,rv:0},
+   {n:'Canva',price:'free, Pro paid',pmo:0,rating:null,rv:0,note:'general design tool; no reading-distance or acronym checks'},
+   {n:'PowerPoint and PosterNerd templates',price:'free templates',pmo:0,rating:null,rv:0,note:'PosterNerd sells printing; no online editor'},
+   {n:'LaTeX (Overleaf, beamerposter)',price:'free',pmo:0,rating:null,rv:0,note:'needs code'},
+   {n:'Adobe Illustrator',price:'paid licence',pmo:null,rating:null,rv:0,note:'skilled designers only'}],
+  chan:[
+   ['Lab word of mouth (a QR code on every poster)',3,90,'Each poster is seen by hundreds at a meeting; colleagues ask what made it (estimate)'],
+   ['Search pages: poster size, text size, templates',8,80,'AI drafts the pages; a person checks each one (estimate)'],
+   ['Conference poster instructions from organisers',15,40,'Organisers can link a free checker; needs a person to ask (estimate)'],
+   ['University library and grad-school poster guides',20,50,'Libraries run poster workshops and list tools (estimate)'],
+   ['Google Ads',60,80,'Auto bidding; cost per user is my estimate']],
+  growth:{a:'labs',b:'poster makers',start:150,add:150,refer:.08,perTeacher:5,months:12,note:'Estimate: 150 new labs a month from search and guides, each active lab brings 8% of a new lab a month, about 5 poster makers per lab. Conference seasons are ignored.'}
  },
  'Clearset':{
   price:59,unit:'lab',hosting:.05,email:.20,support:6,churn:.0205,churnNote:'education software churn: 22% a year (Lighter Capital 2025)',
@@ -342,7 +362,8 @@ function econ(b){
 function growthChart(G){
  const rows=[];let t=G.start;for(let m=1;m<=G.months;m++){rows.push({m,t:Math.round(t),s:Math.round(t*G.perTeacher)});t=t*(1+G.refer)+G.add}
  const mx=Math.max(...rows.map(r=>r.s));
- const bars=rows.map(r=>`<div class="br"><div class="bl">Month ${r.m}</div><div class="bt" title="Month ${r.m}: ${r.t.toLocaleString()} teachers, ${r.s.toLocaleString()} students"><i class="us" style="width:${Math.max(2,r.s/mx*100)}%"></i><b>${r.s.toLocaleString()} students · ${r.t.toLocaleString()} teachers</b></div></div>`).join('');
+ const A=G.a||'teachers',B=G.b||'students';
+ const bars=rows.map(r=>`<div class="br"><div class="bl">Month ${r.m}</div><div class="bt" title="Month ${r.m}: ${r.t.toLocaleString()} ${A}, ${r.s.toLocaleString()} ${B}"><i class="us" style="width:${Math.max(2,r.s/mx*100)}%"></i><b>${r.s.toLocaleString()} ${B} · ${r.t.toLocaleString()} ${A}</b></div></div>`).join('');
  return `<div class="chart wide"><h4>Users first: free users over the first year (estimate)</h4>${bars}<p class="tiny">${esc(G.note)}</p></div>`;
 }
 function panel(name){

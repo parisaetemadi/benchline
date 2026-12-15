@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Legible</title>
+<meta name="claude:search" content="Legible is a free research poster builder that runs in the browser. You type your title, main finding, sections and figures; it lays them out at A0, A1 or US conference sizes, checks that every line is big enough to read from the aisle, flags overflowing columns, low-resolution figures and undefined acronyms, makes a QR code to your paper, and exports a print-ready PDF with no watermark. A walk-by view shows how the poster looks from 1 to 6 metres away.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceef2;--panel:#fff;--ink:#16181d;--ink2:#4a505c;--ink3:#6e7482;--line:#e1e4ea;--line2:#ccd1da;--acc:#3446c4;--acc2:#24339a;--accbg:#e9ecfb;--good:#1b7a3d;--goodbg:#e4f4e8;--bad:#b42318;--badbg:#fdeceb;--warn:#8a5a00;--warnbg:#fcf3dc;--r:12px;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #7d8cf0;outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{display:flex;align-items:baseline;gap:8px;margin-right:8px}
+.logo b{font:600 24px/1 Fraunces,Georgia,serif;letter-spacing:-.01em}
+.logo span{color:var(--ink3);font-size:13px}
+.top .sp{flex:1}
+.btn{border:1px solid var(--line2);background:#fff;border-radius:9px;padding:7px 12px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--ink3)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{background:var(--acc2)}
+.btn.xs{padding:4px 9px;font-size:13px;border-radius:7px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--accbg)}
+.sel{border:1px solid var(--line2);border-radius:9px;padding:6px 8px;background:#fff;font-size:14px}
+.app{display:grid;grid-template-columns:minmax(340px,430px) 1fr;min-height:calc(100vh - 58px)}
+.side{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px}
+.tabs button{border:0;background:none;padding:11px 12px;font-weight:700;color:var(--ink3);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs .n{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;font-size:12px;margin-left:5px;background:var(--badbg);color:var(--bad)}
+.tabs .n.ok{background:var(--goodbg);color:var(--good)}
+.pane{padding:16px;overflow:auto;flex:1}
+.f{display:block;margin-bottom:14px}
+.f>span{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:13.5px;margin-bottom:4px}
+.f>span em{font-style:normal;font-weight:400;color:var(--ink3);font-size:12.5px}
+.f input,.f textarea,.f select{width:100%;border:1px solid var(--line2);border-radius:9px;padding:8px 10px;background:#fff}
+.f textarea{resize:vertical;min-height:70px;line-height:1.45}
+.f small{display:block;color:var(--ink3);font-size:12.5px;margin-top:4px}
+.f .cnt.over{color:var(--bad);font-weight:700}
+.sec{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:12px;background:#fcfcfd}
+.sec .row{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.sec .row input{flex:1;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.h{font:600 18px/1.2 Fraunces,Georgia,serif;margin:6px 0 10px}
+.note{color:var(--ink2);font-size:13.5px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:#fff;padding:6px 11px;font-weight:700;font-size:13.5px;color:var(--ink2)}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:64px;border:2px solid var(--line);border-radius:10px;padding:4px;background:#fff;font-size:11.5px;text-align:center}
+.sw i{display:block;height:28px;border-radius:6px;margin-bottom:3px}
+.sw[aria-pressed=true]{border-color:var(--acc)}
+.figs{display:grid;gap:10px}
+.fig{display:grid;grid-template-columns:72px 1fr;gap:10px;border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.fig .th{width:72px;height:72px;border-radius:8px;background:#f1f2f5 center/contain no-repeat;display:grid;place-items:center;font-size:11px;color:var(--ink3);overflow:hidden}
+.fig .th svg{width:100%;height:100%}
+.drop{border:2px dashed var(--line2);border-radius:var(--r);padding:16px;text-align:center;color:var(--ink2);background:#fafbfc}
+.drop.on{border-color:var(--acc);background:var(--accbg)}
+.stage{position:relative;overflow:auto;display:flex;flex-direction:column;min-width:0}
+.bar{display:flex;align-items:center;gap:12px;padding:8px 16px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#f6f7f9;font-size:13.5px}
+.bar label{display:flex;align-items:center;gap:8px;font-weight:700}
+.bar input[type=range]{width:150px;accent-color:var(--acc)}
+.canvas{flex:1;display:grid;place-items:center;padding:28px;overflow:auto}
+.frame{position:relative;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 40px rgba(20,24,40,.18);background:#fff}
+.frame.walk{filter:blur(var(--blur,0px))}
+.score{display:flex;align-items:center;gap:14px;padding:14px;border-radius:var(--r);background:#f6f7f9;margin-bottom:14px}
+.ring{--p:0;width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--c,var(--good)) calc(var(--p)*1%),#e2e5ea 0);display:grid;place-items:center;flex:none}
+.ring b{width:50px;height:50px;border-radius:50%;background:#f6f7f9;display:grid;place-items:center;font-size:19px}
+.iss{border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.iss.err{border-left-color:var(--bad)}.iss.ok{border-left-color:var(--good)}.iss.info{border-left-color:#8a93a6}
+.iss b{display:block;font-size:14px}
+.iss p{margin:3px 0 0;color:var(--ink2);font-size:13.5px}
+.iss button{margin-top:6px}
+.meas{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.meas td,.meas th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
+.meas th{color:var(--ink3);font-weight:700}
+.meas td.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.ok{background:var(--goodbg);color:var(--good)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.err{background:var(--badbg);color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;z-index:99;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(15,18,28,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.modal>div{background:#fff;border-radius:16px;max-width:560px;width:100%;padding:22px;max-height:90vh;overflow:auto}
+.modal h3{font:600 22px/1.2 Fraunces,Georgia,serif;margin:0 0 8px}
+.modal ol{padding-left:20px}
+.modal li{margin-bottom:6px}
+.hl{outline:4px solid rgba(180,35,24,.85);outline-offset:-4px;background-image:repeating-linear-gradient(135deg,rgba(180,35,24,.08) 0 10px,transparent 10px 20px)}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line)}.canvas{padding:14px}.hide-s{display:none}}
+
+/* ---------- the poster ---------- */
+.pst,.pst *{box-sizing:border-box}
+.pst{position:relative;overflow:hidden;background:var(--pbg);color:var(--ptx);font-family:var(--pff);display:flex;flex-direction:column;padding:var(--pad);gap:var(--gap);font-size:var(--fB);line-height:1.32}
+.pst *{margin:0}
+.pst .ttl{font-size:var(--fT);line-height:1.08;font-weight:700;letter-spacing:-.01em}
+.pst .aut{font-size:var(--fA);margin-top:.35em}
+.pst .aff{font-size:var(--fAf);color:var(--pmut);margin-top:.2em}
+.pst .claim{font-size:var(--fC);line-height:1.06;font-weight:700;letter-spacing:-.015em}
+.pst .claim em{font-style:normal;color:var(--pacc)}
+.pst .sh{font-size:var(--fH);color:var(--pacc);font-weight:700;line-height:1.1;margin:0 0 .3em}
+.pst .sx p{margin:0 0 .45em}
+.pst .sx ul{margin:0 0 .45em;padding-left:1.05em}
+.pst .sx li{margin-bottom:.25em}
+.pst .sx li::marker{color:var(--pacc)}
+.pst .sx strong{font-weight:700}
+.pst .s{break-inside:avoid;margin-bottom:var(--gap)}
+.pst .flow{min-height:0;overflow:hidden}
+.pst figure{break-inside:avoid;margin:0 0 var(--gap)}
+.pst figure img,.pst figure svg{display:block;width:100%;height:auto}
+.pst figcaption{font-size:var(--fCap);color:var(--pmut);margin-top:.3em;line-height:1.3}
+.pst .kf{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.pst .kf img,.pst .kf svg{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;margin:0 auto;min-height:0;flex:0 1 auto}
+.pst .kf svg{width:100%}
+.pst .qr{display:flex;gap:.7em;align-items:center}
+.pst .qr svg{width:var(--qr);height:var(--qr);flex:none}
+.pst .qr div{font-size:var(--fCap);line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.pst .qr b{display:block;font-size:var(--fB)}
+.pst .refs{font-size:var(--fR);color:var(--pmut);line-height:1.3}
+.pst .refs ol{padding-left:1.2em}
+.pst .logos{display:flex;gap:var(--gap);align-items:center}
+.pst .logos img{height:var(--logo);width:auto;max-width:calc(var(--logo)*3)}
+.pst .band{background:var(--pband);margin:calc(var(--pad)*-1) calc(var(--pad)*-1) 0;padding:var(--pad);display:flex;gap:var(--gap);align-items:center;justify-content:space-between}
+.pst .strip{background:var(--pacc);color:var(--pon);padding:calc(var(--pad)*.55) var(--pad);margin:0 calc(var(--pad)*-1);font-weight:700}
+.pst .strip .claim em{color:inherit;text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.12em}
+.pst .foot{display:flex;gap:var(--gap);align-items:flex-end;justify-content:space-between;border-top:var(--rule) solid var(--pline);padding-top:calc(var(--gap)*.8)}
+.pst .foot .refs{flex:1}
+.pst .contact{font-size:var(--fCap);color:var(--pmut)}
+.pst .ph{border:var(--rule) dashed var(--pline);border-radius:.4em;display:grid;place-items:center;color:var(--pmut);font-size:var(--fCap);min-height:30%;padding:1em;text-align:center}
+.pst .ex{position:absolute;right:var(--pad);top:calc(var(--pad)*.35);font-size:var(--fCap);color:var(--pmut);opacity:.7}
+/* claim-centre layout */
+.pst.L-claim .grid{flex:1;min-height:0;display:grid;gap:calc(var(--gap)*1.6)}
+.pst.L-claim.land .grid{grid-template-columns:27fr 46fr 27fr}
+.pst.L-claim .col{min-height:0;display:flex;flex-direction:column;gap:var(--gap)}
+.pst.L-claim .mid{background:var(--pband);margin:calc(var(--pad)*-1) 0;padding:var(--pad) calc(var(--pad)*.9);justify-content:flex-start;gap:calc(var(--gap)*1.3)}
+.pst.L-claim .col .flow{flex:1}
+.pst.L-claim.port .grid{grid-template-rows:auto minmax(0,1.15fr) minmax(0,1fr) auto;grid-template-columns:1fr}
+.pst.L-claim.port .mid{background:transparent;margin:0;padding:0}
+.pst.L-claim.port .flow2{columns:2;column-gap:calc(var(--gap)*1.6);column-fill:balance;min-height:0;overflow:hidden}
+/* classic layout */
+.pst.L-classic .flow{flex:1;column-gap:calc(var(--gap)*1.6);column-fill:balance;column-rule:var(--rule) solid var(--pline)}
+.pst.L-classic.land .flow{columns:3}
+.pst.L-classic.port .flow{columns:2}
+/* billboard layout */
+.pst.L-board .hero{display:flex;flex-direction:column;gap:calc(var(--gap)*.6)}
+.pst.L-board .body{flex:1;min-height:0;display:grid;gap:calc(var(--gap)*1.6)}
+.pst.L-board.land .body{grid-template-columns:58fr 42fr}
+.pst.L-board.port .body{grid-template-rows:55fr 45fr}
+.pst.L-board .body .flow{columns:1}
+.pst.L-board.port .body .flow{columns:2;column-gap:calc(var(--gap)*1.6);column-fill:balance}
+.pst.L-board .ttl{font-size:calc(var(--fT)*.62);color:var(--pmut);font-weight:700}
+/* print */
+#printwrap{display:none}
+@media print{
+ body>*:not(#printwrap){display:none!important}
+ #printwrap{display:block!important}
+ html,body{background:#fff;margin:0}
+ .pst{print-color-adjust:exact;-webkit-print-color-adjust:exact;break-after:avoid}
+ .handout{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+.handout{width:210mm;height:297mm;padding:16mm;font-family:var(--pff);color:#111;background:#fff;display:flex;flex-direction:column;gap:6mm;overflow:hidden}
+.handout h1{font-size:20pt;line-height:1.15;margin:0}
+.handout .hc{font-size:15pt;font-weight:700;line-height:1.2;border-left:2mm solid var(--pacc);padding-left:4mm}
+.handout .hm{font-size:10pt;color:#444}
+.handout .hf{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.handout .hf img,.handout .hf svg{max-width:100%;max-height:100%}
+.handout .hs{columns:2;column-gap:8mm;font-size:10pt;line-height:1.35}
+.handout .hs h4{font-size:10.5pt;margin:0 0 1mm;color:var(--pacc)}
+.handout .hs div{break-inside:avoid;margin-bottom:3mm}
+.handout .hs ul{margin:0;padding-left:4mm}
+.handout .hq{display:flex;gap:5mm;align-items:center;font-size:10pt}
+.handout .hq svg{width:28mm;height:28mm}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="printwrap"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* QR code encoder (byte mode, versions 1–40, levels L/M/Q/H). Written from the ISO/IEC 18004 structure. */
+const QR=(()=>{
+const ECW={L:[-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+M:[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],
+Q:[-1,13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30,28,30,30,30,30,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+H:[-1,17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28,30,24,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30]};
+const NB={L:[-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+M:[-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49],
+Q:[-1,1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20,23,23,25,27,29,34,34,35,38,40,43,45,48,51,53,56,59,62,65,68],
+H:[-1,1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25,25,34,30,32,35,37,40,42,45,48,51,54,57,60,63,66,70,74,77,81]};
+const FB={L:1,M:0,Q:3,H:2};
+const rawMods=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+const dataCW=(v,e)=>Math.floor(rawMods(v)/8)-ECW[e][v]*NB[e][v];
+const gmul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11d);z^=((y>>>i)&1)*x}return z&255};
+function rsDiv(d){const r=new Array(d).fill(0);r[d-1]=1;let root=1;for(let i=0;i<d;i++){for(let j=0;j<d;j++){r[j]=gmul(r[j],root);if(j+1<d)r[j]^=r[j+1]}root=gmul(root,2)}return r}
+function rsRem(data,div){const r=new Array(div.length).fill(0);for(const b of data){const f=b^r.shift();r.push(0);div.forEach((c,i)=>r[i]^=gmul(c,f))}return r}
+function alignPos(v){if(v===1)return[];const n=Math.floor(v/7)+2,size=v*4+17;const step=v===32?26:Math.ceil((v*4+4)/(n*2-2))*2;const r=[6];for(let p=size-7;r.length<n;p-=step)r.splice(1,0,p);return r}
+const MASK=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+function utf8(s){if(typeof TextEncoder!=='undefined')return Array.from(new TextEncoder().encode(s));return Array.from(unescape(encodeURIComponent(s)),c=>c.charCodeAt(0))}
+function encode(text,opt={}){const ecl=opt.ecl||'M';const bytes=typeof text==='string'?utf8(text):text;
+ let v=opt.version||0;if(!v){for(v=1;v<=40;v++){const cc=v<10?8:16;if(4+cc+bytes.length*8<=dataCW(v,ecl)*8)break}if(v>40)throw new Error('Too long for a QR code')}
+ const cap=dataCW(v,ecl)*8,cc=v<10?8:16;if(4+cc+bytes.length*8>cap)throw new Error('Too long for this version');
+ const bits=[];const put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>>i)&1)};put(4,4);put(bytes.length,cc);bytes.forEach(b=>put(b,8));
+ put(0,Math.min(4,cap-bits.length));put(0,(8-bits.length%8)%8);for(let p=0xec;bits.length<cap;p^=0xec^0x11)put(p,8);
+ const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bits[i+j];data.push(b)}
+ const nb=NB[ecl][v],el=ECW[ecl][v],raw=Math.floor(rawMods(v)/8),nShort=nb-raw%nb,shortLen=Math.floor(raw/nb);const div=rsDiv(el);const blocks=[];
+ for(let i=0,k=0;i<nb;i++){const dat=data.slice(k,k+shortLen-el+(i<nShort?0:1));k+=dat.length;const ec=rsRem(dat,div);if(i<nShort)dat.push(0);blocks.push(dat.concat(ec))}
+ const all=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==shortLen-el||j>=nShort)all.push(b[i])});
+ const size=v*4+17;const M=[...Array(size)].map(()=>new Array(size).fill(false)),F=[...Array(size)].map(()=>new Array(size).fill(false));
+ const setF=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+ for(let i=0;i<size;i++){setF(6,i,i%2===0);setF(i,6,i%2===0)}
+ const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=size||y>=size)continue;const d=Math.max(Math.abs(dx),Math.abs(dy));setF(x,y,d!==2&&d!==4)}};
+ finder(3,3);finder(size-4,3);finder(3,size-4);
+ const ap=alignPos(v),na=ap.length;for(let i=0;i<na;i++)for(let j=0;j<na;j++){if((i===0&&j===0)||(i===0&&j===na-1)||(i===na-1&&j===0))continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)setF(ap[i]+dx,ap[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}
+ const drawFormat=m=>{const d=FB[ecl]<<3|m;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=(d<<10|r)^0x5412;const g=i=>((b>>>i)&1)===1;
+  for(let i=0;i<=5;i++)setF(8,i,g(i));setF(8,7,g(6));setF(8,8,g(7));setF(7,8,g(8));for(let i=9;i<15;i++)setF(14-i,8,g(i));
+  for(let i=0;i<8;i++)setF(size-1-i,8,g(i));for(let i=8;i<15;i++)setF(8,size-15+i,g(i));setF(8,size-8,true)};
+ drawFormat(0);
+ if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1f25);const b=v<<12|r;for(let i=0;i<18;i++){const bit=((b>>>i)&1)===1,a=size-11+i%3,c=Math.floor(i/3);setF(a,c,bit);setF(c,a,bit)}}
+ let i=0;for(let right=size-1;right>=1;right-=2){if(right===6)right=5;for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?size-1-vert:vert;if(!F[y][x]&&i<all.length*8){M[y][x]=((all[i>>>3]>>>(7-(i&7)))&1)===1;i++}}}
+ const applyMask=m=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!F[y][x]&&MASK[m](x,y))M[y][x]=!M[y][x]};
+ let mask=opt.mask;if(mask==null){let best=1e18;for(let m=0;m<8;m++){applyMask(m);drawFormat(m);const p=penalty(M,size);if(p<best){best=p;mask=m}applyMask(m)}}
+ applyMask(mask);drawFormat(mask);return{size,version:v,mask,ecl,modules:M}}
+function penalty(M,n){let p=0;const line=get=>{let run=1;for(let i=1;i<n;i++){if(get(i)===get(i-1)){run++;if(run===5)p+=3;else if(run>5)p++}else run=1}
+  const pat=[1,0,1,1,1,0,1];for(let i=0;i+7<=n;i++){let ok=true;for(let k=0;k<7;k++)if(+get(i+k)!==pat[k]){ok=false;break}if(!ok)continue;
+   const light=(a,b)=>{for(let k=a;k<b;k++)if(k>=0&&k<n&&get(k))return false;return true};if(light(i-4,i))p+=40;if(light(i+7,i+11))p+=40}};
+ for(let y=0;y<n;y++)line(i=>M[y][i]);for(let x=0;x<n;x++)line(i=>M[i][x]);
+ for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}
+ let dark=0;M.forEach(r=>r.forEach(c=>{if(c)dark++}));const t=n*n;p+=(Math.ceil(Math.abs(dark*20-t*10)/t)-1)*10;return p}
+function svg(q,opt={}){const b=opt.border??4,s=q.size+b*2;let d='';for(let y=0;y<q.size;y++)for(let x=0;x<q.size;x++)if(q.modules[y][x])d+='M'+(x+b)+' '+(y+b)+'h1v1h-1z';
+ return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+s+' '+s+'" shape-rendering="crispEdges"'+(opt.cls?' class="'+opt.cls+'"':'')+' role="img" aria-label="'+(opt.label||'QR code')+'"><rect width="'+s+'" height="'+s+'" fill="'+(opt.light||'#fff')+'"/><path d="'+d+'" fill="'+(opt.dark||'#000')+'"/></svg>'}
+return{encode,svg,dataCW,penalty}})();
+
+/* ================= model: sizes, themes, example poster, text helpers ================= */
+const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const MM=96/25.4; /* CSS px per mm */
+const PT2MM=25.4/72;
+const SIZES=[
+ {k:'A0',t:'A0',w:841,h:1189,s:'841 × 1189 mm, most of Europe, Canada and Asia'},
+ {k:'A1',t:'A1',w:594,h:841,s:'594 × 841 mm, half of A0'},
+ {k:'48x36',t:'48 × 36 in',w:1219.2,h:914.4,s:'1219 × 914 mm, the most common US board'},
+ {k:'42x36',t:'42 × 36 in',w:1066.8,h:914.4,s:'1067 × 914 mm'},
+ {k:'36x24',t:'36 × 24 in',w:914.4,h:609.6,s:'914 × 610 mm, small US boards'},
+ {k:'56x42',t:'56 × 42 in',w:1422.4,h:1066.8,s:'1422 × 1067 mm, large US boards'}];
+const THEMES=[
+ {k:'ink',t:'Ink',bg:'#ffffff',tx:'#16181d',acc:'#1f4fd1',band:'#eef2fb',mut:'#4b5262',line:'#d6dbe6',on:'#ffffff'},
+ {k:'forest',t:'Forest',bg:'#fbfaf6',tx:'#1b2420',acc:'#1d6b47',band:'#e6f0e9',mut:'#47534d',line:'#d3ddd6',on:'#ffffff'},
+ {k:'crimson',t:'Crimson',bg:'#ffffff',tx:'#1c1a1a',acc:'#ad1f2c',band:'#f8eaeb',mut:'#55494a',line:'#e6d6d8',on:'#ffffff'},
+ {k:'sun',t:'Amber',bg:'#fffdf6',tx:'#1f1a10',acc:'#9a4f00',band:'#fbefd9',mut:'#5a4f3d',line:'#eadfc8',on:'#ffffff'},
+ {k:'night',t:'Night',bg:'#121620',tx:'#eef1f6',acc:'#7cc4ff',band:'#1c2331',mut:'#b4bccb',line:'#2c3547',on:'#0b1020'}];
+const FONTS=[
+ {k:'atk',t:'Atkinson Hyperlegible',css:"'Atkinson Hyperlegible',Arial,sans-serif",s:'Made by the Braille Institute for low vision readers'},
+ {k:'plex',t:'IBM Plex Sans',css:"'IBM Plex Sans',Arial,sans-serif",s:'Neutral and technical'},
+ {k:'serif',t:'Source Serif 4',css:"'Source Serif 4',Georgia,serif",s:'Classic, for humanities posters'},
+ {k:'sys',t:'Arial',css:'Arial,Helvetica,sans-serif',s:'Matches PowerPoint posters'}];
+const LAYOUTS=[
+ {k:'claim',t:'Main finding in the centre',s:'The #betterposter idea: one sentence people read from the aisle, with the evidence beside it.'},
+ {k:'classic',t:'Classic columns',s:'Header, a finding strip and sections in columns. What most conferences expect.'},
+ {k:'board',t:'Billboard',s:'The finding as the headline and one big figure. For a crowded hall.'}];
+/* base sizes in points for an A0 poster; scaled by the square root of the area */
+const BASE={T:92,C:112,H:42,B:30,A:34,Af:24,Cap:24,R:18};
+const EX=()=>({v:1,example:true,size:'48x36',orient:'land',layout:'claim',theme:'ink',font:'atk',scale:100,
+ title:'Short naps after learning improve next-day recall in older adults',
+ claim:'A 20-minute nap after studying raised next-day recall by *14 percentage points* in adults over 65.',
+ authors:'Maya Okafor¹, Daniel Reyes¹, Priya Natarajan²',
+ affil:'¹ Department of Psychology, Example University  ² School of Public Health, Example University',
+ email:'m.okafor@example.edu',
+ qr:'https://doi.org/10.0000/example-preprint',qrLabel:'Scan for the full paper and data',
+ sections:[
+  {id:uid(),h:'Why it matters',t:'- Memory for new facts declines with age.\n- Night sleep gets shorter and lighter after 60.\n- A daytime nap is cheap, safe and easy to try.',fig:''},
+  {id:uid(),h:'What we did',t:'- 96 adults aged 65 to 82 (RCT, pre-registered).\n- Learned 40 word pairs, then **napped 20 minutes** or watched a calm video.\n- Recall tested 24 hours later by a blinded researcher.',fig:''},
+  {id:uid(),h:'What we found',t:'- Nap group recalled 62% of pairs, video group 48%.\n- Difference 14 points (95% CI 8 to 20).\n- The gain was largest for people who slept under 6 hours a night.',fig:''},
+  {id:uid(),h:'What it means',t:'- A short nap is a low-cost way to help older adults learn.\n- Next: a 6-week home trial with sleep trackers.',fig:''}],
+ figures:[{id:uid(),kind:'chart',cap:'Next-day recall by group, with 95% confidence intervals.',alt:'Bar chart: nap 62 percent, video 48 percent',
+   chart:{type:'bar',y:'Pairs recalled (%)',rows:'Nap, 62, 57, 67\nVideo, 48, 43, 53',max:''}}],
+ keyFig:0,
+ refs:'1. Mander BA, et al. Sleep and human aging. Neuron. 2017.\n2. Example trial registration, 2025.',
+ ack:'Funded by an example foundation grant.',
+ logos:[]});
+const BLANK=()=>({v:1,size:'A0',orient:'port',layout:'classic',theme:'ink',font:'atk',scale:100,title:'',claim:'',authors:'',affil:'',email:'',qr:'',qrLabel:'Scan for the full paper',
+ sections:[{id:uid(),h:'Background',t:'',fig:''},{id:uid(),h:'Methods',t:'',fig:''},{id:uid(),h:'Results',t:'',fig:''},{id:uid(),h:'Conclusions',t:'',fig:''}],figures:[],keyFig:'',refs:'',ack:'',logos:[]});
+const P={doc:null,tab:'content',walk:0,show:false};
+const sizeOf=d=>{const s=SIZES.find(x=>x.k===d.size)||SIZES[0];return d.orient==='land'?{w:Math.max(s.w,s.h),h:Math.min(s.w,s.h)}:{w:Math.min(s.w,s.h),h:Math.max(s.w,s.h)}};
+const themeOf=d=>THEMES.find(x=>x.k===d.theme)||THEMES[0];
+const fontOf=d=>FONTS.find(x=>x.k===d.font)||FONTS[0];
+/* font sizes in points for this document */
+function sizesPt(d){const{w,h}=sizeOf(d);const k=Math.sqrt(w*h/(841*1189))*(d.scale||100)/100;const o={};for(const key in BASE)o[key]=BASE[key]*k;
+ if(d.layout==='classic')o.C=BASE.C*.62*k;if(d.layout==='board')o.C=BASE.C*1.12*k;o.k=k;return o}
+const readM=pt=>pt/16; /* rule of thumb: 24 pt reads at about 1.5 m, 96 pt at about 6 m */
+/* text helpers */
+function inl(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>')}
+function md(t){const L=String(t||'').split('\n');let h='',list=false,para=[];const flushP=()=>{if(para.length){h+='<p>'+inl(para.join(' '))+'</p>';para=[]}};
+ for(const raw of L){const l=raw.trim();const m=l.match(/^[-•*]\s+(.*)/);if(m){flushP();if(!list){h+='<ul>';list=true}h+='<li>'+inl(m[1])+'</li>'}else{if(list){h+='</ul>';list=false}if(!l)flushP();else para.push(l)}}
+ if(list)h+='</ul>';flushP();return h}
+const plain=t=>String(t||'').replace(/\*\*?/g,'').replace(/^[-•*]\s+/gm,'');
+const words=t=>(plain(t).match(/[A-Za-zÀ-ÿ0-9][\w'’.\-%]*/g)||[]).length;
+/* bar chart as SVG, drawn at the size it will print so its text matches the poster */
+function chartRows(c){return String(c.rows||'').split('\n').map(l=>l.split(',').map(x=>x.trim())).filter(r=>r[0]&&r[1]!==undefined&&r[1]!==''&&isFinite(+r[1])).map(r=>({l:r[0],v:+r[1],lo:r[2]!==undefined&&r[2]!==''&&isFinite(+r[2])?+r[2]:null,hi:r[3]!==undefined&&r[3]!==''&&isFinite(+r[3])?+r[3]:null}))}
+function niceMax(m){if(!(m>0))return 1;const p=Math.pow(10,Math.floor(Math.log10(m)));return[1,1.2,1.5,2,2.5,3,4,5,6,8,10].map(x=>x*p).find(x=>x>=m*1.04)}
+function chartSVG(c,widthMm,fpt,th){const R=chartRows(c);const W=widthMm,fs=fpt*PT2MM;if(!R.length)return'<svg viewBox="0 0 '+W+' '+W*.5+'"><text x="'+W/2+'" y="'+W*.25+'" text-anchor="middle" font-size="'+fs+'" fill="'+th.mut+'">Type the bars as: label, value, low, high</text></svg>';
+ const H=W*.62,ml=fs*3.2,mb=fs*2.1,mt=fs*1.2,mr=fs*.6,iw=W-ml-mr,ih=H-mt-mb;const mx=+c.max>0?+c.max:niceMax(Math.max(...R.map(r=>Math.max(r.v,r.hi??r.v))));
+ const Y=v=>mt+ih-v/mx*ih;let s='';const ticks=4;for(let i=0;i<=ticks;i++){const v=mx*i/ticks,y=Y(v);s+='<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+y+'" y2="'+y+'" stroke="'+th.line+'" stroke-width="'+fs*.05+'"/><text x="'+(ml-fs*.35)+'" y="'+(y+fs*.35)+'" text-anchor="end" font-size="'+fs*.85+'" fill="'+th.mut+'">'+(+v.toFixed(2))+'</text>'}
+ const bw=iw/R.length;R.forEach((r,i)=>{const x=ml+bw*i+bw*.18,w=bw*.64,y=Y(Math.max(0,r.v)),rad=Math.min(fs*.35,w/6);
+  s+='<path d="M'+x+' '+(mt+ih)+'V'+(y+rad)+'q0 '+(-rad)+' '+rad+' '+(-rad)+'H'+(x+w-rad)+'q'+rad+' 0 '+rad+' '+rad+'V'+(mt+ih)+'Z" fill="'+(i===0?th.acc:th.mut)+'" opacity="'+(i===0?1:.55)+'"/>';
+  if(r.lo!=null&&r.hi!=null){const cx=x+w/2,cw=w*.18;s+='<path d="M'+cx+' '+Y(r.lo)+'V'+Y(r.hi)+'M'+(cx-cw)+' '+Y(r.lo)+'H'+(cx+cw)+'M'+(cx-cw)+' '+Y(r.hi)+'H'+(cx+cw)+'" stroke="'+th.tx+'" stroke-width="'+fs*.09+'" fill="none"/>'}
+  const ly=Math.min(Y(r.hi??r.v),y)-fs*.4;s+='<text x="'+(x+w/2)+'" y="'+ly+'" text-anchor="middle" font-size="'+fs+'" font-weight="700" fill="'+th.tx+'">'+(+r.v.toFixed(2))+'</text>';
+  s+='<text x="'+(x+w/2)+'" y="'+(mt+ih+fs*1.25)+'" text-anchor="middle" font-size="'+fs+'" fill="'+th.tx+'">'+esc(r.l)+'</text>'});
+ s+='<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+(mt+ih)+'" y2="'+(mt+ih)+'" stroke="'+th.tx+'" stroke-width="'+fs*.07+'"/>';
+ if(c.y)s+='<text transform="translate('+fs*.95+' '+(mt+ih/2)+') rotate(-90)" text-anchor="middle" font-size="'+fs*.85+'" fill="'+th.mut+'">'+esc(c.y)+'</text>';
+ return'<svg viewBox="0 0 '+W.toFixed(2)+' '+H.toFixed(2)+'" role="img" aria-label="'+esc(c.y||'Bar chart')+'">'+s+'</svg>'}
+function figHTML(f,widthMm,d,cls){if(!f)return'';const th=themeOf(d),sz=sizesPt(d);let inner;
+ if(f.kind==='chart')inner=chartSVG(f.chart||{},widthMm,sz.Cap*1.05,th);else if(f.src)inner='<img src="'+f.src+'" alt="'+esc(f.alt||'')+'" data-fig="'+f.id+'">';else inner='<div class="ph">Figure</div>';
+ return'<figure class="'+(cls||'')+'" data-figid="'+f.id+'">'+inner+(f.cap?'<figcaption>'+inl(f.cap)+'</figcaption>':'')+'</figure>'}
+/* ================= poster rendering ================= */
+function geo(d){const{w,h}=sizeOf(d);const pad=Math.min(w,h)*.038,gap=pad*.48;return{w,h,pad,gap,iw:w-2*pad,ih:h-2*pad}}
+function posterVars(d){const g=geo(d),sz=sizesPt(d),th=themeOf(d),f=fontOf(d);const mm=p=>(p*PT2MM).toFixed(2)+'mm';
+ const qr=Math.max(Math.min(g.w,g.h)*.13,45);
+ return'width:'+g.w+'mm;height:'+g.h+'mm;--pad:'+g.pad.toFixed(2)+'mm;--gap:'+g.gap.toFixed(2)+'mm;--fT:'+mm(sz.T)+';--fC:'+mm(sz.C)+';--fH:'+mm(sz.H)+';--fB:'+mm(sz.B)+';--fA:'+mm(sz.A)+';--fAf:'+mm(sz.Af)+';--fCap:'+mm(sz.Cap)+';--fR:'+mm(sz.R)+
+  ';--qr:'+qr.toFixed(1)+'mm;--logo:'+(sz.T*PT2MM*1.1).toFixed(1)+'mm;--rule:'+(sz.k*.6).toFixed(2)+'mm;--pbg:'+th.bg+';--ptx:'+th.tx+';--pacc:'+th.acc+';--pband:'+th.band+';--pmut:'+th.mut+';--pline:'+th.line+';--pon:'+th.on+';--pff:'+f.css}
+function qrSize(d){const g=geo(d);return Math.max(Math.min(g.w,g.h)*.13,45)}
+function qrBlock(d){if(!d.qr)return'';let q;try{q=QR.encode(d.qr.trim(),{ecl:'Q'})}catch(e){try{q=QR.encode(d.qr.trim(),{ecl:'L'})}catch(e2){return''}}
+ const th=themeOf(d);return'<div class="qr">'+QR.svg(q,{border:2,dark:'#000',light:'#fff',label:'QR code linking to '+esc(d.qr)})+'<div><b>'+inl(d.qrLabel||'Scan for more')+'</b>'+esc(d.qr.replace(/^https?:\/\//,''))+'</div></div>'}
+function headHTML(d){return'<div class="hd"><h1 class="ttl">'+inl(d.title||'Your title')+'</h1>'+(d.authors?'<div class="aut">'+inl(d.authors)+'</div>':'')+(d.affil?'<div class="aff">'+inl(d.affil)+'</div>':'')+'</div>'}
+function logosHTML(d){return(d.logos||[]).length?'<div class="logos">'+d.logos.map(l=>'<img src="'+l.src+'" alt="'+esc(l.alt||'Logo')+'">').join('')+'</div>':''}
+function refsHTML(d){const r=String(d.refs||'').trim();const a=String(d.ack||'').trim();if(!r&&!a)return'';
+ return'<div class="refs">'+(r?r.split('\n').filter(Boolean).map(l=>'<div>'+inl(l)+'</div>').join(''):'')+(a?'<div style="margin-top:.4em">'+inl(a)+'</div>':'')+'</div>'}
+function contactHTML(d){return d.email?'<div class="contact">Contact: '+esc(d.email)+'</div>':''}
+function claimHTML(d){return d.claim?'<p class="claim">'+inl(d.claim)+'</p>':''}
+function keyFig(d){return d.keyFig!==''&&d.keyFig!=null?d.figures[d.keyFig]:null}
+function sectionsHTML(d,colMm){const kf=keyFig(d);const used=new Set();let h='';
+ d.sections.forEach(s=>{const f=s.fig?d.figures.find(x=>x.id===s.fig):null;if(f&&f!==kf)used.add(f.id);
+  h+='<section class="s" data-sec="'+s.id+'">'+(s.h?'<h2 class="sh">'+inl(s.h)+'</h2>':'')+'<div class="sx">'+md(s.t)+'</div>'+(f&&f!==kf?figHTML(f,colMm,d):'')+'</section>'});
+ const rest=d.figures.filter(f=>f!==kf&&!used.has(f.id));return{h,rest}}
+function renderPoster(d){const g=geo(d),L=d.layout,land=d.orient==='land';const kf=keyFig(d);let body='';const ex=d.example?'<div class="ex">Example poster</div>':'';
+ if(L==='claim'&&land){const side=(g.iw-2*1.6*g.gap)*.27,mid=(g.iw-2*1.6*g.gap)*.46-1.8*g.pad;const{h,rest}=sectionsHTML(d,side);
+  body='<div class="grid"><div class="col"><div>'+logosHTML(d)+'</div>'+headHTML(d)+'<div class="flow" data-area="Left column">'+h+'</div></div>'+
+   '<div class="col mid" data-area="Centre">'+claimHTML(d)+'<div class="kf" data-area="Main figure">'+(kf?figHTML(kf,mid,d):'<div class="ph">Add a figure and pick it as the main figure</div>')+'</div></div>'+
+   '<div class="col"><div class="flow" data-area="Right column">'+qrBlock(d)+'<div style="height:var(--gap)"></div>'+rest.map(f=>figHTML(f,side,d)).join('')+refsHTML(d)+'</div>'+contactHTML(d)+'</div></div>'}
+ else if(L==='claim'){const col=(g.iw-1.6*g.gap)/2;const{h,rest}=sectionsHTML(d,col);
+  body='<div class="grid"><div class="band" style="margin-bottom:0">'+headHTML(d)+logosHTML(d)+'</div>'+
+   '<div class="col mid" data-area="Centre">'+claimHTML(d)+'<div class="kf" data-area="Main figure">'+(kf?figHTML(kf,g.iw*.8,d):'<div class="ph">Add a figure and pick it as the main figure</div>')+'</div></div>'+
+   '<div class="flow2" data-area="Sections">'+h+rest.map(f=>figHTML(f,col,d)).join('')+'</div>'+
+   '<div class="foot">'+refsHTML(d)+contactHTML(d)+qrBlock(d)+'</div></div>'}
+ else if(L==='classic'){const n=land?3:2,col=(g.iw-(n-1)*1.6*g.gap)/n;const{h,rest}=sectionsHTML(d,col);
+  body='<div class="band">'+headHTML(d)+logosHTML(d)+'</div>'+(d.claim?'<div class="strip">'+claimHTML(d)+'</div>':'')+
+   '<div class="flow" data-area="Columns">'+(kf?figHTML(kf,col,d):'')+h+rest.map(f=>figHTML(f,col,d)).join('')+'</div>'+
+   '<div class="foot">'+refsHTML(d)+contactHTML(d)+qrBlock(d)+'</div>'}
+ else{const fw=land?(g.iw-1.6*g.gap)*.58:g.iw,col=land?(g.iw-1.6*g.gap)*.42:(g.iw-1.6*g.gap)/2;const{h,rest}=sectionsHTML(d,col);
+  body='<div class="hero">'+(d.claim?'<p class="claim">'+inl(d.claim)+'</p>':'<h1 class="ttl">'+inl(d.title||'Your title')+'</h1>')+(d.claim?'<h1 class="ttl">'+inl(d.title||'')+'</h1>':'')+(d.authors?'<div class="aut">'+inl(d.authors)+'</div>':'')+(d.affil?'<div class="aff">'+inl(d.affil)+'</div>':'')+'</div>'+
+   '<div class="body"><div class="kf" data-area="Main figure">'+(kf?figHTML(kf,fw,d):'<div class="ph">Add a figure and pick it as the main figure</div>')+'</div><div class="flow" data-area="Sections">'+h+rest.map(f=>figHTML(f,col,d)).join('')+'</div></div>'+
+   '<div class="foot">'+logosHTML(d)+refsHTML(d)+contactHTML(d)+qrBlock(d)+'</div>'}
+ return'<div class="pst L-'+L+' '+(land?'land':'port')+'" style="'+posterVars(d)+'">'+ex+body+'</div>'}
+function handoutHTML(d){const th=themeOf(d),f=fontOf(d),kf=keyFig(d);let q='';if(d.qr){try{q=QR.svg(QR.encode(d.qr.trim(),{ecl:'Q'}),{border:2})}catch(e){}}
+ const fig=kf?(kf.kind==='chart'?chartSVG(kf.chart||{},170,10,th):kf.src?'<img src="'+kf.src+'" alt="'+esc(kf.alt||'')+'">':''):'';
+ return'<div class="handout" style="--pacc:'+th.acc+';--pff:'+f.css+'"><div><h1>'+inl(d.title)+'</h1><div class="hm">'+inl(d.authors)+(d.affil?'<br>'+inl(d.affil):'')+'</div></div>'+(d.claim?'<div class="hc">'+inl(d.claim)+'</div>':'')+
+  '<div class="hf">'+fig+'</div>'+(kf&&kf.cap?'<div class="hm">'+inl(kf.cap)+'</div>':'')+
+  '<div class="hs">'+d.sections.filter(s=>s.t.trim()).map(s=>'<div><h4>'+inl(s.h)+'</h4>'+md(s.t)+'</div>').join('')+'</div>'+
+  '<div class="hq">'+q+'<div>'+(d.qr?'<b>'+inl(d.qrLabel)+'</b><br>'+esc(d.qr)+'<br>':'')+(d.email?'Contact: '+esc(d.email):'')+'</div></div></div>'}
+/* ================= legibility checks ================= */
+function lum(hex){const c=hex.replace('#','');const v=[0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2]}
+function contrast(a,b){const A=lum(a),B=lum(b);return(Math.max(A,B)+.05)/(Math.min(A,B)+.05)}
+const ACR_OK=new Set(['CI','SD','SE','US','UK','EU','USA','DNA','RNA','QR','PDF','ID','AM','PM','TV','OK','II','III','IV','VI','PHD','MD','MSC','BSC','N/A','COVID']);
+function acronyms(d){const txt=[d.title,d.claim,...d.sections.map(s=>s.h+' '+s.t),...d.figures.map(f=>f.cap)].join('\n');const found=new Map();
+ (plain(txt).match(/\b[A-Z][A-Z0-9]{1,6}s?\b/g)||[]).forEach(a=>{const k=a.replace(/s$/,'');if(k.length<2||ACR_OK.has(k.toUpperCase())||/^\d/.test(k))return;found.set(k,(found.get(k)||0)+1)});
+ return[...found.keys()].filter(k=>!new RegExp('\\(\\s*'+k+'s?\\s*[),;]').test(txt)&&!new RegExp(k+'\\s*\\(').test(txt))}
+function measures(d){const sz=sizesPt(d);const tgt={T:4,C:d.layout==='classic'?3:5,H:2.5,B:1.5,Cap:1.2,R:.9};
+ const nm={T:'Title',C:'Main finding',H:'Headings',B:'Body text',Cap:'Captions and labels',R:'References'};
+ return Object.keys(nm).filter(k=>k!=='C'||d.claim).map(k=>{const pt=k==='T'&&d.layout==='board'?sz.T*.62:sz[k];const m=readM(pt);const st=m>=tgt[k]?'ok':m>=tgt[k]*.8?'warn':'err';return{k,n:nm[k],pt,m,tgt:tgt[k],st}})}
+function analyze(d,el){const I=[];const add=(lv,t,p,fix)=>I.push({lv,t,p,fix});const th=themeOf(d);
+ if(!String(d.title).trim())add('err','Add a title','The title is the first thing people read.','title');
+ else if(words(d.title)>20)add('warn','Shorten the title','The title has '+words(d.title)+' words. Under 15 is easier to take in while walking past.','title');
+ if(!String(d.claim).trim())add(d.layout==='classic'?'info':'warn','Write your main finding as one sentence','People decide in a few seconds whether to stop. A full sentence with your result, like "X raised Y by 14%", gives them a reason.','claim');
+ else{const w=words(d.claim);if(w>25)add('warn','Shorten the main finding','It has '+w+' words. Aim for 12 to 20, so it fits on two or three lines.','claim');
+  if(!/\d/.test(d.claim))add('info','Put a number in the main finding','A finding with its size, like "by 14 points", is more convincing than "improved".','claim')}
+ if(!String(d.authors).trim())add('warn','Add the authors','Readers and judges look for who did the work.','authors');
+ if(!String(d.email).trim())add('info','Add a contact email','People who miss you at the poster can still reach you.','email');
+ if(!String(d.qr).trim())add('info','Add a link for the QR code','A QR code to your paper, preprint or slides lets people take the details with them.','qr');
+ measures(d).forEach(m=>{if(m.st!=='ok')add(m.st,m.n+' is '+m.pt.toFixed(0)+' pt, readable from about '+m.m.toFixed(1)+' m','Aim for at least '+m.tgt+' m. Raise the text size in Style, or cut words so the text can grow.','scale')});
+ const total=words(d.title)+words(d.claim)+d.sections.reduce((a,s)=>a+words(s.t)+words(s.h),0)+d.figures.reduce((a,f)=>a+words(f.cap),0);
+ const lim={claim:450,board:500,classic:900}[d.layout];if(total>lim*1.4)add('err','Cut words: '+total+' on the poster','For this layout aim for under '+lim+'. Most visitors read for less than a minute.','sections');else if(total>lim)add('warn','Cut words: '+total+' on the poster','For this layout aim for under '+lim+'.','sections');
+ d.sections.forEach(s=>{const w=words(s.t);if(w>150)add('warn','"'+(s.h||'Section')+'" has '+w+' words','Keep each section under about 120 words. Move detail to the paper behind the QR code.',s.id);
+  const paras=String(s.t).split(/\n\s*\n/).map(p=>p.split('\n').filter(l=>!/^\s*[-•*]\s/.test(l)).join(' ')).filter(p=>words(p)>45);if(paras.length)add('warn','Turn the paragraph in "'+(s.h||'Section')+'" into bullets','Short points are easier to read standing up. Start each line with a dash.',s.id)});
+ const ac=acronyms(d);if(ac.length)add('warn','Spell out '+ac.slice(0,5).join(', ')+(ac.length>5?' and '+(ac.length-5)+' more':''),'Write the full term once with the short form in brackets, like "randomised controlled trial (RCT)". Visitors from other fields will not know it.','sections');
+ const cT=contrast(th.tx,th.bg),cA=contrast(th.acc,th.bg),cS=contrast(th.on,th.acc);if(cT<4.5)add('err','Text colour is too light','Contrast is '+cT.toFixed(1)+':1. Aim for at least 4.5:1.','theme');if(cA<3)add('warn','Heading colour is too light','Contrast is '+cA.toFixed(1)+':1. Aim for at least 3:1.','theme');
+ if(d.layout==='classic'&&d.claim&&cS<4.5)add('warn','The finding strip is hard to read','Contrast is '+cS.toFixed(1)+':1.','theme');
+ d.figures.forEach((f,i)=>{const lab='Figure '+(i+1);if(!f.cap)add('warn','Add a caption to '+lab,'Say what the figure shows in one sentence, so it makes sense on its own.','fig:'+f.id);
+  if(f.kind!=='chart'&&f.src&&el){const im=el.querySelector('img[data-fig="'+f.id+'"]');const wmm=im?im.offsetWidth/MM:0;if(wmm>5&&f.nw){const dpi=f.nw/(wmm/25.4);if(dpi<100)add('err',lab+' will print blurry','It prints '+Math.round(wmm)+' mm wide at '+Math.round(dpi)+' dpi. Use an image at least '+Math.ceil(wmm/25.4*150)+' pixels wide, or export the chart as SVG.','fig:'+f.id);else if(dpi<150)add('warn',lab+' may look soft','It prints at '+Math.round(dpi)+' dpi. 150 or more looks sharp at poster distance.','fig:'+f.id)}}});
+ if(d.figures.length&&(d.keyFig===''||d.keyFig==null)&&d.layout!=='classic')add('warn','Pick a main figure','This layout gives one figure the space beside your finding. Choose it in Figures.','figs');
+ if(!d.figures.length)add('info','Add a figure','Posters with one clear figure draw more visitors than text alone.','figs');
+ if(d.qr){const mm=qrSize(d);const m=mm*10/1000;if(String(d.qr).length>90)add('info','Use a shorter link','A long link makes a denser QR code. A DOI or a short link scans more easily.','qr');add('ok','QR code scans from about '+m.toFixed(1)+' m','It prints '+Math.round(mm)+' mm wide with extra error correction.','qr')}
+ if(el)$$('[data-area]',el).forEach(a=>{const oy=a.scrollHeight-a.clientHeight,ox=a.scrollWidth-a.clientWidth;if(oy>2||ox>2){const over=oy>2?oy:ox,full=oy>2?a.scrollHeight:a.scrollWidth;const w=Math.max(0,...[words(a.textContent)]);const cut=Math.ceil(w*over/full/5)*5;
+   add('err',a.dataset.area+' runs over by '+Math.round(over/MM)+' mm','Text past the edge will not print. '+(cut?'Cut about '+cut+' words, ':'')+'shrink a figure, or lower the text size a little.',{area:a.dataset.area})}});
+ const err=I.filter(x=>x.lv==='err').length,warn=I.filter(x=>x.lv==='warn').length;const score=Math.max(0,100-15*err-6*warn);
+ return{I:I.sort((a,b)=>({err:0,warn:1,info:2,ok:3}[a.lv])-({err:0,warn:1,info:2,ok:3}[b.lv])),score,err,warn,total,meas:measures(d),ac}}
+/* ================= app ================= */
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
+function modal(html,after){const m=document.createElement('div');m.className='modal';m.innerHTML='<div role="dialog" aria-modal="true">'+html+'</div>';document.body.appendChild(m);const close=()=>m.remove();
+ m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))close()});document.addEventListener('keydown',function k(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',k)}});after&&after(m,close);return m}
+const STORE='legible.doc.v1';let saveWarned=false;
+function save(){try{localStorage.setItem(STORE,JSON.stringify(P.doc))}catch(e){if(!saveWarned){saveWarned=true;toast('Images are too big to keep in this browser. Use Save file to keep your work.')}}}
+function load(){try{const s=localStorage.getItem(STORE);if(s){const d=JSON.parse(s);if(d&&d.v===1)return d}}catch(e){}return EX()}
+const D=()=>P.doc;
+let prevT=null;function changed(){D().example=false;clearTimeout(prevT);prevT=setTimeout(()=>{drawPoster();save()},90)}
+function shell(){return'<header class="top"><div class="logo"><b>Legible</b><span class="hide-s">Research posters people can read from the aisle</span></div><div class="sp"></div>'+
+ '<button class="btn ghost" id="bNew">New</button><button class="btn ghost hide-s" id="bEx">Example</button><button class="btn ghost" id="bOpen">Open</button><button class="btn ghost" id="bSave">Save file</button>'+
+ '<button class="btn" id="bHand">Handout</button><button class="btn pri" id="bPrint">Print or PDF</button><input type="file" id="fOpen" accept=".json,application/json" hidden></header>'+
+ '<div class="app"><aside class="side"><div class="tabs" role="tablist">'+[['content','Content'],['figs','Figures'],['style','Style'],['check','Check']].map(t=>'<button role="tab" data-tab="'+t[0]+'" aria-selected="'+(P.tab===t[0])+'">'+t[1]+(t[0]==='check'?'<span class="n" id="nIss"></span>':'')+'</button>').join('')+'</div><div class="pane" id="pane"></div></aside>'+
+ '<main class="stage"><div class="bar"><label><input type="checkbox" id="cShow"'+(P.show?' checked':'')+'> Show problems on the poster</label><label for="rWalk">Walk-by view</label><input type="range" id="rWalk" min="0" max="6" step="0.5" value="'+P.walk+'" aria-describedby="wLab"><span id="wLab"></span><span class="sp" style="flex:1"></span><span id="sLab" class="note"></span></div><div class="canvas" id="canvas"><div class="frame" id="frame"></div></div></main></div>'}
+function field(k,label,opt={}){const v=D()[k]??'';const tag=opt.area?'textarea':'input';const cnt=opt.max?'<em class="cnt" data-cnt="'+k+'"></em>':(opt.hint?'<em>'+opt.hint+'</em>':'');
+ return'<label class="f"><span>'+label+cnt+'</span><'+tag+' data-k="'+k+'" '+(opt.area?'rows="'+(opt.rows||3)+'"':'value="'+esc(v)+'"')+(opt.ph?' placeholder="'+esc(opt.ph)+'"':'')+'>'+(opt.area?esc(v)+'</textarea>':'')+(opt.small?'<small>'+opt.small+'</small>':'')+'</label>'}
+function contentPane(){const d=D();return field('title','Title',{max:1,area:1,rows:2,ph:'A short title in plain words'})+
+ field('claim','Main finding, as one sentence',{max:1,area:1,rows:3,ph:'A 20-minute nap raised next-day recall by *14 points*',small:'This is what people read from the aisle. Put *stars* around the words to colour them.'})+
+ field('authors','Authors',{ph:'Your name¹, Co-author²'})+field('affil','Affiliations',{area:1,rows:2})+field('email','Contact email',{ph:'you@university.edu'})+
+ '<h3 class="h">Sections</h3><p class="note" style="margin-top:-4px">Start lines with a dash for bullets. **Two stars** make bold.</p>'+
+ d.sections.map((s,i)=>'<div class="sec" data-sid="'+s.id+'"><div class="row"><input data-s="'+s.id+'" data-sf="h" value="'+esc(s.h)+'" aria-label="Section heading" placeholder="Heading">'+
+  '<button class="btn xs" data-mv="-1" data-id="'+s.id+'" aria-label="Move up"'+(i?'':' disabled')+'>↑</button><button class="btn xs" data-mv="1" data-id="'+s.id+'" aria-label="Move down"'+(i<d.sections.length-1?'':' disabled')+'>↓</button><button class="btn xs" data-del="'+s.id+'" aria-label="Delete section">✕</button></div>'+
+  '<label class="f" style="margin-bottom:8px"><span>Text<em class="cnt" data-scnt="'+s.id+'"></em></span><textarea data-s="'+s.id+'" data-sf="t" rows="5" aria-label="Section text">'+esc(s.t)+'</textarea></label>'+
+  (d.figures.length?'<label class="f" style="margin:0"><span>Figure in this section</span><select data-s="'+s.id+'" data-sf="fig"><option value="">None</option>'+d.figures.map((f,j)=>'<option value="'+f.id+'"'+(s.fig===f.id?' selected':'')+'>Figure '+(j+1)+(String(d.keyFig)===String(j)?' (main figure, shown in the centre)':f.cap?': '+esc(f.cap.slice(0,40)):'')+'</option>').join('')+'</select></label>':'')+'</div>').join('')+
+ '<button class="btn" id="bAddSec">Add a section</button>'+
+ '<h3 class="h" style="margin-top:20px">QR code and the rest</h3>'+field('qr','Link for the QR code',{ph:'https://doi.org/…',small:'Your paper, preprint, slides or data. A DOI never breaks.'})+field('qrLabel','Words next to the QR code')+
+ field('refs','References',{area:1,rows:3,small:'Two or three is enough. Full list behind the QR code.'})+field('ack','Funding and thanks',{area:1,rows:2})+
+ '<div class="f"><span>Logos<em>PNG or SVG</em></span><div class="logosEd" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+(d.logos||[]).map((l,i)=>'<span style="display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:4px"><img src="'+l.src+'" alt="" style="height:28px"><button class="btn xs ghost" data-dellogo="'+i+'" aria-label="Remove logo">✕</button></span>').join('')+
+ '<label class="btn xs">Add a logo<input type="file" id="fLogo" accept="image/*" hidden></label></div></div>'}
+function figsPane(){const d=D();return'<p class="note">Upload a figure, or type numbers for a bar chart that is drawn at the right size for print.</p>'+
+ '<div class="drop" id="drop"><b>Drop images here</b><br><span class="note">PNG, JPG or SVG. Use the largest version you have.</span><br><label class="btn" style="margin-top:8px">Choose images<input type="file" id="fImg" accept="image/*" multiple hidden></label> <button class="btn" id="bChart" style="margin-top:8px">Make a bar chart</button></div>'+
+ '<div class="figs" style="margin-top:14px">'+d.figures.map((f,i)=>'<div class="fig" data-fid="'+f.id+'"><div class="th" style="'+(f.src?'background-image:url('+f.src+')':'')+'">'+(f.kind==='chart'?chartSVG(f.chart||{},80,9,themeOf(d)):f.src?'':'Figure')+'</div><div>'+
+  '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>Figure '+(i+1)+(f.kind==='chart'?' · bar chart':f.nw?' · '+f.nw+'×'+f.nh+' px':'')+'</b><span><label class="note" style="font-size:13px"><input type="radio" name="kf" data-kf="'+i+'"'+(String(d.keyFig)===String(i)?' checked':'')+'> Main figure</label> <button class="btn xs ghost" data-delfig="'+f.id+'" aria-label="Delete figure">✕</button></span></div>'+
+  '<label class="f" style="margin:6px 0"><span>Caption</span><input data-f="'+f.id+'" data-ff="cap" value="'+esc(f.cap)+'" placeholder="What the figure shows, in one sentence"></label>'+
+  (f.kind==='chart'?'<label class="f" style="margin:6px 0"><span>Axis label</span><input data-f="'+f.id+'" data-ff="chart.y" value="'+esc(f.chart.y)+'"></label><label class="f" style="margin:6px 0"><span>Bars<em>label, value, low, high</em></span><textarea data-f="'+f.id+'" data-ff="chart.rows" rows="3">'+esc(f.chart.rows)+'</textarea><small>Low and high are optional, for error bars.</small></label>'
+   :'<label class="f" style="margin:6px 0"><span>Description for screen readers</span><input data-f="'+f.id+'" data-ff="alt" value="'+esc(f.alt||'')+'"></label>')+'</div></div>').join('')+'</div>'}
+function stylePane(){const d=D();const sz=sizesPt(d);return'<h3 class="h">Layout</h3><div class="figs">'+LAYOUTS.map(l=>'<button class="sw" style="width:auto;text-align:left;padding:10px" data-lay="'+l.k+'" aria-pressed="'+(d.layout===l.k)+'"><b style="font-size:14px">'+l.t+'</b><br><span class="note">'+l.s+'</span></button>').join('')+'</div>'+
+ '<h3 class="h" style="margin-top:18px">Size</h3><label class="f"><span>Board size</span><select id="sSize">'+SIZES.map(s=>'<option value="'+s.k+'"'+(d.size===s.k?' selected':'')+'>'+s.t+' ('+s.s+')</option>').join('')+'</select><small>Check the size in your conference instructions.</small></label>'+
+ '<div class="seg" role="group" aria-label="Orientation">'+[['land','Landscape'],['port','Portrait']].map(o=>'<button data-or="'+o[0]+'" aria-pressed="'+(d.orient===o[0])+'">'+o[1]+'</button>').join('')+'</div>'+
+ '<h3 class="h" style="margin-top:18px">Colours</h3><div class="swatches">'+THEMES.map(t=>'<button class="sw" data-th="'+t.k+'" aria-pressed="'+(d.theme===t.k)+'"><i style="background:linear-gradient(90deg,'+t.bg+' 0 34%,'+t.acc+' 34% 67%,'+t.tx+' 67%);border:1px solid #ddd"></i>'+t.t+'</button>').join('')+'</div>'+
+ '<h3 class="h" style="margin-top:18px">Type</h3><label class="f"><span>Typeface</span><select id="sFont">'+FONTS.map(f=>'<option value="'+f.k+'"'+(d.font===f.k?' selected':'')+'>'+f.t+' · '+f.s+'</option>').join('')+'</select></label>'+
+ '<label class="f"><span>Text size<em id="scLab">'+d.scale+'%</em></span><input type="range" id="rScale" min="70" max="140" step="5" value="'+d.scale+'" style="width:100%;accent-color:var(--acc)"></label>'+
+ '<button class="btn" id="bFit" style="margin-bottom:10px">Fit text to the space</button><p class="note" style="margin:-4px 0 10px">Finds the largest text size where nothing runs over the edge.</p><table class="meas" id="meas">'+measTable()+'</table>'}
+function measTable(){return'<thead><tr><th>Text</th><th class="n">Size</th><th class="n">Reads from</th><th></th></tr></thead><tbody>'+measures(D()).map(m=>'<tr><td>'+m.n+'</td><td class="n">'+m.pt.toFixed(0)+' pt</td><td class="n">'+m.m.toFixed(1)+' m</td><td><span class="pill '+m.st+'">'+(m.st==='ok'?'Good':m.st==='warn'?'Small':'Too small')+'</span></td></tr>').join('')+'</tbody>'}
+let LAST=null;
+function checkPane(){const A=LAST||analyze(D(),$('#frame .pst'));const c=A.score>=85?'var(--good)':A.score>=60?'var(--warn)':'var(--bad)';
+ return'<div class="score"><div class="ring" style="--p:'+A.score+';--c:'+c+'"><b>'+A.score+'</b></div><div><b style="font-size:16px">'+(A.err?A.err+' thing'+(A.err>1?'s':'')+' to fix before printing':A.warn?'Ready to print, with '+A.warn+' suggestion'+(A.warn>1?'s':''):'Ready to print')+'</b><div class="note">'+A.total+' words on the poster. Checks size, length, colour, figures and overflow.</div></div></div>'+
+ A.I.map((x,i)=>'<div class="iss '+x.lv+'"><b>'+esc(x.t)+'</b><p>'+esc(x.p)+'</p>'+(x.fix&&x.lv!=='ok'?'<button class="btn xs" data-fix="'+i+'">Show me</button>':'')+'</div>').join('')}
+function drawPane(){const p=$('#pane');p.innerHTML=P.tab==='content'?contentPane():P.tab==='figs'?figsPane():P.tab==='style'?stylePane():checkPane();paneAfter();counts()}
+function counts(){const d=D();$$('[data-cnt]').forEach(e=>{const k=e.dataset.cnt,w=words(d[k]);const lim=k==='title'?15:20;e.textContent=w+' words';e.classList.toggle('over',w>(k==='title'?20:25))});
+ $$('[data-scnt]').forEach(e=>{const s=d.sections.find(x=>x.id===e.dataset.scnt);const w=s?words(s.t):0;e.textContent=w+' words';e.classList.toggle('over',w>150)})}
+function fit(){const fr=$('#frame'),cv=$('#canvas'),pst=$('#frame .pst');if(!pst)return;const{w,h}=sizeOf(D());const W=w*MM,H=h*MM;let s;
+ if(P.walk>0){s=.6/P.walk;$('#wLab').textContent='From about '+P.walk+' m, with this screen at arm\'s length'}else{const cw=Math.max(200,(cv.clientWidth||900)-56),ch=Math.max(200,(cv.clientHeight||700)-56);s=Math.min(cw/W,ch/H);$('#wLab').textContent='Off'}
+ pst.style.transform='scale('+s+')';pst.style.transformOrigin='0 0';fr.style.width=(W*s)+'px';fr.style.height=(H*s)+'px';fr.classList.toggle('walk',P.walk>0);$('#sLab').textContent=(SIZES.find(x=>x.k===D().size)||{}).t+' '+(D().orient==='land'?'landscape':'portrait')+' · shown at '+Math.round(s*100)+'%'}
+function adjustCharts(root){const d=D();$$('.kf figure[data-figid]',root).forEach(fg=>{const f=d.figures.find(x=>x.id===fg.dataset.figid);if(!f||f.kind!=='chart')return;const kf=fg.parentElement;const cap=fg.querySelector('figcaption');
+ const bw=kf.clientWidth,bh=kf.clientHeight-(cap?cap.offsetHeight*1.15:0);if(!(bw>0&&bh>0))return;const wmm=Math.min(bw,bh/.62)/MM*.98;const sv=fg.querySelector('svg');if(sv)sv.outerHTML=chartSVG(f.chart||{},wmm,sizesPt(d).Cap*1.05,themeOf(d))})}
+function drawPoster(){const fr=$('#frame');fr.innerHTML=renderPoster(D());fit();adjustCharts(fr);
+ const imgs=$$('img',fr).filter(i=>!i.complete);const go=()=>{LAST=analyze(D(),$('#frame .pst'));const n=$('#nIss');if(n){n.textContent=LAST.err||LAST.warn||'✓';n.className='n'+(LAST.err?'':' ok')}
+  $$('[data-area]',fr).forEach(a=>a.classList.toggle('hl',P.show&&(a.scrollHeight-a.clientHeight>2||a.scrollWidth-a.clientWidth>2)));if(P.tab==='check')drawPane();if(P.tab==='style'&&$('#meas'))$('#meas').innerHTML=measTable();counts()};
+ if(imgs.length)Promise.all(imgs.map(i=>new Promise(r=>{i.onload=i.onerror=r}))).then(go);else go();
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if($('#frame .pst'))go()})}
+function readImg(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const src=r.result;const im=new Image();im.onload=()=>res({src,nw:im.naturalWidth,nh:im.naturalHeight,vec:/svg/.test(file.type)});im.onerror=()=>res({src,nw:0,nh:0,vec:/svg/.test(file.type)});im.src=src};r.onerror=rej;r.readAsDataURL(file)})}
+async function addImages(files){const d=D();let n=0;for(const f of files){if(!/^image\//.test(f.type))continue;const im=await readImg(f);d.figures.push({id:uid(),kind:'img',src:im.src,nw:im.vec?0:im.nw,nh:im.vec?0:im.nh,cap:'',alt:''});n++}
+ if(n){if(d.keyFig===''||d.keyFig==null)d.keyFig=d.figures.length-n;changed();drawPane();toast(n+' figure'+(n>1?'s':'')+' added')}}
+function paneAfter(){const d=D();
+ $$('[data-k]').forEach(el=>el.oninput=()=>{d[el.dataset.k]=el.value;counts();changed()});
+ $$('[data-s]').forEach(el=>{const ev=el.tagName==='SELECT'?'onchange':'oninput';el[ev]=()=>{const s=d.sections.find(x=>x.id===el.dataset.s);s[el.dataset.sf]=el.value;counts();changed()}});
+ $$('[data-mv]').forEach(b=>b.onclick=()=>{const i=d.sections.findIndex(x=>x.id===b.dataset.id),j=i+ +b.dataset.mv;if(j<0||j>=d.sections.length)return;[d.sections[i],d.sections[j]]=[d.sections[j],d.sections[i]];changed();drawPane()});
+ $$('[data-del]').forEach(b=>b.onclick=()=>{const s=d.sections.find(x=>x.id===b.dataset.del);if(s.t.trim()&&!confirm('Delete the section "'+(s.h||'Untitled')+'"?'))return;d.sections=d.sections.filter(x=>x!==s);changed();drawPane()});
+ const as=$('#bAddSec');if(as)as.onclick=()=>{d.sections.push({id:uid(),h:'New section',t:'',fig:''});changed();drawPane();const t=$$('[data-sf="t"]').pop();t&&t.focus()};
+ const fl=$('#fLogo');if(fl)fl.onchange=async()=>{const f=fl.files[0];if(!f)return;const im=await readImg(f);(d.logos=d.logos||[]).push({src:im.src,alt:f.name.replace(/\.\w+$/,'')});changed();drawPane()};
+ $$('[data-dellogo]').forEach(b=>b.onclick=()=>{d.logos.splice(+b.dataset.dellogo,1);changed();drawPane()});
+ const fi=$('#fImg');if(fi)fi.onchange=()=>addImages([...fi.files]);
+ const dr=$('#drop');if(dr){dr.ondragover=e=>{e.preventDefault();dr.classList.add('on')};dr.ondragleave=()=>dr.classList.remove('on');dr.ondrop=e=>{e.preventDefault();dr.classList.remove('on');addImages([...e.dataTransfer.files])}}
+ const bc=$('#bChart');if(bc)bc.onclick=()=>{d.figures.push({id:uid(),kind:'chart',cap:'',alt:'',chart:{type:'bar',y:'',rows:'Group A, 10\nGroup B, 14',max:''}});if(d.keyFig===''||d.keyFig==null)d.keyFig=d.figures.length-1;changed();drawPane()};
+ $$('[data-f]').forEach(el=>el.oninput=()=>{const f=d.figures.find(x=>x.id===el.dataset.f);const k=el.dataset.ff;if(k.startsWith('chart.'))f.chart[k.slice(6)]=el.value;else f[k]=el.value;
+  if(f.kind==='chart'){const th=el.closest('.fig').querySelector('.th');th.innerHTML=chartSVG(f.chart,80,9,themeOf(d))}changed()});
+ $$('[data-kf]').forEach(r=>r.onchange=()=>{d.keyFig=+r.dataset.kf;changed()});
+ $$('[data-delfig]').forEach(b=>b.onclick=()=>{const i=d.figures.findIndex(x=>x.id===b.dataset.delfig);const kf=d.keyFig;d.figures.splice(i,1);d.sections.forEach(s=>{if(s.fig===b.dataset.delfig)s.fig=''});
+  if(kf!==''&&kf!=null){d.keyFig=kf===i?(d.figures.length?0:''):kf>i?kf-1:kf}changed();drawPane()});
+ $$('[data-lay]').forEach(b=>b.onclick=()=>{d.layout=b.dataset.lay;changed();drawPane()});
+ const ss=$('#sSize');if(ss)ss.onchange=()=>{d.size=ss.value;changed();drawPane()};
+ $$('[data-or]').forEach(b=>b.onclick=()=>{d.orient=b.dataset.or;changed();drawPane()});
+ $$('[data-th]').forEach(b=>b.onclick=()=>{d.theme=b.dataset.th;changed();drawPane()});
+ const sf=$('#sFont');if(sf)sf.onchange=()=>{d.font=sf.value;changed()};
+ const bf=$('#bFit');if(bf)bf.onclick=()=>autoFit();
+ const rs=$('#rScale');if(rs)rs.oninput=()=>{d.scale=+rs.value;$('#scLab').textContent=d.scale+'%';changed()};
+ $$('[data-fix]').forEach(b=>b.onclick=()=>{const x=LAST.I[+b.dataset.fix];const f=x.fix;
+  if(f&&f.area){P.show=true;$('#cShow').checked=true;drawPoster();toast('The red area runs over the edge');return}
+  const go=(tab,sel)=>{P.tab=tab;$$('[data-tab]').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===tab));drawPane();const el=sel&&$(sel);if(el){el.scrollIntoView({block:'center'});el.focus()}};
+  if(f==='scale'||f==='theme')go('style',f==='scale'?'#rScale':'[data-th]');else if(f==='figs')go('figs','#fImg');else if(String(f).startsWith('fig:'))go('figs','[data-f="'+f.slice(4)+'"]');
+  else if(f==='sections')go('content','[data-sf="t"]');else if(d.sections.some(s=>s.id===f))go('content','[data-s="'+f+'"][data-sf="t"]');else go('content','[data-k="'+f+'"]')})}
+function overflowing(root){return $$('[data-area]',root).some(a=>a.scrollHeight-a.clientHeight>2||a.scrollWidth-a.clientWidth>2)}
+async function autoFit(){const d=D(),fr=$('#frame');const old=d.scale;let best=70;for(let s=140;s>=70;s-=5){d.scale=s;fr.innerHTML=renderPoster(d);adjustCharts(fr);const imgs=$$('img',fr).filter(i=>!i.complete);if(imgs.length)await Promise.all(imgs.map(i=>new Promise(r=>{i.onload=i.onerror=r})));
+  if(!overflowing($('#frame .pst'))){best=s;break}}d.scale=best;d.example=false;drawPoster();save();if(P.tab==='style')drawPane();toast(best===old?'Text already fills the space at '+best+'%':'Text size set to '+best+'%, the largest that fits');return best}
+let DL=null;try{window.claude&&window.claude.use&&window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{})}catch(e){}
+async function saveFile(name,text,type){if(DL){try{await DL.save({filename:name,data:new Blob([text],{type})});return true}catch(e){return false}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);return true}
+function printNode(kind){const d=D();if(kind==='hand'){const t=document.createElement('div');t.innerHTML=handoutHTML(d);return t.firstElementChild}
+ const c=$('#frame .pst').cloneNode(true);c.style.transform='';c.style.transformOrigin='';$$('.ex',c).forEach(e=>e.remove());$$('.hl',c).forEach(e=>e.classList.remove('hl'));return c}
+function printFile(kind){const d=D(),{w,h}=sizeOf(d);const pw=kind==='hand'?210:w,ph=kind==='hand'?297:h;
+ const css=$$('style').filter(s=>s.id!=='pageStyle').map(s=>s.textContent).join('\n');const fonts=$$('link[rel=stylesheet]').map(l=>'<link rel="stylesheet" href="'+esc(l.href)+'">').join('');
+ const n=printNode(kind);
+ return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(plain(d.title)||'Poster')+' (print file)</title>'+fonts+'<style>'+css+'\n@page{size:'+pw+'mm '+ph+'mm;margin:0}#printwrap{display:block!important}body{margin:0;background:#e9e9ee}'+
+ '.pbar{font:16px/1.5 system-ui,sans-serif;background:#1b2559;color:#fff;padding:12px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}.pbar button{font:inherit;font-weight:700;padding:10px 18px;border:0;border-radius:8px;background:#fff;color:#1b2559;cursor:pointer}'+
+ '@media screen{#printwrap{transform-origin:0 0;transform:scale(var(--z,1));margin:16px}}@media print{.pbar{display:none!important}}</style></head><body>'+
+ '<div class="pbar"><button onclick="window.print()">Print or save as PDF</button><span>Choose <b>Save as PDF</b>, margins <b>None</b>, <b>Background graphics</b> on. Page size: '+Math.round(pw)+' × '+Math.round(ph)+' mm.</span></div>'+
+ '<div id="printwrap">'+n.outerHTML+'</div><script>function z(){var p=document.querySelector("#printwrap>*");if(!p)return;var s=Math.min(1,(innerWidth-32)/p.offsetWidth);document.documentElement.style.setProperty("--z",s)}addEventListener("resize",z);(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){z();setTimeout(function(){window.print()},400)});<\/script></body></html>'}
+function doPrint(kind){const d=D(),{w,h}=sizeOf(d);const pw=$('#printwrap');pw.innerHTML='';pw.appendChild(printNode(kind));
+ let st=$('#pageStyle');if(!st){st=document.createElement('style');st.id='pageStyle';document.head.appendChild(st)}st.textContent=kind==='hand'?'@page{size:210mm 297mm;margin:0}':'@page{size:'+w+'mm '+h+'mm;margin:0}';
+ const done=()=>{pw.innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
+ const imgs=$$('img',pw).filter(i=>!i.complete);Promise.all(imgs.map(i=>new Promise(r=>{i.onload=i.onerror=r}))).then(()=>(document.fonts?document.fonts.ready:Promise.resolve())).then(()=>window.print())}
+function printModal(kind){const d=D(),{w,h}=sizeOf(d);const A=LAST||analyze(d,$('#frame .pst'));const fn=fileName().replace('.legible.json',kind==='hand'?'-handout.html':'-print.html');
+ modal('<h3>'+(kind==='hand'?'Print the handout':'Make the print PDF')+'</h3>'+(kind!=='hand'&&A.err?'<div class="iss err"><b>'+A.err+' thing'+(A.err>1?'s':'')+' to fix first</b><p>See the Check tab. You can still print.</p></div>':'')+
+  '<ol><li>Press <b>Save print file</b> and open the file in Chrome or Edge. The print window opens by itself.</li><li>Choose <b>Save as PDF</b> as the printer.</li><li>Set margins to <b>None</b> and turn on <b>Background graphics</b>.</li><li>Check the page size reads '+(kind==='hand'?'A4':Math.round(w)+' × '+Math.round(h)+' mm')+', then save.</li></ol>'+
+  '<p class="note">'+(kind==='hand'?'An A4 page with your finding, main figure, sections and QR code, for people to take away.':'The PDF keeps text sharp at any size and has no watermark. Print shops and university print services accept it as it is.')+' If this page is open on its own in your browser, <b>Print from here</b> skips the file.</p>'+
+  '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px"><button class="btn" data-close>Cancel</button><button class="btn" id="bHere">Print from here</button><button class="btn pri" id="bGo">Save print file</button></div>',(m,close)=>{
+  $('#bGo',m).onclick=async()=>{const ok=await saveFile(fn,printFile(kind),'text/html');if(ok){close();toast('Saved '+fn+'. Open it to print.')}else toast('The file was not saved')};
+  $('#bHere',m).onclick=()=>{close();doPrint(kind)}})}
+function download(name,text){saveFile(name,text,'application/json')}
+function fileName(){return(String(D().title||'poster').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'poster')+'.legible.json'}
+function boot(){P.doc=load();document.getElementById('app').innerHTML=shell();drawPane();drawPoster();
+ $$('[data-tab]').forEach(t=>t.onclick=()=>{P.tab=t.dataset.tab;$$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===t));drawPane()});
+ $('#cShow').onchange=e=>{P.show=e.target.checked;drawPoster()};
+ $('#rWalk').oninput=e=>{P.walk=+e.target.value;fit();const fr=$('#frame');fr.style.setProperty('--blur',P.walk>0?(P.walk*.12).toFixed(2)+'px':'0px')};
+ $('#bPrint').onclick=()=>printModal('poster');$('#bHand').onclick=()=>printModal('hand');
+ $('#bSave').onclick=()=>{download(fileName(),JSON.stringify(D()));toast('Saved '+fileName())};
+ $('#bOpen').onclick=()=>$('#fOpen').click();
+ $('#fOpen').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||d.v!==1||!Array.isArray(d.sections))throw 0;P.doc=d;save();drawPane();drawPoster();toast('Opened '+f.name)}catch(err){toast('That file is not a Legible poster')}e.target.value=''};
+ $('#bNew').onclick=()=>modal('<h3>Start a new poster?</h3><p class="note">Your current poster is replaced. Save it first if you want to keep it.</p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" data-close>Cancel</button><button class="btn" id="bSv">Save file first</button><button class="btn pri" id="bGoNew">Start new</button></div>',(m,close)=>{
+  $('#bSv',m).onclick=()=>download(fileName(),JSON.stringify(D()));$('#bGoNew',m).onclick=()=>{P.doc=BLANK();save();close();P.tab='content';$$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab==='content'));drawPane();drawPoster()}});
+ $('#bEx').onclick=()=>modal('<h3>Load the example poster?</h3><p class="note">It replaces your current poster. Save it first if you want to keep it.</p><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" data-close>Cancel</button><button class="btn pri" id="bGoEx">Load example</button></div>',(m,close)=>{$('#bGoEx',m).onclick=()=>{P.doc=EX();save();close();drawPane();drawPoster()}});
+ window.addEventListener('resize',()=>fit())}
+boot();
+</script></body></html>
