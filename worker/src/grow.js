@@ -125,7 +125,7 @@ async function loadList(now) {
   const r = await fetch(listUrl(now), { headers: UA });
   if (!r.ok) throw new Error('trial list ' + r.status);
   const j = await r.json();
-  return { at: now.toISOString(), trials: (j.studies || []).map(norm).filter((t) => t.id && t.dz.length) };
+  return { at: now.toISOString(), trials: (j.studies || []).map(norm).filter((t) => t.id && t.dz.length && !t.phases.includes('PHASE1')) };
 }
 async function loadOne(nct) {
   const r = await fetch(`${CT}/${nct}?format=json&fields=${ONE_FIELDS}`, { headers: UA });
