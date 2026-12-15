@@ -6,6 +6,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const EMAIL=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const PREVIEW=!!window.claude||location.protocol==='file:';
+const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+document.documentElement.classList.add('js');
 
 /* mobile menu */
 const mb=$('.menu-btn'),nav=$('nav.main');
@@ -17,6 +19,58 @@ document.querySelectorAll('[data-bars]').forEach(el=>{
   el.innerHTML=rows.map(r=>{const l=r[1]/max*100,w=Math.max((r[2]-r[1])/max*100,1.5);
     return `<div class="bar${r[3]?' us':''}"><span>${esc(r[0])}</span><div class="track" role="img" aria-label="${esc(r[0]+': '+r[4])}"><div class="fill" style="left:${l}%;width:${w}%"></div><span class="val" style="left:calc(${Math.min(l+w,78)}% + 8px)">${esc(r[4])}</span></div></div>`}).join('');
 });
+
+
+/* ---- motion: reveal on scroll, play-when-visible, typing, counters, hero network ---- */
+const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{
+  const t=e.target;
+  if(t.classList.contains('rv')&&e.isIntersecting){t.classList.add('in');io.unobserve(t)}
+  if(t.classList.contains('play-on-view'))t.classList.toggle('play',e.isIntersecting);
+  if(t._on)t._on(e.isIntersecting);
+}),{rootMargin:'0px 0px -8% 0px',threshold:.12}):null;
+const watch=(el,fn)=>{if(fn)el._on=fn;if(io&&!RM)io.observe(el);else{el.classList.add('in','play');fn&&fn(true)}};
+document.querySelectorAll('.rv,.play-on-view').forEach(el=>watch(el));
+
+/* typing loop: types the text, waits, clears, repeats while visible */
+document.querySelectorAll('.type[data-type]').forEach(el=>{
+  const txt=el.dataset.type;if(RM)return;
+  let i=0,t=null,on=false,dir=1;
+  const tick=()=>{if(!on)return;
+    if(dir>0){i++;el.textContent=txt.slice(0,i);if(i>=txt.length){dir=-1;t=setTimeout(tick,2600);return}t=setTimeout(tick,38+Math.random()*40)}
+    else{i=0;el.textContent='';dir=1;t=setTimeout(tick,500)}};
+  el.classList.add('typing');el.textContent='';
+  watch(el,v=>{on=v;clearTimeout(t);if(v)tick()});
+});
+
+/* number counters */
+document.querySelectorAll('.count[data-to]').forEach(el=>{
+  const to=+el.dataset.to,f=n=>el.dataset.sep?n.toLocaleString('en-US'):String(n);
+  if(RM){el.textContent=f(to);return}
+  let done=false;el.textContent=f(0);
+  watch(el,v=>{if(!v||done)return;done=true;const t0=performance.now(),D=1200;
+    const step=n=>{const k=Math.min((n-t0)/D,1),e=1-Math.pow(1-k,3);el.textContent=f(Math.round(to*e));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+});
+
+/* hero network: a pulse leaves a client, passes the check hub, reaches an expert */
+const net=document.querySelector('svg.net');
+if(net&&!RM){
+  const NS='http://www.w3.org/2000/svg',layer=net.querySelector('.pulses');
+  const pc=[...net.querySelectorAll('[id^=pc]')],pe=[...net.querySelectorAll('[id^=pe]')];
+  const cn=[...net.querySelectorAll('.nn.c')],en=[...net.querySelectorAll('.nn.e')];
+  let on=false,timer=null;
+  const flash=n=>{n.classList.remove('hit');void n.getBoundingClientRect();n.classList.add('hit')};
+  const run=(path,dot,D)=>new Promise(res=>{if(!path.getTotalLength)return res();const L=path.getTotalLength(),t0=performance.now();
+    const f=n=>{const k=Math.min((n-t0)/D,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=path.getPointAtLength(e*L);dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
+  const fire=async()=>{
+    const ci=Math.floor(Math.random()*pc.length),ei=Math.floor(Math.random()*pe.length);
+    const d=document.createElementNS(NS,'circle');d.setAttribute('r','4.5');d.setAttribute('class','pd');layer.appendChild(d);
+    flash(cn[ci]);await run(pc[ci],d,1100);await run(pe[ei],d,1100);flash(en[ei]);d.remove();
+  };
+  const loop=()=>{if(!on)return;fire();timer=setTimeout(loop,950)};
+  const setOn=v=>{if(v===on)return;on=v;clearTimeout(timer);if(v)loop()};
+  watch(net,setOn);
+  document.addEventListener('visibilitychange',()=>setOn(!document.hidden&&net.getBoundingClientRect().bottom>0));
+}
 
 async function send(kind,entry){
   entry.website=($('#hp')||{}).value||'';
