@@ -3,7 +3,7 @@
 // that changed since the last send. Google does not use IndexNow; it reads /sitemap.xml.
 import { DISEASES } from './grow.js';
 
-const SITE = 'https://assaycall.ridgeline-labs.workers.dev';
+const SITE = 'https://assaycall.com';
 export const KEY = '20a2b30598e8974180c7977538ef20c7';
 const ENDPOINT = 'https://api.indexnow.org/indexnow';
 

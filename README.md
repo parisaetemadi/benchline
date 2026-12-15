@@ -1,6 +1,6 @@
 # Assaycall
 
-Expert calls with checked biotech experts. Live at https://assaycall.ridgeline-labs.workers.dev
+Expert calls with checked biotech experts. Live at https://assaycall.com
 
 ```
 npm install

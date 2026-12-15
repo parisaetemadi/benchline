@@ -1,10 +1,11 @@
 {
-  // Assaycall Worker. Live at https://assaycall.ridgeline-labs.workers.dev (D1 database "benchline").
+  // Assaycall Worker. Live at https://assaycall.com (D1 database "benchline"). www and the workers.dev address 301 to it.
   // Build first: npm run build. Deploy: npx wrangler deploy -c worker/wrangler.jsonc
   "name": "assaycall",
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
   "d1_databases": [{ "binding": "DB", "database_name": "benchline", "database_id": "1000e47f-5c1f-452d-9a6a-7e1a5d17ab7d" }],
+  "routes": [{ "pattern": "assaycall.com", "custom_domain": true }, { "pattern": "www.assaycall.com", "custom_domain": true }],
   "triggers": { "crons": ["17 */3 * * *"] },
   "observability": { "enabled": true }
 }

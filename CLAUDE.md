@@ -4,8 +4,8 @@ Standing rules from the owner (Parisa). Read this first. Don't re-ask her about 
 
 ## What Assaycall is
 - An expert network for biotech: funds, investors and consultants pay for one-hour calls with checked doctors, scientists and former industry staff.
-- Starts with brain and nerve medicine, will grow to all of biotech. So the brand stays broad, not neuro-only. Name: Assaycall (her pick, Dec 15, 2026; was Benchline). To rename, change `BRAND` and `SITE` in `site/src/layout.mjs`, `worker/src/grow.js` and `worker/src/indexnow.js`. No domain bought yet: buying one waits for her yes.
-- Live (free Cloudflare): https://assaycall.ridgeline-labs.workers.dev (Worker "assaycall"). The old address https://benchline.ridgeline-labs.workers.dev is a 301 redirect (Worker "benchline", code in `worker/src/redirect.js`, no cron). The D1 database keeps the name "benchline".
+- Starts with brain and nerve medicine, will grow to all of biotech. So the brand stays broad, not neuro-only. Name: Assaycall (her pick, Dec 15, 2026; was Benchline). To rename, change `BRAND` and `SITE` in `site/src/layout.mjs`, `worker/src/grow.js` and `worker/src/indexnow.js`. Domain: assaycall.com, bought by her at Namecheap (Dec 15, 2026); its DNS is on Cloudflare's free plan (zone 651498dace6810e57fecdd2c0c10596d).
+- Live (free Cloudflare): https://assaycall.com (Worker "assaycall", custom domains assaycall.com and www.assaycall.com). www and https://assaycall.ridgeline-labs.workers.dev 301 to https://assaycall.com (in `worker/src/index.js`). The old address https://benchline.ridgeline-labs.workers.dev is a 301 redirect (Worker "benchline", code in `worker/src/redirect.js`, no cron). The D1 database keeps the name "benchline".
 - Getting users on both sides comes first. Selling or subscriptions can come later.
 
 ## How she wants the work done
