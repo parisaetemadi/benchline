@@ -174,3 +174,12 @@ test('site icons and web manifest', async () => {
     assert.ok((await r.arrayBuffer()).byteLength > 1000, p);
   }
 });
+
+test('home page shows the next trial readouts', async () => {
+  await get('/trials'); // fills the trial cache
+  const home = await (await get('/')).text();
+  assert.match(home, /The next brain and nerve readouts/);
+  assert.match(home, /href="\/trials\/NCT01234567"/);
+  assert.match(home, /See all \d+ readouts/);
+  assert.ok(home.indexOf('next brain and nerve readouts') < home.indexOf('class="cta-band"'));
+});

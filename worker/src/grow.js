@@ -56,7 +56,8 @@ export function makeWorker(site) {
       }
       const res = await site.fetch(req, env, ctx);
       if (req.method === 'GET' && (res.headers.get('content-type') || '').startsWith('text/html')) {
-        return new Response(enhance(await res.text(), p), { status: res.status, headers: res.headers });
+        const list = p === '/' ? await trialList(env, ctx) : null; // home shows the next readouts
+        return new Response(enhance(await res.text(), p, list), { status: res.status, headers: res.headers });
       }
       return res;
     },
@@ -183,8 +184,10 @@ const ldTag = (o) => `<script type="application/ld+json">${JSON.stringify(o).rep
 const strip = (s) => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 
 // Runs on every HTML page: links to the trial pages, share image, extra structured data.
-export function enhance(html, path) {
+export function enhance(html, path, list) {
   let h = html;
+  const next = path === '/' ? homeTrials(list) : '';
+  if (next) h = h.replace('<section class="tight"><div class="wrap"><div class="cta-band">', (m) => next + m);
   const cur = path === '/trials' || path.startsWith('/trials/');
   h = h.replace(/(<nav class="main" id="mainnav"[^>]*>[\s\S]*?)(<\/nav>)/, (m, a, b) =>
     a.includes('/trials"') ? m : `${a}<a href="/trials"${cur ? ' aria-current="page"' : ''}>Trial readouts</a>${b}`);
@@ -199,6 +202,18 @@ export function enhance(html, path) {
   const qa = [...h.matchAll(/<details><summary>([\s\S]*?)<\/summary><div>([\s\S]*?)<\/div><\/details>/g)].map(([, q, a]) => ({ q: strip(q), a: strip(a) })).filter((x) => x.q && x.a);
   if (qa.length) head.push(ldTag({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) }));
   return h.replace('</head>', () => head.join('\n') + '\n</head>');
+}
+
+/* Home page: the next four readouts, so the free trial data is the first content people (and search engines) find. */
+function homeTrials(list) {
+  const all = list?.trials || [], month = day(new Date()).slice(0, 7);
+  const ts = all.filter((t) => t.date >= month).sort((a, b) => a.date.localeCompare(b.date));
+  if (!ts.length) return '';
+  return `${STYLE}<section class="soft"><div class="wrap narrow">
+<div class="head rv"><div class="eyebrow">Trial readouts · updated daily</div><h2>The next brain and nerve readouts</h2><p class="muted">${all.length} company-funded phase 2 and 3 trials are due in the next 12 months. Talk to an expert before the data lands.</p></div>
+${ts.slice(0, 4).map(row).join('')}
+<div class="ctas"><a class="btn" href="/trials">See all ${all.length} readouts</a></div>${NOTE(list.at)}
+</div></section>`;
 }
 
 /* ---------------- trial pages ---------------- */
