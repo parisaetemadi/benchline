@@ -74,3 +74,13 @@ Standing rules from the owner (Parisa). Read this first. Don't re-ask her about 
 - Use a separate sending domain with SPF, DKIM and DMARC; keep spam complaints under 0.3%.
 - No LinkedIn automation tools (accounts get banned). Manual messages only.
 - Trial pages: data straight from ClinicalTrials.gov with a link and date, "not investment advice", and never invite experts to share confidential trial information.
+
+## Status and next steps (as of Dec 15, 2026)
+Live:
+- Trial readout pages at `/trials`: company-funded phase 2 and 3 brain and nerve trials due in the next 12 months (131 on Dec 15), 12 disease pages and one page per trial. Updated daily from ClinicalTrials.gov.
+- SEO: share image (`/og.png`), Twitter cards, FAQ, trial and breadcrumb structured data, `/sitemap.xml` with every trial page, `/robots.txt`, `/llms.txt`.
+- Expert list: cron every 3 hours (`17 */3 * * *`) fills the private `prospects` table from trial records and PubMed papers. Nothing is sent.
+
+Waits on her yes:
+- A paid sending domain (plus a sending tool) before any expert email goes out.
+- Her sign-in to Google Search Console to submit the sitemap.
