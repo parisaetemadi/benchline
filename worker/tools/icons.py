@@ -13,11 +13,10 @@ def mark(rounded=True):
     u = S / 32  # the SVG mark uses a 32x32 box
     if rounded: d.rounded_rectangle([0, 0, S - 1, S - 1], radius=int(7 * u), fill='#0b2545')
     else: d.rectangle([0, 0, S, S], fill='#0b2545')
-    w = int(2.4 * u)
-    def bar(x1, y1, x2, y2, col):
-        d.line([(x1 * u, y1 * u), (x2 * u, y2 * u)], fill=col, width=w)
-        for x, y in ((x1, y1), (x2, y2)):
-            d.ellipse([x * u - w / 2, y * u - w / 2, x * u + w / 2, y * u + w / 2], fill=col)
+    w = 2.4 * u
+    def bar(x1, y1, x2, y2, col):  # a stroke with round ends, as one rounded box
+        xa, xb, ya, yb = min(x1, x2) * u - w / 2, max(x1, x2) * u + w / 2, min(y1, y2) * u - w / 2, max(y1, y2) * u + w / 2
+        d.rounded_rectangle([xa, ya, xb, yb], radius=w / 2, fill=col)
     bar(8, 22, 24, 22, '#8fe0c9')
     for x, top in ((11, 10), (16, 7), (21, 13)): bar(x, 18, x, top, '#ffffff')
     return img

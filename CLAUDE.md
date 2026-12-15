@@ -80,6 +80,8 @@ Standing rules from the owner (Parisa). Read this first. Don't re-ask her about 
 
 ## Status and next steps (as of Dec 15, 2026)
 Live:
+- Home page shows the next 4 readouts (from the same trial cache) with a link to `/trials`.
+- Site icons: favicon.ico, favicon.svg, app icons, web manifest; Organization data names the logo.
 - Trial readout pages at `/trials`: company-funded phase 2 and 3 brain and nerve trials due in the next 12 months (131 on Dec 15), 12 disease pages and one page per trial. Updated daily from ClinicalTrials.gov.
 - SEO: share image (`/og.png`), Twitter cards, FAQ, trial and breadcrumb structured data, `/sitemap.xml` with every trial page, `/robots.txt`, `/llms.txt`.
 - IndexNow (`worker/src/indexnow.js`): once a day the cron tells Bing and other IndexNow engines about changed pages. Free, no account.
