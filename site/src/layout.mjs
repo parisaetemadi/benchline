@@ -1,6 +1,6 @@
 // Shared page frame: head, header, footer. Change BRAND here to rename the whole site.
 export const BRAND = 'Assaycall';
-export const SITE = 'https://assaycall.ridgeline-labs.workers.dev';
+export const SITE = 'https://assaycall.com';
 
 export const I = { // small line icons (24x24, stroke)
   id:'<path d="M4 5h16v14H4z"/><circle cx="9" cy="11" r="2.5"/><path d="M6 16c.6-1.6 1.8-2.4 3-2.4s2.4.8 3 2.4M14 10h4M14 13h3"/>',

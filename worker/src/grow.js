@@ -10,7 +10,7 @@
 // - Caches live in the D1 table "cache" (works on workers.dev, unlike the Cache API).
 // - /og.png is served from the public GitHub repo (site/src/og.png) so the image needn't be bundled.
 
-const SITE = 'https://assaycall.ridgeline-labs.workers.dev';
+const SITE = 'https://assaycall.com';
 const BRAND = 'Assaycall';
 const CT = 'https://clinicaltrials.gov/api/v2/studies';
 const OG_SRC = 'https://raw.githubusercontent.com/parisaetemadi/benchline/main/site/src/og.png';

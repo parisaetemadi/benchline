@@ -1,5 +1,5 @@
 // Old address: the "benchline" Worker now only sends every request to the same path on the Assaycall address.
-export const NEW_HOST = 'assaycall.ridgeline-labs.workers.dev';
+export const NEW_HOST = 'assaycall.com';
 export default {
   fetch(req) {
     const u = new URL(req.url);
