@@ -216,7 +216,7 @@ async function trials(site, req, env, ctx, p) {
   }
   if (!out) {
     const nf = await site.fetch(new Request(new URL('/__none', req.url), { method: 'GET' }), env, ctx);
-    return new Response(req.method === 'HEAD' ? null : enhance(await nf.text(), p), { status: 404, headers: nf.headers });
+    return new Response(req.method === 'HEAD' ? null : enhance(absolutize(await nf.text()), p), { status: 404, headers: nf.headers });
   }
   const headers = new Headers(sh.headers);
   headers.set('cache-control', 'public, max-age=900');
