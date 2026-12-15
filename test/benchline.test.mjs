@@ -134,3 +134,10 @@ test('IndexNow key file and daily ping', async () => {
   const next = await ping(env, new Date('2026-12-17T00:17:00Z'));
   assert.equal(next, 13); // nothing changed since: only the list pages
 });
+
+test('unknown trial path gives a 404 with working links', async () => {
+  const r = await get('/trials/not-a-disease');
+  assert.equal(r.status, 404);
+  const h = await r.text();
+  assert.doesNotMatch(h, /href="(index|clients|contact)\.html/);
+});
