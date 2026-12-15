@@ -2,13 +2,14 @@
 // - D1 is faked with node:sqlite and the real worker/schema.sql.
 // - ClinicalTrials.gov and PubMed are faked with fixed sample answers.
 // Covers: static pages + SEO, trial list/disease/trial pages, sitemap, robots, llms.txt, og.png,
-// the forms still saving, and the expert-list job (dedupe, sponsor staff skipped, emails parsed).
+// the forms still saving, the expert-list job (dedupe, sponsor staff skipped, emails parsed) and IndexNow.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import worker from '../worker/src/index.js';
 import { daily, parsePubmed, isPerson } from '../worker/src/grow.js';
+import { ping, KEY } from '../worker/src/indexnow.js';
 
 function d1() {
   const db = new DatabaseSync(':memory:');
@@ -40,8 +41,10 @@ const PUBMED = `<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID Version=
 <AuthorList><Author ValidYN="Y"><LastName>Ng</LastName><ForeName>Amy</ForeName><AffiliationInfo><Affiliation>Dept of Neurology, McGill University, Montreal, Canada. Electronic address: amy.ng@mcgill.ca.</Affiliation></AffiliationInfo></Author>
 <Author ValidYN="Y"><LastName>Roe</LastName><ForeName>Tim</ForeName><AffiliationInfo><Affiliation>Harvard, Boston, USA.</Affiliation></AffiliationInfo></Author></AuthorList></Article></MedlineCitation></PubmedArticle></PubmedArticleSet>`;
 let calls = [];
-globalThis.fetch = async (u) => {
+let indexnowBody = null;
+globalThis.fetch = async (u, init) => {
   u = String(u); calls.push(u);
+  if (u === 'https://api.indexnow.org/indexnow') { indexnowBody = JSON.parse(init.body); return new Response(null, { status: 202 }); }
   const j = (o) => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } });
   if (u.startsWith('https://clinicaltrials.gov/api/v2/studies?')) return j(LIST);
   if (u.startsWith('https://clinicaltrials.gov/api/v2/studies/NCT01234567')) return j(study('NCT01234567', "Alzheimer's Disease", '2027-01-20', { acronym: 'TRAIL-1', one: true }));
@@ -116,4 +119,18 @@ test('expert list job', async () => {
   const rows = env.DB.db.prepare('SELECT name,email,source,source_url FROM prospects ORDER BY id').all();
   assert.deepEqual(rows.map((x) => x.name), ['Jane Q Smith', 'Amy Ng']);
   assert.equal(rows[1].source_url, 'https://pubmed.ncbi.nlm.nih.gov/41000001/');
+});
+
+test('IndexNow key file and daily ping', async () => {
+  const k = await get(`/${KEY}.txt`);
+  assert.equal(await k.text(), KEY);
+  await get('/trials'); // fills the trial cache
+  const day = new Date('2026-12-16T00:17:00Z');
+  const n = await ping(env, day);
+  assert.ok(n >= 15); // list + 12 disease pages + trials
+  assert.equal(indexnowBody.host, 'benchline.ridgeline-labs.workers.dev');
+  assert.ok(indexnowBody.urlList.includes('https://benchline.ridgeline-labs.workers.dev/trials/NCT01234567'));
+  assert.equal(await ping(env, day), null); // once a day
+  const next = await ping(env, new Date('2026-12-17T00:17:00Z'));
+  assert.equal(next, 13); // nothing changed since: only the list pages
 });

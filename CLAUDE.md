@@ -59,6 +59,7 @@ Standing rules from the owner (Parisa). Read this first. Don't re-ask her about 
 | `site/dist/` | Built pages (`npm run build`, not committed) |
 | `worker/src/site.js` | Serves the pages, saves the 3 forms to D1 |
 | `worker/src/grow.js` | Trial readout pages, SEO, and the expert-list job every 3 hours |
+| `worker/src/indexnow.js` | Daily IndexNow ping to Bing and others, plus the key file |
 | `worker/schema.sql` | D1 tables: experts, requests, messages, prospects, cache |
 | `worker/tools/og.py` | Makes the share image `site/src/og.png` (served at /og.png from GitHub) |
 | `test/` | `npm test` |
@@ -79,6 +80,7 @@ Standing rules from the owner (Parisa). Read this first. Don't re-ask her about 
 Live:
 - Trial readout pages at `/trials`: company-funded phase 2 and 3 brain and nerve trials due in the next 12 months (131 on Dec 15), 12 disease pages and one page per trial. Updated daily from ClinicalTrials.gov.
 - SEO: share image (`/og.png`), Twitter cards, FAQ, trial and breadcrumb structured data, `/sitemap.xml` with every trial page, `/robots.txt`, `/llms.txt`.
+- IndexNow (`worker/src/indexnow.js`): once a day the cron tells Bing and other IndexNow engines about changed pages. Free, no account.
 - Expert list: cron every 3 hours (`17 */3 * * *`) fills the private `prospects` table from trial records and PubMed papers. Nothing is sent.
 
 Waits on her yes:
