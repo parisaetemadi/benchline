@@ -417,3 +417,8 @@ section:not(.soft) .tl-ic{box-shadow:0 0 0 6px #fff}
   .mq-t{flex-wrap:wrap;width:auto}.mq-r[aria-hidden]{display:none}.mq{mask-image:none}.mq-r{flex-wrap:wrap;justify-content:center}
 }
 .lgi{display:block;white-space:nowrap;font-size:13.5px;line-height:1.9}
+
+/* use-case cards: example question + prefilled request link */
+.uc{display:flex;flex-direction:column}.uc .muted{margin:0 0 14px}
+.exq{margin:auto 0 14px;padding:12px 14px;border-left:3px solid var(--accent);background:var(--tint);border-radius:0 8px 8px 0;font-family:var(--serif);font-size:16px;line-height:1.4;color:var(--ink)}
+.exq-go{font-weight:600;color:var(--accent);text-decoration:none}.exq-go:hover{text-decoration:underline}

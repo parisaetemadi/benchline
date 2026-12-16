@@ -22,6 +22,12 @@ const CHECKS = [
 ];
 const PRICES = [['GLG',1300,1400,0,'about $1,350'],['AlphaSights',700,1800,0,'$700–1,800'],['Guidepoint',500,1200,0,'$500–1,200'],['Third Bridge',350,1000,0,'$350–1,000'],[B,590,610,1,'$600 intro rate']];
 const SHARE = [['Large networks',15,25,0,'15–25% to the expert'],[B+' plan',38,42,1,'about 40% to the expert']];
+const USES = [ // example questions, from how biotech investors use expert calls (KOL call guides)
+  ['flask','Before a readout','Know what a good result looks like.','What change on the main endpoint would doctors call meaningful?'],
+  ['chart','After a readout','Judge new data in hours, not weeks.','Would these results change how you treat patients?'],
+  ['people','Launch uptake','Learn how prescribers choose.','Which patients would you start on the new drug first, and why?'],
+  ['doc','Deal diligence','Test a company story before you invest.','What stops clinics from using this treatment today?'],
+];
 const SRC_PRICES = 'Public estimates of what clients pay per hour, by Woozle Research as quoted by Unanswered (2025). Real prices vary by contract.';
 
 const requestForm = `<div class="card" id="request" style="scroll-margin-top:90px">
@@ -113,15 +119,13 @@ ${dhero('For investors and consultants','Biotech answers from people who do the 
 `<div class="minis"><div class="mini">${icon('id')}<b>Checked live</b></div><div class="mini">${icon('rec')}<b>Recorded</b></div><div class="mini">${icon('card')}<b>Per call</b></div></div>`)}
 
 <section><div class="wrap">
-  <div class="head center rv"><div class="eyebrow">Use cases</div><h2>What clients ask experts</h2></div>
-  ${tiles([
-    ['chart','Investment research','Will doctors switch to a new drug?'],
-    ['doc','Due diligence','Test a company story before a deal'],
-    ['people','Prescriber views','How treatments get chosen'],
-    ['flask','Trial questions','Design, endpoints, what results mean'],
-    ['card','Market access','Price, access and uptake'],
-    ['globe','Device adoption','How clinics pick new devices'],
-  ])}
+  <div class="head center rv"><div class="eyebrow">Use cases</div><h2>When clients call an expert</h2><p class="muted">Example questions. Pick one to start your request.</p></div>
+  <div class="grid g4">${USES.map(([ic, h, p, q], i) => `<div class="card uc rv" style="--d:${(i * 0.08).toFixed(2)}s"><div class="icon">${icon(ic)}</div><h3>${h}</h3><p class="muted">${p}</p><blockquote class="exq">${q}</blockquote><a class="exq-go" href="clients.html?q=${encodeURIComponent(q)}#request">Ask this <span aria-hidden="true">→</span></a></div>`).join('')}</div>
+  <div style="margin-top:40px">${tiles([
+    ['chart','Investment firms','Hedge funds, venture, private equity, banks'],
+    ['people','Consulting firms','Strategy and life science consultants'],
+    ['flask','Biotech and pharma teams','Strategy, business development, medical affairs'],
+  ])}</div>
 </div></section>
 
 <section class="soft"><div class="wrap">
