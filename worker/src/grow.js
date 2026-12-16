@@ -23,18 +23,18 @@ const LIST_FIELDS = 'NCTId,BriefTitle,Acronym,LeadSponsorName,Phase,Condition,Pr
 const ONE_FIELDS = LIST_FIELDS + ',PrimaryOutcomeMeasure,PrimaryOutcomeTimeFrame,BriefSummary,LocationCountry';
 
 export const DISEASES = [
-  { slug: 'alzheimers', name: "Alzheimer's disease", q: 'Alzheimer', re: /alzheimer/i, mesh: 'Alzheimer Disease' },
-  { slug: 'parkinsons', name: "Parkinson's disease", q: 'Parkinson', re: /parkinson/i, mesh: 'Parkinson Disease' },
-  { slug: 'als', name: 'ALS', q: '"amyotrophic lateral sclerosis"', re: /amyotrophic|\bALS\b|motor neuron disease/i, mesh: 'Amyotrophic Lateral Sclerosis' },
-  { slug: 'multiple-sclerosis', name: 'Multiple sclerosis', q: '"multiple sclerosis"', re: /multiple sclerosis/i, mesh: 'Multiple Sclerosis' },
-  { slug: 'epilepsy', name: 'Epilepsy and seizures', q: 'epilepsy OR seizure', re: /epilep|seizure|dravet|lennox/i, mesh: 'Epilepsy' },
-  { slug: 'migraine', name: 'Migraine', q: 'migraine', re: /migraine|cluster headache/i, mesh: 'Migraine Disorders' },
-  { slug: 'huntingtons', name: "Huntington's disease", q: 'Huntington', re: /huntington/i, mesh: 'Huntington Disease' },
-  { slug: 'schizophrenia', name: 'Schizophrenia', q: 'schizophrenia', re: /schizophren/i, mesh: 'Schizophrenia' },
-  { slug: 'depression', name: 'Depression', q: '"major depressive disorder" OR "treatment resistant depression"', re: /depressive disorder|treatment[- ]resistant depression|major depression/i, mesh: 'Depressive Disorder, Major' },
-  { slug: 'sma', name: 'Spinal muscular atrophy', q: '"spinal muscular atrophy"', re: /spinal muscular atrophy/i, mesh: 'Muscular Atrophy, Spinal' },
-  { slug: 'myasthenia-gravis', name: 'Myasthenia gravis', q: '"myasthenia gravis"', re: /myasthenia/i, mesh: 'Myasthenia Gravis' },
-  { slug: 'neuropathy', name: 'Neuropathy and nerve pain', q: 'neuropathy OR "neuropathic pain"', re: /neuropath/i, mesh: 'Peripheral Nervous System Diseases' },
+  { slug: 'alzheimers', name: "Alzheimer's disease", q: 'Alzheimer', re: /alzheimer/i, mesh: 'Alzheimer Disease', area: "Alzheimer's and dementia" },
+  { slug: 'parkinsons', name: "Parkinson's disease", q: 'Parkinson', re: /parkinson/i, mesh: 'Parkinson Disease', area: "Parkinson's and movement disorders" },
+  { slug: 'als', name: 'ALS', q: '"amyotrophic lateral sclerosis"', re: /amyotrophic|\bALS\b|motor neuron disease/i, mesh: 'Amyotrophic Lateral Sclerosis', area: "ALS" },
+  { slug: 'multiple-sclerosis', name: 'Multiple sclerosis', q: '"multiple sclerosis"', re: /multiple sclerosis/i, mesh: 'Multiple Sclerosis', area: "Multiple sclerosis" },
+  { slug: 'epilepsy', name: 'Epilepsy and seizures', q: 'epilepsy OR seizure', re: /epilep|seizure|dravet|lennox/i, mesh: 'Epilepsy', area: "Epilepsy" },
+  { slug: 'migraine', name: 'Migraine', q: 'migraine', re: /migraine|cluster headache/i, mesh: 'Migraine Disorders', area: "Migraine and headache" },
+  { slug: 'huntingtons', name: "Huntington's disease", q: 'Huntington', re: /huntington/i, mesh: 'Huntington Disease', area: "Parkinson's and movement disorders" },
+  { slug: 'schizophrenia', name: 'Schizophrenia', q: 'schizophrenia', re: /schizophren/i, mesh: 'Schizophrenia', area: "Schizophrenia and bipolar" },
+  { slug: 'depression', name: 'Depression', q: '"major depressive disorder" OR "treatment resistant depression"', re: /depressive disorder|treatment[- ]resistant depression|major depression/i, mesh: 'Depressive Disorder, Major', area: "Depression and anxiety" },
+  { slug: 'sma', name: 'Spinal muscular atrophy', q: '"spinal muscular atrophy"', re: /spinal muscular atrophy/i, mesh: 'Muscular Atrophy, Spinal', area: "Rare neurological diseases" },
+  { slug: 'myasthenia-gravis', name: 'Myasthenia gravis', q: '"myasthenia gravis"', re: /myasthenia/i, mesh: 'Myasthenia Gravis', area: "Rare neurological diseases" },
+  { slug: 'neuropathy', name: 'Neuropathy and nerve pain', q: 'neuropathy OR "neuropathic pain"', re: /neuropath/i, mesh: 'Peripheral Nervous System Diseases', area: "Pain" },
 ];
 
 /* ---------------- entry ---------------- */
@@ -263,7 +263,7 @@ const STYLE = `<style>
 .tr-fact span{display:block;font-size:13px;color:#9fb3cc}.tr-fact b{color:#fff;font-size:18px}
 .tr-grid{display:grid;grid-template-columns:1fr 320px;gap:40px;align-items:start}
 .tr-cta{position:sticky;top:90px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:24px}
-.tr-cta h3{margin-top:0}.tr-src{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-top:28px}
+.tr-cta h3{margin-top:0}.tr-qs{margin:0 0 18px;padding-left:18px;font-size:15px}.tr-qs li{margin-bottom:8px}.tr-src{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-top:28px}
 .tr-band{background:var(--tint);padding:48px 0;text-align:center}
 @media (max-width:820px){.tr-grid{grid-template-columns:1fr}.tr-cta{position:static}.tr-row{grid-template-columns:1fr}.tr-go{display:none}.tr-bar span{font-size:10px}}
 </style>`;
@@ -351,9 +351,10 @@ ${t.summary ? `<h2>Summary from the registry</h2><p>${esc(clip(t.summary.replace
 ${related.length ? `<h2>Other ${esc(dz.name)} readouts</h2>${related.map(row).join('')}` : ''}
 <p class="tr-src">Source: ClinicalTrials.gov record <a href="https://clinicaltrials.gov/study/${t.id}" rel="nofollow">${t.id}</a>, last updated ${fmtDate(t.updated)}. Dates are the sponsor's own estimates and often move. Results are usually shared after this date. This page is not investment advice.</p>
 </div><aside class="tr-cta">
-<h3>Before the data lands</h3>
-<p>Talk to a checked neurologist or trialist about the endpoint, the patients and what a good result would look like.</p>
-<a class="btn" href="/clients#request">Request a call</a>
+<h3>${passed ? 'Ask about the results' : 'Before the data lands'}</h3>
+<p>Questions a checked neurologist or trialist can answer:</p>
+<ul class="tr-qs">${askList(t).map((q) => `<li>${esc(q)}</li>`).join('')}</ul>
+<a class="btn" href="${esc(askLink(t, dz, passed))}">Ask about this trial</a>
 <p class="small muted" style="margin-top:14px">${BRAND} experts never share confidential trial information, and experts who help run a trial can't take calls about it. <a href="/trust">How we check experts</a></p>
 </aside></div></section>${CTA_BAND}`;
   const dzText = dz ? dz.name : t.conditions[0] || 'neurology';
@@ -366,6 +367,18 @@ ${related.length ? `<h2>Other ${esc(dz.name)} readouts</h2>${related.map(row).jo
         sponsor: { '@type': 'Organization', name: t.sponsor }, phase: phase(t.phases), ...(SCHEMA_STATUS[t.status] ? { status: 'https://schema.org/' + SCHEMA_STATUS[t.status] } : {}),
         healthCondition: t.conditions.slice(0, 5).map((c) => ({ '@type': 'MedicalCondition', name: c })) }],
   };
+}
+
+/* Trial page call prompt: questions investors ask experts about a readout, and a request form link prefilled with this trial. */
+function askList(t) {
+  const qs = ['Which endpoint matters most, and what change would doctors call meaningful?', 'What placebo response should we expect in these patients?'];
+  if (t.drugs[0]) qs.push(`If ${clip(t.drugs[0], 40)} works, which patients would get it first?`);
+  return qs;
+}
+function askLink(t, dz, passed) {
+  const name = t.acronym ? `${t.acronym} (${t.id})` : t.id;
+  const q = passed ? `${name}: what do the results mean for patients and doctors?` : `${name}: what would a good result look like, and would it change how doctors treat ${dz ? dz.name : 'patients'}?`;
+  return `/clients?q=${encodeURIComponent(q)}${dz?.area ? '&area=' + encodeURIComponent(dz.area) : ''}#request`;
 }
 
 /* ---------------- sitemap, llms.txt ---------------- */

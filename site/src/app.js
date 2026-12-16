@@ -85,6 +85,11 @@ const busy=(btn,on,label)=>{btn.disabled=on;btn.textContent=on?'Sending…':labe
 
 /* call request */
 const rq=$('#reqForm');
+if(rq){ // prefill from "Ask this" links: ?q=question&area=Area
+  const qp=new URLSearchParams(location.search),q=qp.get('q'),a=qp.get('area'),t=$('#rq-topic'),s=$('#rq-area');
+  if(q&&!t.value)t.value=q.slice(0,2000);
+  if(a&&[...s.options].some(o=>o.text===a))s.value=a;
+}
 if(rq)rq.addEventListener('submit',async e=>{
   e.preventDefault();
   const v=id=>$('#'+id).value.trim(),err=$('#rqErr');

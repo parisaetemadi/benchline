@@ -183,3 +183,18 @@ test('home page shows the next trial readouts', async () => {
   assert.match(home, /See all \d+ readouts/);
   assert.ok(home.indexOf('next brain and nerve readouts') < home.indexOf('class="cta-band"'));
 });
+
+test('trial pages suggest expert questions and link to a prefilled request', async () => {
+  const t = await (await get('/trials/NCT01234567')).text();
+  assert.match(t, /What placebo response should we expect/);
+  assert.match(t, /Ask about this trial/);
+  assert.match(t, /href="\/clients\?q=TRAIL-1%20\(NCT01234567\)[^"]*&amp;area=Alzheimer&#39;s%20and%20dementia#request"/);
+});
+
+test('client use cases link to a prefilled request', async () => {
+  const c = await (await get('/clients')).text();
+  assert.match(c, /When clients call an expert/);
+  assert.equal((c.match(/class="exq-go"/g) || []).length, 4);
+  assert.match(c, /href="clients\.html\?q=Would%20these%20results[^"]*#request"/);
+  assert.match(c, /Biotech and pharma teams/);
+});
