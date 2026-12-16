@@ -198,3 +198,11 @@ test('client use cases link to a prefilled request', async () => {
   assert.match(c, /href="clients\.html\?q=Would%20these%20results[^"]*#request"/);
   assert.match(c, /Biotech and pharma teams/);
 });
+
+test('recording is described as optional and private', async () => {
+  for (const p of ['/', '/clients', '/faq', '/terms', '/trust', '/how-it-works', '/pricing']) {
+    const h = await (await get(p)).text();
+    assert.doesNotMatch(h, /every call (is )?recorded|calls are recorded|recorded calls|Every call<\/span>/i, p);
+  }
+  assert.match(await (await get('/faq')).text(), /Only if both sides agree/);
+});

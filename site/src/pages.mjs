@@ -18,7 +18,7 @@ const CHECKS = [
   ['doc','Work history','We confirm current and past roles against a public profile or employer page.'],
   ['ban','Conflict screen','Experts tell us their employers, company ties and trials. We block those topics for them.'],
   ['shield','Rules signed','Every expert signs terms: no confidential information, no talk about trials they help run.'],
-  ['rec','After each call','Calls are recorded. Experts confirm they kept to the rules, and clients rate the call.'],
+  ['rec','After each call','Experts confirm they kept to the rules, and clients rate the call.'],
 ];
 const PRICES = [['GLG',1300,1400,0,'about $1,350'],['AlphaSights',700,1800,0,'$700–1,800'],['Guidepoint',500,1200,0,'$500–1,200'],['Third Bridge',350,1000,0,'$350–1,000'],[B,590,610,1,'$600 intro rate']];
 const SHARE = [['Large networks',15,25,0,'15–25% to the expert'],[B+' plan',38,42,1,'about 40% to the expert']];
@@ -71,13 +71,13 @@ const CHK = CHECKS.map(([k, t]) => [k, t]);
 const stepsBlock = `<div class="steps3">
   <div class="st rv"><div class="st-n">1</div><h3>Ask</h3><p>Your question, the expert you want, your deadline.</p>${stepAsk}</div>
   <div class="st rv" style="--d:.1s"><div class="st-n">2</div><h3>Pick</h3><p>Checked profiles with conflicts shown.</p>${stepScreen}</div>
-  <div class="st rv" style="--d:.2s"><div class="st-n">3</div><h3>Talk</h3><p>One hour, recorded, transcript after.</p>${stepCall}</div>
+  <div class="st rv" style="--d:.2s"><div class="st-n">3</div><h3>Talk</h3><p>One hour. Recorded only if both sides agree.</p>${stepCall}</div>
 </div>`;
 const bento = `<div class="bento">
   <div class="bx b-wide rv"><div class="bx-t"><span class="pill sm">Biotech only</span><h3>Brain and nerve medicine first</h3><p>Then cancer, immunology and the rest of biotech.</p></div>${brainVis}</div>
   <div class="bx rv" style="--d:.08s"><span class="pill sm">Pricing</span><h3>Pay per call</h3>${receiptVis}</div>
   <div class="bx rv" style="--d:.16s"><span class="pill sm">Experts</span><h3>Experts keep more</h3>${shareRing()}<p class="src">Large-network share: Woozle Research via Unanswered. Ours is a plan.</p></div>
-  <div class="bx b-wide dk rv" style="--d:.24s"><div class="bx-t"><span class="pill sm">Compliance</span><h3>Every call recorded</h3><p>Rules shown at the start. Transcript after. Your compliance team can review it.</p></div>${waveVis}</div>
+  <div class="bx b-wide dk rv" style="--d:.24s"><div class="bx-t"><span class="pill sm">Compliance</span><h3>Private, optional recording</h3><p>Rules shown at the start. A call is recorded only if both sides agree, and only you and your compliance team see it.</p></div>${waveVis}</div>
 </div>`;
 
 export const PAGES = [
@@ -115,8 +115,8 @@ ${ctaClient}`},
 /* ---------------- CLIENTS ---------------- */
 { file:'clients.html', title:'For clients', desc:`Request one-hour calls with checked biotech experts for investment research, due diligence and strategy. Pay per call, no prepaid credits.`,
 body:`
-${dhero('For investors and consultants','Biotech answers from people who do the work','Checked experts. Recorded calls. Pay per call.', requestForm,
-`<div class="minis"><div class="mini">${icon('id')}<b>Checked live</b></div><div class="mini">${icon('rec')}<b>Recorded</b></div><div class="mini">${icon('card')}<b>Per call</b></div></div>`)}
+${dhero('For investors and consultants','Biotech answers from people who do the work','Checked experts. Private calls. Pay per call.', requestForm,
+`<div class="minis"><div class="mini">${icon('id')}<b>Checked live</b></div><div class="mini">${icon('shield')}<b>Private</b></div><div class="mini">${icon('card')}<b>Per call</b></div></div>`)}
 
 <section><div class="wrap">
   <div class="head center rv"><div class="eyebrow">Use cases</div><h2>When clients call an expert</h2><p class="muted">Example questions. Pick one to start your request.</p></div>
@@ -132,7 +132,7 @@ ${dhero('For investors and consultants','Biotech answers from people who do the 
   <div class="head center rv"><div class="eyebrow">Compared</div><h2>${B} vs large networks</h2></div>
   <div class="vs rv">
     <div class="vs-h"><span></span><span>Large networks</span><span class="us">${B}</span></div>
-    ${[['Focus','Every industry','Biotech only'],['Payment','Credits or yearly deals','Per call, after the call'],['Expert ID','Varies','Live video, every expert'],['Recording','Often optional','Every call'],['Per hour','About $350–1,800','$600 (draft)']].map(([a,b,c])=>`<div class="vs-r"><span>${a}</span><span class="no">${b}</span><span class="yes">${icon('check')}${c}</span></div>`).join('')}
+    ${[['Focus','Every industry','Biotech only'],['Payment','Credits or yearly deals','Per call, after the call'],['Expert ID','Varies','Live video, every expert'],['Recording','Varies','Your choice, kept private'],['Per hour','About $350–1,800','$600 (draft)']].map(([a,b,c])=>`<div class="vs-r"><span>${a}</span><span class="no">${b}</span><span class="yes">${icon('check')}${c}</span></div>`).join('')}
   </div>
   <p class="small muted center" style="margin-top:14px">${SRC_PRICES}</p>
 </div></section>
@@ -141,7 +141,7 @@ ${dhero('For investors and consultants','Biotech answers from people who do the 
   <div class="head"><h2>Client questions</h2></div>
   ${faq([
     ['How fast can I speak with an expert?','We send profiles as soon as we find good matches. While we are building the network, some topics may take longer. We tell you up front.'],
-    ['Can my compliance team review calls?','Yes. Every call is recorded and transcribed, and your compliance team can review it.'],
+    ['Can my compliance team review calls?','Yes. If you choose to record a call, both sides agree first. Only you and your compliance team get the recording and transcript. We never share or publish it.'],
     ['What can experts not talk about?','Confidential information from their employer, trials they help run, and anything their topic block covers. Read the <a href="trust.html">rules</a>.'],
     ['Do I have to buy credits?','No. You pay per call. Short calls are billed by the half hour.'],
   ])}
@@ -202,12 +202,12 @@ ${dhero('For doctors, scientists and industry staff','Get paid for what you alre
 ${cta('Join the network','About 5 minutes. Free.','<a class="btn light" href="#join">Join as an expert</a>')}`},
 
 /* ---------------- HOW IT WORKS ---------------- */
-{ file:'how-it-works.html', title:'How it works', desc:`How ${B} expert calls work for clients and experts: request, screen, call, pay. Every expert is checked and every call recorded.`,
+{ file:'how-it-works.html', title:'How it works', desc:`How ${B} expert calls work for clients and experts: request, screen, call, pay. Every expert is checked, and calls stay private.`,
 body:`
 ${dheroN('How it works','Simple for clients. Fair for experts.','Checks and rules built into every step.')}
 <section><div class="wrap">
   <div class="head center rv"><div class="eyebrow">Clients</div><h2>Four steps to an answer</h2></div>
-  ${timeline([['chat','Ask','Topic, expert, deadline'],['people','Screen','Checked profiles'],['rec','Talk','1 hour, recorded'],['card','Pay','Per call, after']])}
+  ${timeline([['chat','Ask','Topic, expert, deadline'],['people','Screen','Checked profiles'],['rec','Talk','1 hour, private'],['card','Pay','Per call, after']])}
   <div class="ctas center"><a class="btn" href="clients.html#request">Request a call</a></div>
 </div></section>
 <section class="soft"><div class="wrap">
@@ -218,12 +218,12 @@ ${dheroN('How it works','Simple for clients. Fair for experts.','Checks and rule
 <section><div class="wrap">
   <div class="head center rv"><div class="eyebrow">On every call</div><h2>What happens in the call</h2></div>
   ${stepsBlock}
-  <div style="margin-top:40px">${tiles([['shield','Rules shown first'],['rec','Recorded'],['ban','Topics blocked'],['check','Expert confirms rules after']],'t4')}</div>
+  <div style="margin-top:40px">${tiles([['shield','Rules shown first'],['rec','Recorded only with consent'],['ban','Topics blocked'],['check','Expert confirms rules after']],'t4')}</div>
 </div></section>
 ${ctaClient}`},
 
 /* ---------------- TRUST ---------------- */
-{ file:'trust.html', title:'Trust and compliance', desc:`How ${B} checks every expert and keeps calls compliant: live ID checks, licence lookups, conflict screens, signed rules and recorded calls.`,
+{ file:'trust.html', title:'Trust and compliance', desc:`How ${B} checks every expert and keeps calls compliant: live ID checks, licence lookups, conflict screens, signed rules and private calls.`,
 body:`
 ${dhero('Trust and compliance','Every expert is who they say they are','Six checks before any call. Rules on every call.', idScan(CHK))}
 <section><div class="wrap">
@@ -242,9 +242,9 @@ ${dhero('Trust and compliance','Every expert is who they say they are','Six chec
   <div class="head"><h2>Our rules <span class="tag">Draft for a lawyer to review</span></h2><p class="muted">A securities lawyer will review these before the first paid call.</p></div>
   ${faq([
     ['Expert rules','Do not share confidential information from any employer or company. Do not discuss trials you help run or results that are not public. Follow your employer\'s rules on outside work. Tell us about new conflicts straight away. End a call if asked for something you should not share.'],
-    ['Client rules','Do not ask for confidential or non-public information. Do not ask about trials the expert helps run. Accept that calls are recorded. Report any call where an expert shared something they shouldn\'t have.'],
+    ['Client rules','Do not ask for confidential or non-public information. Do not ask about trials the expert helps run. Record a call only if the expert agrees, and keep the recording private. Report any call where an expert shared something they shouldn\'t have.'],
     ['Who can\'t take calls','Government staff who regulate or pay for the topic, unless their employer allows it in writing. Anyone who works for the company being discussed. Experts who help run the trial being discussed.'],
-    ['Records we keep','Signed terms, conflict answers, ID check results (pass or fail only) and call recordings. We keep them for a period agreed with our lawyer, then delete them.'],
+    ['Records we keep','Signed terms, conflict answers, ID check results (pass or fail only) and recordings of calls both sides agreed to record. We keep them for a period agreed with our lawyer, then delete them.'],
   ])}
 </div></section>
 ${ctaClient}`},
@@ -257,7 +257,7 @@ ${dheroN('Pricing · draft','Pay per call. Nothing to prepay.','')}
   <div class="price rv">
     <div class="small muted">Intro rate for new clients</div>
     <div class="pnum">$<span class="count" data-to="600">600</span><span> / hour</span></div>
-    <ul class="ticks"><li>Billed after the call</li><li>No credits or yearly minimum</li><li>Recording and transcript included</li><li>Short calls billed by the half hour</li><li>Free cancel up to 24 hours before</li></ul>
+    <ul class="ticks"><li>Billed after the call</li><li>No credits or yearly minimum</li><li>Recording and transcript if both sides agree</li><li>Short calls billed by the half hour</li><li>Free cancel up to 24 hours before</li></ul>
     <div class="ctas"><a class="btn" href="clients.html#request">Request a call</a></div>
     <p class="small muted" style="margin:16px 0 0">Draft price, set before the first paid call.</p>
   </div>
@@ -296,7 +296,7 @@ body:`
 ${dheroN('Questions','Frequently asked questions','')}
 <section><div class="wrap narrow">
   <h2>Clients</h2>
-  ${faq([['What is an expert call?','A one-hour phone or video call with a doctor, scientist or former industry worker, to hear their view on a topic you are researching.'],['How do I pay?','Per call, by invoice after the call. No prepaid credits.'],['Are calls recorded?','Yes, every call, with a transcript.'],['Which areas do you cover?','We start with brain and nerve drugs, devices and care, then add the rest of biotech, such as cancer, immunology and rare disease.'],['Does '+B+' give investment advice?','No. Experts share their own views. You make your own decisions.']])}
+  ${faq([['What is an expert call?','A one-hour phone or video call with a doctor, scientist or former industry worker, to hear their view on a topic you are researching.'],['How do I pay?','Per call, by invoice after the call. No prepaid credits.'],['Are calls recorded?','Only if both sides agree. Recordings stay private to the client and our compliance checks, and we never share or publish them. Before each call, experts agree not to share confidential or insider information.'],['Which areas do you cover?','We start with brain and nerve drugs, devices and care, then add the rest of biotech, such as cancer, immunology and rare disease.'],['Does '+B+' give investment advice?','No. Experts share their own views. You make your own decisions.']])}
   <h2 style="margin-top:48px">Experts</h2>
   ${faq([['Is joining free?','Yes. Experts never pay.'],['Can a postdoc join?','Usually yes, with your supervisor\'s OK. Check your university\'s rules on outside work, and your visa if you have one.'],['How much will I earn?','You set your rate. Doctors on expert networks often get $200–500 an hour (Residency Advisor).'],['What happens on the ID check?','A 10-minute video call where you show a photo ID. We record only that the check passed.'],['How do I leave?','<a href="contact.html">Message us</a> and we delete your profile, except records the law asks us to keep.']])}
 </div></section>
@@ -323,12 +323,12 @@ body:`
   <h1>Privacy notice</h1>
   <div class="note-box"><b>Draft.</b> This notice is a draft for a lawyer to review. It describes how we plan to handle information.</div>
   <h2>What we collect</h2>
-  <p><b>Clients:</b> name, firm, work email and the question you send. <b>Experts:</b> name, email, role, areas, work history link, employer, conflict answers, licence details, preferred times and rate. <b>Everyone:</b> messages sent through our contact form.</p>
+  <p><b>Clients:</b> name, firm, work email and the question you send. <b>Experts:</b> name, email, role, areas, work history link, employer, conflict answers, licence details, preferred times and rate. <b>Calls:</b> a recording and transcript, only when both sides agree to record. <b>Everyone:</b> messages sent through our contact form.</p>
   <p>We also keep a short, scrambled code made from your network address for one day, to stop spam. We do not use tracking cookies or ads. Our fonts load from Google Fonts, which sees your network address.</p>
   <h2>How we use it</h2>
   <ul class="ticks"><li>To match clients with experts and arrange calls</li><li>To check experts' identity, licence and conflicts</li><li>To meet compliance and legal duties</li><li>To answer messages</li></ul>
   <h2>Who sees it</h2>
-  <p>Only the ${B} team. When we suggest an expert to a client, the client sees the expert's background, checks and conflict answers, not their contact details. We use Cloudflare to host the site and store data. We never sell personal information.</p>
+  <p>Only the ${B} team. When we suggest an expert to a client, the client sees the expert's background, checks and conflict answers, not their contact details. A call recording goes only to the client on that call and our compliance checks; we never share or publish it. We use Cloudflare to host the site and store data. We never sell personal information.</p>
   <h2>ID checks</h2><p>On the video ID check we look at your photo ID. We record only that the check passed. We do not keep a copy of the ID.</p>
   <h2>How long we keep it</h2><p>We keep information while you use ${B}, and compliance records for a period agreed with our lawyer. Then we delete it.</p>
   <h2>Your choices</h2><p>You can ask to see, correct or delete your information. <a href="contact.html">Send us a message</a>. If you are in Canada, PIPEDA and provincial laws give you these rights; elsewhere, local laws such as GDPR may apply.</p>
@@ -349,7 +349,8 @@ body:`
     <li>You will not discuss clinical trials you run or help run, or trial results that are not public.</li>
     <li>You will follow your employer's rules on outside work, and get any permission you need.</li>
     <li>You will tell us about new conflicts straight away, and we will block those topics.</li>
-    <li>You agree that calls are recorded and may be reviewed for compliance.</li>
+    <li>Before each call, you confirm again that you will not share confidential or insider information.</li>
+    <li>A call is recorded only if you and the client agree. Recordings may be reviewed for compliance and are never shared or published.</li>
     <li>You may decline any call and end any call at any time.</li>
     <li>You are an independent contractor, responsible for your own taxes.</li>
   </ul>
@@ -360,7 +361,7 @@ body:`
     <li>You will not contact experts outside ${B} to arrange paid work for 12 months.</li>
     <li>You pay per call as invoiced. Cancellations within 24 hours may be billed.</li>
   </ul>
-  <h2 id="calls">4. Calls and records</h2><p>Calls are recorded and transcribed. We keep records as described in our <a href="privacy.html">privacy notice</a>.</p>
+  <h2 id="calls">4. Calls and records</h2><p>A call is recorded and transcribed only if both sides agree. Recordings stay private to the client and our compliance checks. We keep records as described in our <a href="privacy.html">privacy notice</a>.</p>
   <h2 id="liability">5. Liability</h2><p>To be completed with legal advice.</p>
 </div></section>`},
 ];

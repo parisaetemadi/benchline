@@ -397,13 +397,13 @@ export function llms(list) {
 
 > ${BRAND} is an expert network for biotech. Investors, consultants and strategy teams book one-hour calls with checked doctors, scientists and former industry staff. It starts with brain and nerve medicine and will add the rest of biotech. Early access: prices and terms are drafts.
 
-Every expert is checked on a live video ID call, licences are looked up, conflicts are screened, and every call is recorded with a transcript. Clients pay per call, with no prepaid credits. Experts set their own rate and never pay to join. ${BRAND} does not give investment advice.
+Every expert is checked on a live video ID call, licences are looked up, conflicts are screened, and calls are recorded only if both sides agree, with recordings kept private. Clients pay per call, with no prepaid credits. Experts set their own rate and never pay to join. ${BRAND} does not give investment advice.
 
 ## Main pages
 - [For clients](${SITE}/clients): request a one-hour expert call, pay per call.
 - [For experts](${SITE}/experts): get paid for calls about your field, at the rate you set.
 - [How it works](${SITE}/how-it-works): request, screen, call, pay.
-- [Trust and compliance](${SITE}/trust): ID checks, licence lookups, conflict screens, recorded calls.
+- [Trust and compliance](${SITE}/trust): ID checks, licence lookups, conflict screens, private calls.
 - [Pricing](${SITE}/pricing): intro rate $600 an hour (draft), billed after the call.
 - [Questions](${SITE}/faq)
 
