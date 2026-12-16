@@ -71,7 +71,7 @@ export const stepScreen = `<div class="mock play-on-view">
   </div></div>`;
 
 export const stepCall = `<div class="mock dark play-on-view">
-  <div class="mock-bar"><i></i><i></i><i></i><span class="rec">REC</span></div>
+  <div class="mock-bar"><i></i><i></i><i></i><span class="rec prv">Private</span></div>
   <div class="mock-body">
     <div class="tiles"><div class="tile"><span class="av">You</span></div><div class="tile talk"><span class="av">N</span><div class="wave">${'<i></i>'.repeat(9)}</div></div></div>
     <div class="tx"><span style="--w:92%"></span><span style="--w:74%"></span><span style="--w:83%"></span></div>
@@ -110,7 +110,7 @@ export const brainVis = `<svg class="brainvis" viewBox="0 0 200 150" aria-hidden
   ${[[64, 40], [140, 44], [44, 74], [156, 78], [80, 98], [122, 100], [70, 124], [132, 122], [100, 62]].map(([x, y], i) => `<circle class="fire" cx="${x}" cy="${y}" r="4" style="--d:${(i * 0.37).toFixed(2)}s"/>`).join('')}
 </svg>`;
 
-/* Small waveform for the "every call recorded" tile. */
+/* Small waveform for the private recording tile. */
 export const waveVis = `<div class="wave big" aria-hidden="true">${'<i></i>'.repeat(18)}</div>`;
 
 /* Receipt that prints line by line, for the "pay per call" tile. */
