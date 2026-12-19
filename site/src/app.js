@@ -149,7 +149,7 @@ const F=[
    <p class="small muted">On the video call you show a photo ID. We record only that the check passed, not a copy of your ID.</p>`,
  ()=>`<label for="ex-rate">Your hourly rate in US dollars<span class="h">Between $100 and $2,000. You can change it later.</span><input id="ex-rate" type="number" min="100" max="2000" step="25" value="300" inputmode="numeric"></label>
    <label for="ex-hours">Calls per month you would take<select id="ex-hours">${opt(['1 to 2','3 to 5','More than 5'])}</select></label>
-   <label class="check" for="ex-ok"><input type="checkbox" id="ex-ok"><span>I have read the <a href="terms.html#experts" target="_blank">expert terms</a> and will follow my employer's rules on outside work.</span></label>`
+   <label class="check" for="ex-ok"><input type="checkbox" id="ex-ok"><span>I have read the <a href="/terms#experts" target="_blank">expert terms</a> and will follow my employer's rules on outside work.</span></label>`
 ];
 const need=[['ex-name','ex-email'],[],['ex-emp','ex-pub','ex-trial','ex-gov'],[],['ex-rate']];
 const keep=()=>{jf.querySelectorAll('input,select,textarea').forEach(i=>{if(i.name==='ex-area')return;st.data[i.id]=i.type==='checkbox'?i.checked:i.value});const a=[...jf.querySelectorAll('input[name=ex-area]')];if(a.length)st.data.areas=a.filter(x=>x.checked).map(x=>x.value)};

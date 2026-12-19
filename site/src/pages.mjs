@@ -10,7 +10,7 @@ const opts = (a) => a.map((x) => `<option>${x}</option>`).join('');
 const cards = (rows, cls = 'g3') => `<div class="grid ${cls}">${rows.map(([ic, h, p]) => `<div class="card"><div class="icon">${icon(ic)}</div><h3>${h}</h3><p class="muted" style="margin:0">${p}</p></div>`).join('')}</div>`;
 const faq = (rows) => rows.map(([q, a]) => `<details><summary>${q}</summary><div><p>${a}</p></div></details>`).join('');
 const cta = (h, p, a1, a2) => `<section class="tight"><div class="wrap"><div class="cta-band"><div><h2>${h}</h2><p style="margin:0">${p}</p></div><div class="ctas" style="margin:0">${a1}${a2 || ''}</div></div></div></section>`;
-const ctaClient = cta('Need a biotech expert this week?', 'Tell us your question. We send checked profiles before you book anyone.', '<a class="btn light" href="clients.html#request">Request a call</a>', '<a class="btn outline-light" href="experts.html#join">Join as an expert</a>');
+const ctaClient = cta('Need a biotech expert this week?', 'Tell us your question. We send checked profiles before you book anyone.', '<a class="btn light" href="/clients#request">Request a call</a>', '<a class="btn outline-light" href="/experts#join">Join as an expert</a>');
 
 const CHECKS = [
   ['id','Live video ID check','A 10-minute video call with a photo ID before your first call. This stops fake and AI-made profiles.'],
@@ -47,7 +47,7 @@ const requestForm = `<div class="card" id="request" style="scroll-margin-top:90p
     <label for="rq-email">Work email<input id="rq-email" type="email" autocomplete="email" maxlength="200"></label>
     <div class="err" id="rqErr" role="alert" aria-live="polite"></div>
     <button class="btn" type="submit" style="width:100%">Send request</button>
-    <p class="small muted" style="margin:12px 0 0">We use your details only to answer this request. See our <a href="privacy.html">privacy notice</a>.</p>
+    <p class="small muted" style="margin:12px 0 0">We use your details only to answer this request. See our <a href="/privacy">privacy notice</a>.</p>
   </form>
   <div id="reqDone" class="done" hidden tabindex="-1"></div>
 </div>`;
@@ -58,7 +58,7 @@ const joinForm = `<div class="card" id="join" style="scroll-margin-top:90px">
   <div class="steps" id="prog" aria-hidden="true"></div>
   <form id="joinForm" novalidate data-areas='${attr(AREAS)}' data-roles='${attr(ROLES)}'></form>
   <div id="joinDone" class="done" hidden tabindex="-1"></div>
-  <p class="small muted" style="margin:12px 0 0">Only the ${B} team sees your answers. See our <a href="privacy.html">privacy notice</a>.</p>
+  <p class="small muted" style="margin:12px 0 0">Only the ${B} team sees your answers. See our <a href="/privacy">privacy notice</a>.</p>
 </div>`;
 
 const dhero = (eb, h1, lede, right, after = '') => `<section class="hx"><div class="glow g1"></div><div class="glow g2"></div><div class="wrap split">
@@ -86,7 +86,7 @@ export const PAGES = [
 schema:{'@context':'https://schema.org','@type':'Organization',name:B,url:SITE+'/',logo:SITE+'/icon-512.png',description:'Expert network for biotech and life science expert calls.'},
 body:`
 ${dhero('Expert network for biotech','Biotech experts, <em>checked</em> and on call','One-hour calls with doctors, scientists and former industry staff. Every expert checked on live video.', heroNet(),
-`<div class="ctas"><a class="btn glow-btn" href="clients.html#request">Request a call</a><a class="btn outline-light" href="experts.html#join">I'm an expert</a></div>
+`<div class="ctas"><a class="btn glow-btn" href="/clients#request">Request a call</a><a class="btn outline-light" href="/experts#join">I'm an expert</a></div>
 <div class="stats"><div><b>1 hr</b><span>calls</span></div><div><b>6</b><span>checks per expert</span></div><div><b>$0</b><span>to prepay</span></div></div>`)}
 
 <section class="mqs"><div class="wrap"><p class="mq-l">Areas we cover</p></div>${marquee(MQ)}</section>
@@ -102,7 +102,7 @@ ${dhero('Expert network for biotech','Biotech experts, <em>checked</em> and on c
 </div></section>
 
 <section class="dark trustx"><div class="glow g2"></div><div class="wrap split">
-  <div class="rv"><div class="eyebrow" style="color:#8fe0c9">Trust</div><h2>Six checks before any call</h2><p class="muted">AI-made fake experts are a new risk. A live ID check stops them.</p><a class="btn outline-light" href="trust.html">How we check experts</a></div>
+  <div class="rv"><div class="eyebrow" style="color:#8fe0c9">Trust</div><h2>Six checks before any call</h2><p class="muted">AI-made fake experts are a new risk. A live ID check stops them.</p><a class="btn outline-light" href="/trust">How we check experts</a></div>
   <div class="rv" style="--d:.1s">${idScan(CHK)}</div>
 </div></section>
 
@@ -120,7 +120,7 @@ ${dhero('For investors and consultants','Biotech answers from people who do the 
 
 <section><div class="wrap">
   <div class="head center rv"><div class="eyebrow">Use cases</div><h2>When clients call an expert</h2><p class="muted">Example questions. Pick one to start your request.</p></div>
-  <div class="grid g4">${USES.map(([ic, h, p, q], i) => `<div class="card uc rv" style="--d:${(i * 0.08).toFixed(2)}s"><div class="icon">${icon(ic)}</div><h3>${h}</h3><p class="muted">${p}</p><blockquote class="exq">${q}</blockquote><a class="exq-go" href="clients.html?q=${encodeURIComponent(q)}#request">Ask this <span aria-hidden="true">→</span></a></div>`).join('')}</div>
+  <div class="grid g4">${USES.map(([ic, h, p, q], i) => `<div class="card uc rv" style="--d:${(i * 0.08).toFixed(2)}s"><div class="icon">${icon(ic)}</div><h3>${h}</h3><p class="muted">${p}</p><blockquote class="exq">${q}</blockquote><a class="exq-go" href="/clients?q=${encodeURIComponent(q)}#request">Ask this <span aria-hidden="true">→</span></a></div>`).join('')}</div>
   <div style="margin-top:40px">${tiles([
     ['chart','Investment firms','Hedge funds, venture, private equity, banks'],
     ['people','Consulting firms','Strategy and life science consultants'],
@@ -142,7 +142,7 @@ ${dhero('For investors and consultants','Biotech answers from people who do the 
   ${faq([
     ['How fast can I speak with an expert?','We send profiles as soon as we find good matches. While we are building the network, some topics may take longer. We tell you up front.'],
     ['Can my compliance team review calls?','Yes. If you choose to record a call, both sides agree first. Only you and your compliance team get the recording and transcript. We never share or publish it.'],
-    ['What can experts not talk about?','Confidential information from their employer, trials they help run, and anything their topic block covers. Read the <a href="trust.html">rules</a>.'],
+    ['What can experts not talk about?','Confidential information from their employer, trials they help run, and anything their topic block covers. Read the <a href="/trust">rules</a>.'],
     ['Do I have to buy credits?','No. You pay per call. Short calls are billed by the half hour.'],
   ])}
 </div></section>
@@ -186,7 +186,7 @@ ${dhero('For doctors, scientists and industry staff','Get paid for what you alre
     ['ban','Nothing confidential','We never ask for it, and clients agree not to'],
     ['card','No selling of data','Not to anyone, ever'],
   ],'t4')}
-  <p class="small muted center" style="margin-top:18px">Details in our <a href="privacy.html">privacy notice</a> and <a href="trust.html">expert rules</a>.</p>
+  <p class="small muted center" style="margin-top:18px">Details in our <a href="/privacy">privacy notice</a> and <a href="/trust">expert rules</a>.</p>
 </div></section>
 
 <section class="soft"><div class="wrap narrow">
@@ -208,12 +208,12 @@ ${dheroN('How it works','Simple for clients. Fair for experts.','Checks and rule
 <section><div class="wrap">
   <div class="head center rv"><div class="eyebrow">Clients</div><h2>Four steps to an answer</h2></div>
   ${timeline([['chat','Ask','Topic, expert, deadline'],['people','Screen','Checked profiles'],['rec','Talk','1 hour, private'],['card','Pay','Per call, after']])}
-  <div class="ctas center"><a class="btn" href="clients.html#request">Request a call</a></div>
+  <div class="ctas center"><a class="btn" href="/clients#request">Request a call</a></div>
 </div></section>
 <section class="soft"><div class="wrap">
   <div class="head center rv"><div class="eyebrow">Experts</div><h2>Four steps to your first call</h2></div>
   ${timeline([['doc','Sign up','5 short steps'],['id','Get checked','10-minute video ID'],['check','Accept','Only calls you want'],['dollar','Get paid','Within 7 days, our aim']])}
-  <div class="ctas center"><a class="btn ghost" href="experts.html#join">Join as an expert</a></div>
+  <div class="ctas center"><a class="btn ghost" href="/experts#join">Join as an expert</a></div>
 </div></section>
 <section><div class="wrap">
   <div class="head center rv"><div class="eyebrow">On every call</div><h2>What happens in the call</h2></div>
@@ -258,7 +258,7 @@ ${dheroN('Pricing · draft','Pay per call. Nothing to prepay.','')}
     <div class="small muted">Intro rate for new clients</div>
     <div class="pnum">$<span class="count" data-to="600">600</span><span> / hour</span></div>
     <ul class="ticks"><li>Billed after the call</li><li>No credits or yearly minimum</li><li>Recording and transcript if both sides agree</li><li>Short calls billed by the half hour</li><li>Free cancel up to 24 hours before</li></ul>
-    <div class="ctas"><a class="btn" href="clients.html#request">Request a call</a></div>
+    <div class="ctas"><a class="btn" href="/clients#request">Request a call</a></div>
     <p class="small muted" style="margin:16px 0 0">Draft price, set before the first paid call.</p>
   </div>
   <div class="rv" style="--d:.1s">
@@ -269,7 +269,7 @@ ${dheroN('Pricing · draft','Pay per call. Nothing to prepay.','')}
 </div></section>
 <section class="soft"><div class="wrap narrow">
   <div class="head"><h2>Pricing questions</h2></div>
-  ${faq([['Are there setup fees?','No.'],['Do you offer team plans?','Not yet. If you expect many calls a month, <a href="contact.html">tell us</a> and we will talk about a volume rate.'],['How do I pay?','By invoice after each call.']])}
+  ${faq([['Are there setup fees?','No.'],['Do you offer team plans?','Not yet. If you expect many calls a month, <a href="/contact">tell us</a> and we will talk about a volume rate.'],['How do I pay?','By invoice after each call.']])}
 </div></section>
 ${ctaClient}`},
 
@@ -285,7 +285,7 @@ ${dheroN('About','Better expert calls for biotech','Checked experts for investor
   <h2>Why we started</h2>
   <p>Large networks cover every industry, often sell prepaid credits, and keep most of what clients pay. As AI makes fake profiles easier, checking experts matters more.</p>
   <p>So we chose biotech, starting with brain and nerve medicine. We check every expert live, charge per call, and plan to pay experts more.</p>
-  <div class="ctas"><a class="btn" href="contact.html">Contact us</a></div>
+  <div class="ctas"><a class="btn" href="/contact">Contact us</a></div>
 </div></section>
 ${ctaClient}`},
 
@@ -298,7 +298,7 @@ ${dheroN('Questions','Frequently asked questions','')}
   <h2>Clients</h2>
   ${faq([['What is an expert call?','A one-hour phone or video call with a doctor, scientist or former industry worker, to hear their view on a topic you are researching.'],['How do I pay?','Per call, by invoice after the call. No prepaid credits.'],['Are calls recorded?','Only if both sides agree. Recordings stay private to the client and our compliance checks, and we never share or publish them. Before each call, experts agree not to share confidential or insider information.'],['Which areas do you cover?','We start with brain and nerve drugs, devices and care, then add the rest of biotech, such as cancer, immunology and rare disease.'],['Does '+B+' give investment advice?','No. Experts share their own views. You make your own decisions.']])}
   <h2 style="margin-top:48px">Experts</h2>
-  ${faq([['Is joining free?','Yes. Experts never pay.'],['Can a postdoc join?','Usually yes, with your supervisor\'s OK. Check your university\'s rules on outside work, and your visa if you have one.'],['How much will I earn?','You set your rate. Doctors on expert networks often get $200–500 an hour (Residency Advisor).'],['What happens on the ID check?','A 10-minute video call where you show a photo ID. We record only that the check passed.'],['How do I leave?','<a href="contact.html">Message us</a> and we delete your profile, except records the law asks us to keep.']])}
+  ${faq([['Is joining free?','Yes. Experts never pay.'],['Can a postdoc join?','Usually yes, with your supervisor\'s OK. Check your university\'s rules on outside work, and your visa if you have one.'],['How much will I earn?','You set your rate. Doctors on expert networks often get $200–500 an hour (Residency Advisor).'],['What happens on the ID check?','A 10-minute video call where you show a photo ID. We record only that the check passed.'],['How do I leave?','<a href="/contact">Message us</a> and we delete your profile, except records the law asks us to keep.']])}
 </div></section>
 ${ctaClient}`},
 
@@ -315,7 +315,7 @@ ${dhero('Contact','Talk to us','We reply by email.', `<div class="card">
     </form>
     <div id="ctDone" class="done" hidden tabindex="-1"></div>
   </div>`,
-`<div class="minis col"><a class="mini" href="clients.html#request">${icon('chat')}<b>Need a call?</b><span>Use the request form</span></a><a class="mini" href="experts.html#join">${icon('people')}<b>Want to join?</b><span>Use the expert sign-up</span></a><div class="mini">${icon('doc')}<b>Anything else</b><span>Send a message here</span></div></div>`)}`},
+`<div class="minis col"><a class="mini" href="/clients#request">${icon('chat')}<b>Need a call?</b><span>Use the request form</span></a><a class="mini" href="/experts#join">${icon('people')}<b>Want to join?</b><span>Use the expert sign-up</span></a><div class="mini">${icon('doc')}<b>Anything else</b><span>Send a message here</span></div></div>`)}`},
 /* ---------------- PRIVACY ---------------- */
 { file:'privacy.html', title:'Privacy notice (draft)', desc:`How ${B} collects, uses and protects personal information. Draft for legal review.`,
 body:`
@@ -331,7 +331,7 @@ body:`
   <p>Only the ${B} team. When we suggest an expert to a client, the client sees the expert's background, checks and conflict answers, not their contact details. A call recording goes only to the client on that call and our compliance checks; we never share or publish it. We use Cloudflare to host the site and store data. We never sell personal information.</p>
   <h2>ID checks</h2><p>On the video ID check we look at your photo ID. We record only that the check passed. We do not keep a copy of the ID.</p>
   <h2>How long we keep it</h2><p>We keep information while you use ${B}, and compliance records for a period agreed with our lawyer. Then we delete it.</p>
-  <h2>Your choices</h2><p>You can ask to see, correct or delete your information. <a href="contact.html">Send us a message</a>. If you are in Canada, PIPEDA and provincial laws give you these rights; elsewhere, local laws such as GDPR may apply.</p>
+  <h2>Your choices</h2><p>You can ask to see, correct or delete your information. <a href="/contact">Send us a message</a>. If you are in Canada, PIPEDA and provincial laws give you these rights; elsewhere, local laws such as GDPR may apply.</p>
   <h2>Changes</h2><p>We will update this page when anything changes.</p>
 </div></section>`},
 
@@ -361,7 +361,7 @@ body:`
     <li>You will not contact experts outside ${B} to arrange paid work for 12 months.</li>
     <li>You pay per call as invoiced. Cancellations within 24 hours may be billed.</li>
   </ul>
-  <h2 id="calls">4. Calls and records</h2><p>A call is recorded and transcribed only if both sides agree. Recordings stay private to the client and our compliance checks. We keep records as described in our <a href="privacy.html">privacy notice</a>.</p>
+  <h2 id="calls">4. Calls and records</h2><p>A call is recorded and transcribed only if both sides agree. Recordings stay private to the client and our compliance checks. We keep records as described in our <a href="/privacy">privacy notice</a>.</p>
   <h2 id="liability">5. Liability</h2><p>To be completed with legal advice.</p>
 </div></section>`},
 ];

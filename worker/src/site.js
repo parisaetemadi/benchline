@@ -1,5 +1,6 @@
 // Assaycall site: serves the pages and saves its three forms to D1. Wrapped by grow.js (see index.js).
-// - GET /, /clients, /clients.html ...   pages from site/dist (packed into src/files.js by worker/build.mjs)
+// - GET /, /clients ...   pages from site/dist (packed into src/files.js by worker/build.mjs)
+//   /clients.html and /index.html 301 to the one canonical URL, so Google indexes each page once.
 // - POST /api/experts, /api/requests, /api/messages   save a form; JSON in, JSON out
 // - Nothing is ever read back out over the web: the owner reads submissions in the
 //   Cloudflare dashboard (D1 > benchline), so there is no admin page to break into.
@@ -32,8 +33,13 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'GET' || req.method === 'HEAD') {
-      let name = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
-      if (name === 'index') return Response.redirect(url.origin + '/', 301);
+      // One URL per page: /clients.html and /index[.html] 301 to /clients and /. Two live URLs for
+      // one page splits Google's signals and wastes crawl budget on a new site.
+      const asked = url.pathname.slice(1); // '' for the home page, which is already canonical
+      if (asked === 'index' || asked === 'index.html') return Response.redirect(url.origin + '/' + url.search, 301);
+      if (asked.endsWith('.html') && asked !== '404.html' && FILES[asked] !== undefined)
+        return Response.redirect(url.origin + '/' + asked.slice(0, -5) + url.search, 301);
+      let name = url.pathname === '/' ? 'index.html' : asked;
       if (FILES[name + '.html'] !== undefined) name += '.html';
       if (FILES[name] !== undefined && name !== '404.html') return serve(name, req.method);
       return serve('404.html', req.method, 404);
