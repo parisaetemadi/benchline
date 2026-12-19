@@ -24,6 +24,9 @@ export const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="current
 const mark = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0b2545"/><path d="M8 22h16" stroke="#8fe0c9" stroke-width="2.4" stroke-linecap="round"/><path d="M11 18V10M16 18V7M21 18v-5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 export const FAVICON_SVG = mark.replace('aria-hidden="true"', 'xmlns="http://www.w3.org/2000/svg"');
 
+// Pages are linked without .html, matching the canonical URL the worker serves (see site.js).
+export const href = (f) => (f === 'index.html' ? '/' : '/' + f.replace('.html', ''));
+
 const NAV = [['clients.html','For clients'],['experts.html','For experts'],['how-it-works.html','How it works'],['trust.html','Trust'],['pricing.html','Pricing'],['about.html','About']];
 
 export function page({ file, title, desc, body, schema }) {
@@ -50,20 +53,20 @@ ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(
 <a class="skip" href="#main">Skip to content</a>
 <div class="banner">Early access: <b>${BRAND}</b> is now taking expert sign-ups and call requests. Prices and terms are drafts.</div>
 <header class="site"><div class="wrap">
-  <a class="logo" href="index.html" aria-label="${BRAND} home">${mark}${BRAND}</a>
+  <a class="logo" href="/" aria-label="${BRAND} home">${mark}${BRAND}</a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mainnav">Menu</button>
-  <nav class="main" id="mainnav" aria-label="Main">${NAV.map(([h, t]) => `<a href="${h}"${h === file ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
-  <a class="btn cta-top" href="clients.html#request">Request a call</a>
+  <nav class="main" id="mainnav" aria-label="Main">${NAV.map(([h, t]) => `<a href="${href(h)}"${h === file ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
+  <a class="btn cta-top" href="/clients#request">Request a call</a>
 </div></header>
 <main id="main">
 ${body}
 </main>
 <footer class="site"><div class="wrap">
   <div class="grid g4">
-    <div><a class="logo" href="index.html">${mark}${BRAND}</a><p style="margin-top:14px">Expert calls with checked biotech experts. Starting with brain and nerve medicine.</p></div>
-    <div><h4>Clients</h4><a href="clients.html">Why ${BRAND}</a><a href="clients.html#request">Request a call</a><a href="pricing.html">Pricing</a><a href="how-it-works.html">How it works</a></div>
-    <div><h4>Experts</h4><a href="experts.html">Why join</a><a href="experts.html#join">Join as an expert</a><a href="trust.html">How we check experts</a><a href="faq.html">Questions</a></div>
-    <div><h4>Company</h4><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy (draft)</a><a href="terms.html">Terms (draft)</a></div>
+    <div><a class="logo" href="/">${mark}${BRAND}</a><p style="margin-top:14px">Expert calls with checked biotech experts. Starting with brain and nerve medicine.</p></div>
+    <div><h4>Clients</h4><a href="/clients">Why ${BRAND}</a><a href="/clients#request">Request a call</a><a href="/pricing">Pricing</a><a href="/how-it-works">How it works</a></div>
+    <div><h4>Experts</h4><a href="/experts">Why join</a><a href="/experts#join">Join as an expert</a><a href="/trust">How we check experts</a><a href="/faq">Questions</a></div>
+    <div><h4>Company</h4><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy (draft)</a><a href="/terms">Terms (draft)</a></div>
   </div>
   <div class="base"><span>© <span id="yr">2026</span> ${BRAND}. Early access.</span><span>${BRAND} does not give investment advice. Experts share their own views.</span></div>
 </div></footer>

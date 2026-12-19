@@ -143,6 +143,17 @@ test('unknown trial path gives a 404 with working links', async () => {
   assert.doesNotMatch(h, /href="(index|clients|contact)\.html/);
 });
 
+test('each page has one URL: .html and /index.html redirect to the canonical path', async () => {
+  for (const [from, to] of [['/clients.html', '/clients'], ['/index.html', '/'], ['/index', '/'], ['/terms.html', '/terms']]) {
+    const r = await get(from);
+    assert.equal(r.status, 301, from);
+    assert.equal(new URL(r.headers.get('location')).pathname, to, from);
+  }
+  assert.equal((await get('/clients')).status, 200);
+  const h = await (await get('/')).text();
+  assert.doesNotMatch(h, /href="[a-z0-9-]+\.html/); // internal links point at the canonical URL
+});
+
 test('old benchline address sends people to the same page on the new address', async () => {
   const { default: old } = await import('../worker/src/redirect.js');
   const r = await old.fetch(new Request('https://benchline.ridgeline-labs.workers.dev/trials/als?x=1'));
@@ -195,7 +206,7 @@ test('client use cases link to a prefilled request', async () => {
   const c = await (await get('/clients')).text();
   assert.match(c, /When clients call an expert/);
   assert.equal((c.match(/class="exq-go"/g) || []).length, 4);
-  assert.match(c, /href="clients\.html\?q=Would%20these%20results[^"]*#request"/);
+  assert.match(c, /href="\/clients\?q=Would%20these%20results[^"]*#request"/);
   assert.match(c, /Biotech and pharma teams/);
 });
 
